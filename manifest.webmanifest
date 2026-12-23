@@ -1,0 +1,147 @@
+{
+  "name": "CAJA — tus finanzas",
+  "short_name": "CAJA",
+  "description": "Tus finanzas en soles y dólares, en un chat.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b141a",
+  "theme_color": "#111b21",
+  "icons": [
+    {
+      "src": "icon-96.png?v=50",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png?v=50",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=50",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png?v=50",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png?v=50",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg?v=50",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "screenshot-phone.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Cada cuenta como tarjeta"
+    },
+    {
+      "src": "screenshot-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "CAJA en laptop"
+    }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "vouchers",
+          "accept": [
+            "image/*",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp",
+            "application/pdf",
+            ".pdf",
+            "text/plain",
+            ".txt"
+          ]
+        }
+      ]
+    }
+  },
+  "shortcuts": [
+    {
+      "name": "Leer voucher",
+      "short_name": "Voucher",
+      "url": "./?a=voucher",
+      "icons": [
+        {
+          "src": "icon-96.png?v=50",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Registrar gasto",
+      "short_name": "Gasto",
+      "url": "./?a=gasto",
+      "icons": [
+        {
+          "src": "icon-96.png?v=50",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Varias a la vez",
+      "short_name": "Varias",
+      "url": "./?a=varias",
+      "icons": [
+        {
+          "src": "icon-96.png?v=50",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Movimientos",
+      "short_name": "Movimientos",
+      "url": "./?a=movs",
+      "icons": [
+        {
+          "src": "icon-96.png?v=50",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}

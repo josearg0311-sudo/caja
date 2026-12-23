@@ -1,0 +1,349 @@
+CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
+
+1) ACTUALIZAR EN NETLIFY
+   - Descomprime el .zip. Tu sitio de CAJA -> "Deploys" -> arrastra la CARPETA completa (no el .zip cerrado).
+   - La carpeta trae "lib/" (librerias de PDF y Excel). Subela entera: asi los reportes funcionan sin internet.
+   - Al abrir la app aparece "Hay una version nueva de CAJA - Actualizar". Tocalo y listo.
+     Tus datos (caja-v5) y tu JSONBin se mantienen; nunca se borran al actualizar.
+
+2) INSTALAR
+   - Toca el boton de instalar (flecha hacia abajo) arriba a la derecha en CAJA: te muestra los pasos de tu dispositivo.
+   - Android (Chrome): menu (tres puntos) -> "Instalar app".
+   - iPhone: abre el link en SAFARI -> Compartir -> "Agregar a pantalla de inicio".
+   - Laptop (Chrome o Edge): icono de instalar en la barra de direcciones.
+
+3) DISENO NUEVO (diciembre 2026)
+   - Arriba: el nombre del recuento y el estado de sincronizacion (tocalo para conectar JSONBin),
+     buscar, ocultar saldos y el menu (tres rayas).
+   - Panel compacto: saldo de la cuenta, lo que entro y salio este mes y la grafica (tocala para ver dia por dia).
+     Debajo, tus cuentas como botones; la flecha lo contrae para dejar mas espacio al chat.
+   - En la laptop el panel queda a la izquierda y el chat a la derecha.
+   - Menu ordenado en 4 grupos: Registrar, Consultar, Organizar y Ajustes.
+   - Se quitaron cosas que no servian: mascota, frases, confeti, logros/racha, Aprende, Tour, temas de color
+     y los cuadritos repetidos del panel (esos numeros siguen en Estadisticas). Tus datos no se tocaron.
+   - Estadisticas: categorias, promedio diario, cierre estimado, 6 meses de ingresos/gastos, evolucion,
+     este anio vs el anterior, topes, metas y pagos fijos pendientes.
+
+   - Ultimas mejoras: tema claro u oscuro (Menu -> Apariencia; "Automatico" sigue a tu celular),
+     palomitas en tus mensajes (✓ guardado en este equipo, ✓✓ sincronizado con tus otros equipos),
+     boton para bajar al ultimo mensaje con el numero de mensajes nuevos (si estas leyendo arriba
+     ya no te mueve la vista), y mantener presionado un mensaje (o clic derecho en la laptop) abre sus opciones.
+
+4) FECHAS (corregidas)
+   - "ayer pague 20 de taxi", "anteayer", "el lunes almuerzo 18", "el 3 luz 120", "15/02 cine 30", "28 de febrero agua 40".
+   - "el 31" en un mes sin dia 31 o "30 de febrero" -> CAJA te avisa, no guarda una fecha equivocada.
+   - Fechas futuras ("maniana", "el 20 de enero") -> te pregunta: guardar hoy, en esa fecha o cancelar.
+   - "pague 45 de netflix cada mes" -> te ofrece crearlo como pago fijo.
+
+5) PDF Y EXCEL (una cuenta por archivo, nunca mezcladas)
+   - "exportar pdf", "pdf de BCP", "excel de Efectivo", "pdf de cada cuenta", "pdf de noviembre".
+   - Si algo falla, CAJA lo dice: nunca muestra "listo" si el archivo no se genero.
+
+6) RESPALDO
+   - Mas -> Respaldo. Antes de restaurar, CAJA guarda una copia automatica.
+     Si te equivocaste: "Volver a los datos de antes de restaurar".
+
+7) JSONBIN Y TU LLAVE (mejorado)
+   - Mas -> JSONBin. El codigo para enlazar otro dispositivo ahora es CAJA2- y va CIFRADO con un PIN
+     (AES-GCM). Escribe el mismo PIN en el otro dispositivo. Sin el PIN el codigo no sirve.
+   - Los codigos antiguos CAJA- siguen funcionando ("Usar codigo clasico").
+   - Dos dispositivos editando a la vez: se combinan los cambios, nada se pisa. Sin internet, los
+     cambios quedan en cola y se suben al volver la conexion.
+   - Recomendado: en jsonbin.io crea una "Access Key" solo con permisos de leer/actualizar ese bin
+     y usala en lugar de tu Master Key.
+   - Limite honesto: la llave queda guardada en este dispositivo. Para esconderla del todo haria falta
+     una Netlify Function (servidor intermedio) con la llave como variable de entorno. No se instalo
+     porque cambia como se publica la app; se puede agregar despues si lo quieres.
+
+8) FOTOS Y VOUCHERS DIRECTO A CAJA (como WhatsApp)
+   - COMPARTIR UN VOUCHER (version 27): desde Yape, Plin, tu banco, la galeria o la vista previa de una
+     CAPTURA DE PANTALLA: Compartir -> CAJA. CAJA abre directo la lectura, ya llena (monto, fecha,
+     operacion, a quien, cuenta). Revisas y tocas "Registrar": un toque. Tambien acepta PDF del banco.
+     Si no era un voucher, toca "No es un voucher: enviarla al chat como foto".
+   - Para que CAJA aparezca en "Compartir" tiene que estar INSTALADA (Chrome -> menu -> Instalar app).
+     Despues de actualizar, Android puede tardar unas horas en refrescar la lista de "Compartir".
+   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 29".
+   - En la revision, "Ver lo que leyo" muestra el texto que el lector saco de la imagen.
+   - Clip junto a la caja de texto: elige una o varias fotos (hasta 10), escribe un comentario y "Enviar".
+     Quedan como mensaje en el chat (album), SIN tocar tus saldos.
+   - Camara: toma la foto y elige "Enviar" o "Leer como voucher".
+   - Si compartes un texto a CAJA, queda escrito en la caja para enviarlo.
+   - En la laptop: Ctrl+V o arrastrar la imagen hace lo mismo.
+   - Toca una foto: se abre grande. Desliza (o flechas del teclado) para pasar, doble toque para acercar,
+     y botones para compartir, descargar o registrarla como movimiento.
+   - Los tres puntitos del mensaje: ver fotos, registrar como movimiento, copiar texto o eliminar.
+   - Con "Sincronizar" activado, las fotos tambien llegan a tus otros equipos (ver punto 10).
+   - Si mandas UNA foto y CAJA ve que es un comprobante (Yape, Plin, banco), el boton principal cambia a
+     "Registrar Yape - S/ 45.00": un toque y ya sale la revision llena.
+
+9) VOUCHERS CON FOTO (nuevo)
+   - Boton "Voucher" en la barra de abajo (o Menu -> Leer voucher). Puedes elegir hasta 10 imagenes.
+   - En la laptop: pega una captura con Ctrl+V o arrastra la imagen a la ventana.
+   - En Android: desde Yape, Plin o la galeria toca Compartir -> CAJA (con CAJA instalada).
+   - CAJA lee la imagen EN TU EQUIPO (Tesseract, espanol, gratis, sin enviar nada a internet): monto, moneda,
+     fecha y hora, numero de operacion, a quien pagaste o quien te pago, y si fue Yape, Plin, BCP, Interbank,
+     BBVA o Scotiabank. La primera vez descarga el lector (unos 10 MB); despues funciona sin internet.
+   - SIEMPRE ves una ventana para revisar antes de guardar: Gasto/Ingreso, monto, moneda, descripcion, cuenta,
+     categoria, fecha y N de operacion, y "Saldo actual -> Te queda". Nada se registra hasta tocar "Registrar".
+   - Si el N de operacion ya existe, avisa "Ya registraste esta operacion" y pide confirmar.
+   - La foto se guarda comprimida (maximo 1600 px, JPG) y se ve en el chat. Tocala para verla grande y descargarla.
+   - Movimientos anteriores: abre el movimiento -> "Adjuntar voucher".
+   - Al eliminar un movimiento con foto, CAJA avisa que tambien se borra la foto.
+   - Si el lector no puede leer, la ventana dice el motivo ("Detalle: ...") y puedes registrar a mano.
+   - Si tu Netlify se publico sin la carpeta lib/ocr, CAJA descarga el lector desde internet (jsDelivr) solo.
+
+10) FOTOS EN TODOS TUS EQUIPOS (nuevo, por tu mismo JSONBin)
+   - Con "Sincronizar" activado, cada foto (vouchers y fotos del chat) se sube a TU JSONBin, cada una en su
+     propio bin privado, comprimida para caber en el limite de 100 KB del plan gratis (se lee bien un voucher).
+   - Tu bin principal solo guarda un indice chiquito por foto (documento "x" + clave de la foto). Los movimientos
+     y mensajes NO cambian de formato: siguen guardando solo la clave en "foto" / "fotos".
+   - En el otro equipo la foto se descarga sola y queda guardada ahi (luego abre sin internet).
+   - Las fotos que ya tenias antes de esta version tambien se suben solas (desde el equipo donde estan).
+   - Menu -> Sincronizar muestra cuantas fotos estan en tu JSONBin y cuantas faltan subir.
+   - Si una foto aun no llega dice "Aun no llega del otro equipo": abre CAJA con internet en el equipo
+     donde la tomaste y en un minuto aparece.
+   - Al borrar una foto (y nadie mas la usa) tambien se borra su bin.
+   - Cada foto usa 1 bin y unas pocas peticiones de JSONBin; tu copia local en el equipo nunca se toca.
+
+11) VERSION 28: MEJOR LECTURA DE "A QUIEN" Y DISENO NUEVO
+   - El lector ahora encuentra a la PERSONA, EMPRESA o COMERCIO en muchos formatos: "Yapeaste" + nombre,
+     "Te yapeo ...", "Pagaste a ...", "Beneficiario", "Para", "Enviado a", "Empresa / Servicio" (luz, agua),
+     "De / Remitente / Ordenante" en ingresos, nombres en MAYUSCULAS y empresas (SAC, SRL, EIRL, S.A.C.).
+   - En la revision hay un campo propio: "A quien le pagaste?" o "Quien te pago?", con sugerencias de los
+     nombres que ya usaste. Al cambiarlo, la descripcion se arma sola (ej. "BCP a Juan Perez").
+   - Si ya le pagaste antes a esa persona o empresa, CAJA pone la misma categoria que usaste esa vez.
+   - Los campos que el lector leyo se marcan en VERDE; los que faltan, en NARANJA.
+   - Diseno: tarjeta de saldo con el color de la cuenta (Yape morado, BCP azul, Plin turquesa, Interbank
+     verde, BBVA azul, Scotiabank rojo, Efectivo verde...), cuentas con su insignia, movimientos con color,
+     botones con color y, en la laptop, un panel "Este mes" con en que se fue la plata.
+
+12) VERSION 29: EL MONTO SE PONE SOLO
+   - Si el texto no deja claro el monto, CAJA toma el NUMERO MAS GRANDE del voucher (en Yape, Plin y los
+     bancos el monto siempre es lo mas grande de la pantalla).
+   - Si el "S/" sale chiquito y pegado al numero (ej. Plin "S/20"), CAJA lo separa midiendo los pixeles y
+     lee solo los digitos: antes podia salir "740", ahora sale 20.00. Los centimos chiquitos (135 con 50
+     arriba) se leen como 135.50.
+   - Si aun asi no lo encuentra, el cursor queda en "Monto" para que lo escribas al toque.
+   - Siempre puedes cambiarlo antes de tocar "Registrar".
+
+13) VERSION 30: INICIO, MOVIMIENTOS, BOTON + Y PRESUPUESTO
+   - Abajo hay pestanas: INICIO, MOVIMIENTOS, + (Registrar), CHAT y MENU. En la laptop estan arriba.
+   - INICIO: tu saldo, botones rapidos (Voucher, Gasto, Ingreso, Transferir), el presupuesto del mes,
+     en que se fue la plata, los pagos fijos que tocan (con boton "Pagado") y los ultimos movimientos.
+     Abajo dice cuando se respaldo en la nube por ultima vez.
+   - MOVIMIENTOS: lista tipo banco agrupada por dia, con buscador y filtros por mes, cuenta, categoria y
+     tipo. Toca uno para ver su detalle y su voucher, editarlo, repetirlo o eliminarlo.
+   - Boton +: "Escanear voucher" abre la camara para tomarle foto a un voucher (impreso o en otra
+     pantalla). Tambien: subir captura o PDF, gasto, ingreso, transferir, foto al chat o escribir.
+   - PRESUPUESTO: en Inicio toca "Definir presupuesto" (o Menu > Presupuesto del mes). Cuenta los gastos
+     de todas tus cuentas del recuento. Te dice cuanto te queda por dia y te avisa al 80% y si te pasas.
+   - DESHACER: al registrar o eliminar algo aparece un aviso abajo con "Deshacer" por 5 segundos. Si
+     deshaces un eliminado vuelve igual, con su foto.
+   - Tus datos no cambian de formato: el presupuesto es un dato nuevo que solo se guarda si lo defines.
+
+14) VERSION 31: ME DEBEN / DEBO, AVISOS Y PIN
+   - ME DEBEN / DEBO (Menu > Organizar, el boton + > Prestamo, o la tarjeta en Inicio):
+     anota quien te debe o a quien le debes, cuanto y para que. Si le prestaste de una cuenta, marca
+     "Le preste de mi cuenta" y CAJA registra la salida (no cuenta para el presupuesto).
+     "Recordar" abre WhatsApp con el mensaje listo (si pones su celular, le llega directo).
+     "Me pago" / "Pague" registra el cobro o pago en tu cuenta; acepta abonos parciales.
+     En el chat: "Juan me debe 50" > "Todavia no, anotalo" lo guarda en la lista.
+   - AVISOS AL ABRIR (tarjeta "Para hoy" en Inicio): resumen de la semana pasada (lunes a miercoles),
+     pagos fijos que tocan manana, deudas de mas de 7 dias y si vas por el 80% del presupuesto.
+     Toca "Listo" para ocultarlos hasta manana.
+   - BLOQUEO CON PIN (Menu > Ajustes > Bloqueo con PIN): 4 numeros, siempre o tras 1 o 5 minutos fuera.
+     Es solo de ese equipo (pon uno en el celular y otro en la laptop si quieres). Tus datos no cambian.
+     Si lo olvidas: "Olvide mi PIN" te pide tu clave de JSONBin; sin sincronizacion, esperas 60 s.
+   - Las deudas se guardan con tus ajustes y se sincronizan por JSONBin. Actualiza los dos equipos.
+
+15) VERSION 31.1: REVISION FINAL
+   - Con PIN en "Siempre", volver de la camara, la galeria o WhatsApp ("Recordar") ya no vuelve a pedir
+     el PIN. Salir de verdad a otra app si lo pide.
+   - Si CAJA se bloquea mientras revisas un voucher, la revision queda abierta detras del PIN.
+   - Probado: deudas y presupuesto se sincronizan entre celular y laptop; si anotas en los dos a la vez,
+     se juntan sin perder ninguna. Modo claro y oscuro revisados en celular y laptop.
+
+16) VERSION 32: EL CHAT PRIMERO, SIN HUECOS
+   - CAJA siempre abre en el CHAT, y el Chat es la primera pestana (Chat, Inicio, +, Movimientos, Menu).
+   - En el chat del celular el saldo va en una sola linea; tocala para ver la tarjeta completa
+     (con la flecha la vuelves a achicar). Asi el chat tiene casi toda la pantalla.
+   - Se quito la fila de atajos encima del cuadro de texto y los botones rapidos de Inicio: todo eso
+     esta en el boton +.
+   - En la laptop las pestanas estan en la barra de arriba (una fila menos) e Inicio usa dos columnas
+     parejas, sin espacios vacios.
+
+17) VERSION 33: LECTOR ARREGLADO Y LOGO NUEVO
+   - Compartir un voucher desde Yape/Plin con CAJA ya abierta en segundo plano: antes la ventana vieja
+     se quedaba con la foto y la nueva abria vacia (sin monto). Ahora siempre abre la revision ya leida,
+     tambien con PIN (pones el PIN y la revision esta ahi).
+   - Fotos con camara (voucher impreso o en otra pantalla, chuecas o un poco movidas):
+     reconoce "S/" aunque salga como "S]" o "SJ", ya no deforma montos como 1,250.00,
+     toma bien fechas tipo "13 dic" sin ano y encuentra el numero de operacion aunque se borre su etiqueta.
+   - Logo nuevo estilo app de banco: la caja dibuja una "C" blanca sobre azul y la moneda de S/ entra por el lado abierto.
+   - Colores de la app iguales al logo: azul casi negro con un toque zafiro (tema oscuro y claro); los
+     botones principales (+, enviar, Definir presupuesto, Registrar) llevan el mismo degradado del logo. El aviso "Deshacer" ya no sale angosto en el celular.
+     NO desinstales CAJA para verlo: Chrome cambia el icono de la pantalla de inicio solo, en uno o dos
+     dias. Dentro de la app (barra de arriba y pantalla del PIN) se ve apenas actualizas.
+   - RESTAURAR UN RESPALDO EN EL CELULAR: ahora el boton "Restaurar" deja elegir el archivo aunque Android
+     no lo reconozca como .json (antes salia en gris y no se podia tocar). CAJA revisa por dentro que sea
+     un respaldo valido antes de reemplazar nada, y guarda una copia automatica de lo que tenias.
+   - SI CAJA ABRE VACIA (direccion nueva de Netlify u otro navegador): el chat muestra
+     "¿Ya usabas CAJA en otro lado?" con "Restaurar mi respaldo" (abre directo el selector de archivos)
+     y "Conectar mi JSONBin". En la laptop tambien puedes arrastrar el archivo del respaldo a la ventana,
+     o mandarlo con el clip del chat.
+
+18. VOUCHER A CAJA Y A WHATSAPP EN UN SOLO PASO
+   - En Yape/Plin/tu banco toca Compartir y elige CAJA.
+   - CAJA lee el monto, la persona o empresa, la fecha y el n.º de operación.
+     Revisa y corrige si hace falta.
+   - Deja marcada "Enviar también por WhatsApp" y toca "Registrar y enviar":
+     se guarda el movimiento con su foto y se abre Compartir con el voucher;
+     eliges el chat de WhatsApp y listo. Ya no tienes que mandarlo dos veces.
+   - Si desmarcas la casilla, CAJA lo recuerda y solo registra.
+   - En la laptop funciona igual si el navegador permite compartir imágenes.
+
+19. VERSIÓN 34: MÁS PRÁCTICA Y SIN FALLOS
+   Nuevo:
+   - Voucher que paga una deuda: si el voucher es para alguien con quien tienes
+     una deuda (ej. "Plin a Fabri" y debes a FABRI), CAJA te ofrece descontarla.
+     Reparte el pago desde la más antigua y te dice cuánto queda.
+   - Varias a la vez (Menú → Varias a la vez, o pega varias líneas en el chat):
+     una línea por gasto. Sirve copiar mensajes de WhatsApp (usa la fecha de cada
+     mensaje) o compartir/abrir un chat exportado (.txt). Lo que parece ya
+     registrado (mismo monto el mismo día) viene desmarcado.
+   - Resumen por WhatsApp (Menú): el mes, saldos y lo de hoy, listo para mandar.
+   - Categorías más inteligentes: manda la primera palabra ("taxi a casa" →
+     Transporte), nueva categoría Familia (papá, mamá, tía…), y CAJA aprende de
+     la persona: si a alguien le pagas siempre "Comida", la próxima va igual.
+   - Estadísticas → "Puedo ordenar N gastos": corrige de una vez los que estaban
+     mal clasificados (solo los que eligió CAJA, nunca los que elegiste tú).
+     Tiene Deshacer.
+   - Me deben / Debo: la misma persona con varias anotaciones sale agrupada con
+     su total.
+   - Inicio avisa "Protege tus datos" si todo está solo en este equipo y no
+     tienes respaldo de la última semana.
+   - Atajos: mantén presionado el ícono de CAJA → Leer voucher, Registrar gasto,
+     Varias a la vez, Movimientos.
+   Quitado del menú (lo que no se usaba): Enviar fotos (sigue el clip del chat),
+     Deshacer el último (sigue el botón Deshacer y escribir "deshacer"), Buscar
+     (está en Movimientos y la lupa de arriba). Transferir, Metas, Topes,
+     Recuentos y Tipo de cambio solo aparecen si los usas.
+   Arreglado:
+   - Si CAJA estaba abierta dos veces (app + navegador, o al compartir un
+     voucher), una ventana podía pisar lo que guardó la otra. Ya no.
+   - El botón "atrás" de Android cierra la hoja o la foto en vez de salir.
+   - Los saldos grandes ya no se cortan ("S/ 1,647....").
+   - Pegar varias líneas ya no registra un solo movimiento con todo junto.
+   - Si algo falla, CAJA sigue funcionando y guarda un informe (Menú, abajo:
+     "Copiar informe de errores") para poder arreglarlo.
+   Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
+   S/ 1,647.96, 40 movimientos y 5 deudas, idénticos.
+
+20. VERSIÓN 35: COMPARTIR Y FOTOS DE VOUCHERS
+   - Compartir → CAJA ya no pierde fotos: algunos celulares mandan la imagen
+     sin tipo ("archivo") o sin nombre; antes CAJA la descartaba sin avisar.
+     Ahora mira el contenido y la abre igual (JPG, PNG, WEBP, PDF). Si es HEIC
+     o no es una foto, te dice qué hacer.
+   - Si compartes justo cuando CAJA se está actualizando, ya no sale un error
+     de Netlify: abre CAJA y te pide volver a compartir.
+   - El respaldo ahora incluye las FOTOS de tus vouchers. Al restaurarlo en
+     otro equipo (o en otra dirección de Netlify) vuelven las fotos.
+     Los respaldos viejos (sin fotos) siguen funcionando.
+   - Revisar el voucher es más simple: arriba solo Gasto (resta) / Ingreso
+     (suma), monto, a quién, cuenta y cuánto te queda. Lo demás está en
+     "Más detalles". El botón Registrar siempre se ve, sin bajar.
+   - Con Wi-Fi, CAJA descarga el lector de vouchers por adelantado: el primer
+     voucher se lee más rápido y funciona sin internet.
+
+21. VERSIÓN 36: RESPALDO A DRIVE, AVISOS Y LECTOR MÁS AFINADO
+   - Lector de vouchers: ahora entiende más formatos de BBVA, Interbank,
+     Scotiabank, BCP, Caja Huancayo, Banco de la Nación, pagos de servicios
+     (Luz del Sur, Sedapal…) y "¡Pagaste!" de Yape en tiendas (Tambo+…).
+   - Respaldo → "Guardar en Drive, WhatsApp o correo": manda el archivo
+     completo (con fotos) a donde elijas. Se guarda como .txt porque Android
+     solo deja compartir ciertos tipos de archivo; CAJA lo restaura igual.
+   - Sincronizar explica paso a paso cómo conectar JSONBin.
+   - Menú → "Aviso de saldo bajo": pones el mínimo de cada cuenta y CAJA te
+     avisa cuando un gasto la deja por debajo (y lo muestra en Inicio). Se
+     guarda solo en ese equipo.
+   - Si registras lo mismo que el mes pasado (mismo nombre y monto), CAJA
+     ofrece guardarlo como pago fijo. Pregunta una sola vez.
+   - En la primera semana del mes, Inicio muestra el cierre del mes anterior:
+     entró, salió, cuánto ahorraste, en qué gastaste más y si gastaste más o
+     menos que el mes de antes. Botón "Excel" para descargarlo.
+   - Estadísticas ya abre aunque estés viendo "Todas" las cuentas.
+   - Más rápida: cambiar entre Inicio, Movimientos y Chat tarda cerca de un
+     tercio menos.
+   Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
+   S/ 1,647.96 y los 40 movimientos idénticos.
+
+22. VERSIÓN 37: TARJETA DE SALDO, CUENTAS, PDF Y EXCEL CON EL ESTILO DE LA APP
+   - La tarjeta del saldo ahora es como la de una app de banco: azul casi
+     negro con detalles dorados (como el logo), "S/" en dorado, y dos
+     recuadros claros: "Entró este mes" y "Salió este mes".
+   - El gráfico ocupa todo el ancho de la tarjeta y abajo dice cuánto subió
+     o bajó tu saldo en los últimos días.
+   - Las cuentas son tarjetitas con el color de su banco y sus iniciales
+     (BCP Sueldo → BS); la que estás viendo se marca en dorado. El botón
+     "+ Nueva cuenta" se entiende a la primera.
+   - PDF y Excel con el mismo estilo: logo real de CAJA, azul y dorado, y
+     cada categoría con el mismo color que en la app. En el PDF, el "Saldo
+     final" se ve como la tarjeta de la app.
+
+23. VERSIÓN 38: PDF Y EXCEL CONCRETOS
+   - Solo lo importante: arriba tres cifras (Ingresos, Gastos y Saldo final)
+     y el saldo con que empezó el periodo.
+   - Debajo, la lista de INGRESOS y la de GASTOS, cada una con su total. En
+     cada línea: fecha y hora, descripción, categoría y monto.
+   - Las transferencias entre tus cuentas salen aparte, solo si hubo.
+   - El Excel queda en una sola hoja, con las mismas listas, y los totales
+     se calculan solos si cambias un monto.
+
+24. NOVEDADES DE LA VERSIÓN 39
+------------------------------
+- Estado de cuenta en IMAGEN: Menú → "PDF, Excel o imagen" → 🖼️ Imagen,
+  o escribe en el chat "imagen de este mes" (o "imagen del mes de BCP").
+  Muestra lo mismo que el PDF: ingresos, gastos y saldo final, y las listas
+  con fecha, descripción, categoría y monto.
+- Si hay muchos movimientos, CAJA la parte en varias imágenes (de 1080×1920
+  como máximo, unas 25 filas cada una) para que WhatsApp no las achique.
+  Cada una dice "Imagen 1 de N" y "continúa"; con "Compartir" se mandan todas
+  juntas. Si pasan de 15 imágenes, la última avisa que uses el PDF o el Excel.
+- Tus datos no cambian: no se tocó ningún registro ni clave guardada.
+
+25. NOVEDADES DE LA VERSIÓN 40
+------------------------------
+- Nuevos colores: azul zafiro elegante (fondo azul profundo, tarjeta de saldo
+  azul zafiro, botones azules y detalles en champán). También en el PDF, el
+  Excel y la imagen. Funciona en modo oscuro y claro.
+- Vouchers, monto: si CAJA leyó otros montos en el voucher (comisión, total,
+  importe), aparecen debajo de "Monto" como botones: toca el correcto y listo.
+  Cuando hay varios montos, elige el que está impreso más grande.
+- Vouchers, rapidez: el lector se prepara mientras eliges la foto o cuando
+  llega una compartida, se queda listo 4 minutos (antes 1,5) y se descarga
+  también con datos móviles 4G (antes solo con Wi-Fi).
+- Compartir → CAJA con internet lento: CAJA abre en 2,5 segundos como máximo
+  con la copia guardada, en vez de quedarse esperando a la red.
+- Tus datos no cambian: no se tocó ningún registro ni clave guardada.
+
+26. NOVEDADES DE LA VERSIÓN 41
+------------------------------
+- Azul medianoche: más oscuro y elegante, con detalles champán (app, PDF,
+  Excel e imagen).
+- Se quitaron "Me deben / Debo", "Metas de ahorro" y "Bloqueo con PIN".
+  Lo que tenías guardado de esas funciones NO se borra: sigue en tus datos.
+  Si escribes "meta…" o "ahorré…", CAJA lo explica y no registra nada.
+- Sincronizar (JSONBin): ahora dice el motivo real cuando falla (por ejemplo,
+  si tu cuenta gratis de JSONBin se quedó sin solicitudes). Usa muchas menos
+  solicitudes: agrupa los cambios seguidos y revisa la nube cada 5 minutos
+  (antes cada minuto). Lo que registres sin poder subir queda guardado en el
+  equipo. "Desconectar" ahora guarda primero todo en el equipo.
+- Para el segundo equipo usa el CÓDIGO y el PIN del primero; la llave solo
+  se usa la primera vez.
+
+27. NOVEDADES DE LA VERSIÓN 42
+------------------------------
+- Conectar otro equipo con un enlace: en el equipo ya conectado ve a
+  Menú → Sincronizar equipos → "Enviar enlace al otro equipo" (por WhatsApp o
+  correo a ti mismo). En el otro equipo abre el enlace y escribe el PIN de 6
+  números que muestra el primero. Sin copiar la llave ni el código.
