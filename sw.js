@@ -1,7 +1,7 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v77";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg", "letra/dm-sans.woff2"];
+const CACHE = "caja-v78";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-n3.png", "icon-512-n3.png", "icon-maskable-512-n3.png", "icon-maskable-192-n3.png", "icon-96-n3.png", "apple-touch-icon-n3.png", "favicon-48-n3.png", "favicon-32-n3.png", "icon-n3.svg", "letra/dm-sans.woff2"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
@@ -49,6 +49,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })));
     return;
   }
+  // the install card (name, logos) always comes from the network, so installing never picks up an old logo
+  if (u.pathname.endsWith("/manifest.webmanifest")) { e.respondWith(fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request).then((r) => r || Response.error()))); return; }
   // the saved copy opens at once, with or without signal; the network copy is fetched behind it and is the one used
   // next time. When sw.js changes, the "Actualizar" banner appears as always
   const nav = e.request.mode === "navigate", key = nav ? "index.html" : e.request;

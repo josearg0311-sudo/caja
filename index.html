@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#04130d">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=76">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=76">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=76">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=76">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48-n3.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-n3.png">
+<link rel="icon" type="image/svg+xml" href="icon-n3.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-n3.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2085,7 +2085,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{a.style.setPr
 
 <div class="app" id="app">
   <header class="bar">
-    <img class="bar-logo" src="icon-192.png?v=76" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192-n3.png" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -3283,7 +3283,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // the app's own icon on every report (same navy + gold as CAJA); null if it can't be read → drawn fallback
   let logoP = null;
-  const logoData = () => (logoP = logoP || fetch("icon-192.png").then((r) => (r.ok ? r.blob() : null)).then((b) => b && /^image\//.test(b.type) ? new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); }) : null).catch(() => null));
+  const logoData = () => (logoP = logoP || fetch("icon-192-n3.png").then((r) => (r.ok ? r.blob() : null)).then((b) => b && /^image\//.test(b.type) ? new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); }) : null).catch(() => null));
   const hexRgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
   async function buildExcel(R) {
     await loadLibs("excel");
@@ -6837,7 +6837,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (pf === "claude") return;
     (async () => {
       const ok = []; let man = null; try { const r = await fetch(document.querySelector('link[rel="manifest"]').href, { cache: "no-store" }); man = r.ok ? await r.json() : null; } catch (e) {}
-      let ic = false; try { const r = await fetch("icon-192.png", { cache: "no-store" }); ic = r.ok; } catch (e) {}
+      let ic = false; try { const r = await fetch("icon-192-n3.png", { cache: "no-store" }); ic = r.ok; } catch (e) {}
       let sw = false; try { sw = !!(navigator.serviceWorker && (await navigator.serviceWorker.getRegistration())); } catch (e) {}
       ok.push([location.protocol === "https:" || location.hostname === "localhost", location.protocol === "https:" || location.hostname === "localhost" ? "Conexión segura (https)" : "Abre el link https de Netlify, no el archivo"]);
       ok.push([!!man, man ? "Archivo de app (manifest) encontrado" : "Falta manifest.webmanifest: sube la CARPETA completa a Netlify"]);
