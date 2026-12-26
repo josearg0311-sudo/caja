@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v78";
+const CACHE = "caja-v79";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192-n3.png", "icon-512-n3.png", "icon-maskable-512-n3.png", "icon-maskable-192-n3.png", "icon-96-n3.png", "apple-touch-icon-n3.png", "favicon-48-n3.png", "favicon-32-n3.png", "icon-n3.svg", "letra/dm-sans.woff2"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {

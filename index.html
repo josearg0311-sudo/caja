@@ -2074,6 +2074,7 @@ html, body { overflow-x: hidden; }
 :is(#_,html) .chat-back{color:#fff!important}
 @media (prefers-color-scheme:light){:root:not([data-theme]):not(#_){--kmix:52%}}
 @media (max-width:360px){:is(#_,html) .mv-sum{padding-inline:0!important}:is(#_,html) .mv-sum>div{padding:0 9px!important}:is(#_,html) .mv-sum b{font-size:14px}}
+:is(#_,html) .cl-head{background:none!important;box-shadow:none!important;color:var(--ink)!important;padding:8px 6px 4px!important;margin:4px 0 12px!important;border-radius:0!important}:is(#_,html) .cl-head::after,:is(#_,html) .cl-head::before{display:none!important}:is(#_,html) .cl-head h2{font-size:27px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.03em!important}:is(#_,html) .cl-head small{color:var(--muted)!important}
 /* ===== fin remodelación ===== */
 </style>
 </head>
@@ -5805,8 +5806,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (m.tipo === "tr") { const out = m.desde === a.id; return `🔁 ${out ? "A " + esc(accName(m.hacia)) : "De " + esc(accName(m.desde))} · <b class="${out ? "out" : "in"}">${out ? "−" : "+"}${esc(fmt(out ? m.monto : (m.montoDest != null ? m.montoDest : m.monto), a.moneda))}</b>`; }
       return `${esc(m.desc || m.texto || m.cat || "Movimiento")} · <b class="${m.tipo}">${m.tipo === "out" ? "−" : "+"}${esc(fmt(m.monto, a.moneda))}</b>`;
     };
-    const tot = cuentas.reduce((s, c) => s + toPEN(bal[c.id] || 0, c.moneda), 0);
-    $("chatList").innerHTML = `<div class="cl-head"><div><h2>Chats</h2><small>Una conversación por cuenta · ${cuentas.length} cuentas</small></div><div class="cl-tot"><small>Total</small><b>${esc(fmt(tot, "PEN"))}</b></div></div>` +
+    $("chatList").innerHTML = `<div class="cl-head"><div><h2>Chats</h2><small>Una conversación por cuenta · ${cuentas.length} ${cuentas.length === 1 ? "cuenta" : "cuentas"}</small></div></div>` +
       `<div class="cl-list">` + rows.map(({ a, i, m }) =>
         `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const ic = accIcon(a.nombre); return ic ? `<span class="cl-av has-ico">${ic}</span>` : `<span class="cl-av">${esc(ini(a.nombre))}</span>`; })()}` +
         `<span class="cl-mid"><span class="cl-top"><b class="cl-n">${esc(a.nombre)}</b><span class="cl-t">${m ? esc(chatWhen(m.ts)) : ""}</span></span>` +
