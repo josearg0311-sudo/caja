@@ -1,11 +1,11 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v75";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
+const CACHE = "caja-v76";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg", "letra/dm-sans.woff2", "letra/anton.woff2"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    await c.addAll(SHELL);
+    await c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })));
     // the export libraries are big: a failure here must not block the install
     await Promise.all(LIBS.map((u) => c.add(u).catch(() => {})));
   }));
@@ -49,13 +49,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })));
     return;
   }
-  // app shell: network first (always the newest version when online), cache when offline
-  // with slow mobile data the saved copy is shown after 2.5 s (the download keeps going and is saved for next time)
-  const net = fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; });
-  const saved = () => caches.match(e.request, { ignoreSearch: e.request.mode === "navigate" }).then((r) => r || caches.match("index.html"));
-  e.respondWith(new Promise((res) => {
-    let done = false; const give = (r) => { if (!done && r) { done = true; res(r); } };
-    const t = setTimeout(() => saved().then(give), 2500);
-    net.then((r) => { clearTimeout(t); give(r); }).catch(() => { clearTimeout(t); saved().then((r) => { if (r) give(r); else net.then(give, () => give(Response.error())); }); });
-  }));
+  // the saved copy opens at once, with or without signal; the network copy is fetched behind it and is the one used
+  // next time. When sw.js changes, the "Actualizar" banner appears as always
+  const nav = e.request.mode === "navigate", key = nav ? "index.html" : e.request;
+  const net = fetch(nav ? new Request("index.html", { cache: "no-cache" }) : e.request).then(async (r) => { if (r.ok) { const copy = r.clone(); await (await caches.open(CACHE)).put(key, copy); } return r; });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(caches.open(CACHE).then((c) => c.match(key)).then((r) => r || net).catch(() => (nav ? caches.match("index.html").then((r) => r || Response.error()) : Response.error())));
 });
