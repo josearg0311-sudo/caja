@@ -4397,7 +4397,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     out.cur = /us\$|dolares/.test(todo) && !/s\/|soles/.test(todo) ? "USD" : "PEN";
     const sn = todo.toUpperCase().match(/\b([BFE][A-Z0-9O]{3})\s?[-–—]\s?(\d{3,8})\b/); if (sn) out.op = sn[1].slice(0, 1) + sn[1].slice(1).replace(/O/g, "0") + "-" + sn[2];
     // the shop: its name is printed at the top, before the address and the RUC
-    const NO = /niubiz|izipay|culqi|openpay|visanet|visa|mastercard|r\.?\s?u\.?\s?c|boleta|factura|ticket|electronic|fecha|hora|\bcaja\b|cajer|^(av|jr|ca|calle|psje|urb|mz|lote|carretera|local|tienda|sucursal|telf|tel|direccion|central|domicilio)\b|www\.|\.com|venta|recibo|total|cliente|terminal|suministro|consumo|alumbrado|vencimiento|emision|periodo|importe|lima\b.*\d|^\W*$/;
+    const NO = /niubiz|izipay|culqi|openpay|visanet|visa|mastercard|r\.?\s?u\.?\s?c|boleta|factura|ticket|electronic|fecha|hora|\bcaja\b|cajer|^(av|jr|ca|calle|psje|urb|mz|lote|carretera|local|tienda (n|\d)|sucursal|telf|tel|direccion|central|domicilio)\b|www\.|\.com|venta|recibo|total|cliente|terminal|suministro|consumo|alumbrado|vencimiento|emision|periodo|importe|lima\b.*\d|^\W*$/;
     const EMP = todo.match(/luz del sur|pluz energia|enel|sedapal|calidda|movistar|claro|entel|bitel|\bwin\b|directv|hidrandina|electro(?!nic)\w+|sedalib|seda\w+/); if (recibo && EMP) out.quien = EMP[0].replace(/(^| )(\w)/g, (x) => x.toUpperCase()).replace(/ Del /, " del ");
     const pos = L.findIndex((l) => /\br\.?\s?u\.?\s?c\b|boleta|factura/.test(l)), hasta = pos > 0 ? Math.min(pos + 1, 8) : 6;
     for (let i = 0; !out.quien && i < Math.min(lines.length, hasta); i++) {
@@ -4568,6 +4568,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       c1 = prepOcr(canvas, ang); r = await pasa(c1);
       if (Math.abs(ang) > 45 || r.data.confidence < 62 || vale(r) < 45) { const c2 = prepOcr(canvas, ang + 180), r2 = await pasa(c2), peso = (x) => { let n = 0; for (const f of lineasDe(x.data)) for (const q of f.ws) if (q.confidence > 84 && /\p{L}{4}/u.test(q.text)) n += q.text.length; return n; }; if (peso(r2) > peso(r) * 1.15) { c1 = c2; r = r2; ang += 180; } }
       F = lineasDe(r.data); text = F.map((f) => f.text).join("\n");
+      // nothing written on it (a landscape, a selfie): do not insist nor make up an amount
+      if (vale(r) < 12 && filasGrandes(c1).length === 0 || vale(r) < 12 && r.data.confidence < 35) { const r2 = await pasa(ocrBinary(canvas, false), "11"); if (vale(r2) < 14) { const p = parseVoucher(""); p.text = text; p.alts = []; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes, ang }; return p; } }
       // 2. a history with several movements: hand back the whole list
       { let li = parseLista(F.map((f) => f.text)); if (!li && /movimientos|historial|actividad/i.test(text)) { const r2 = await pasa(c1, "11"), F2 = lineasDe(r2.data); li = parseLista(F2.map((f) => f.text)); if (li) { F = F2; text = F.map((f) => f.text).join("\n"); } }
         if (li) { for (const x of li) { const f = F[x.li], ws = f ? f.ws : []; let i = ws.length - 1; while (i > 0 && !/\d[.,]?\d{2}\W*$/.test(ws[i].text)) i--; if (!ws[i]) continue; let v = null; try { v = await releer(w, c1, ws[i].bbox); } catch (e) {} if (v != null && Math.abs(v - x.monto) > 0.004) { if (ws[i].text.replace(/\D/g, "").length === v.toFixed(2).replace(/\D/g, "").length) { x.alt = x.monto; x.monto = v; } x.dm = true; } }
@@ -4631,6 +4633,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         alts.push(...V.slice(1).map((x) => +x[0]));
       }
       if (p.duda) p.dudoso = true;
+      if (p.dudoso && p.monto != null && !p.banco && !p.op && !p.tipo && !p.clase && !p.fecha && !p.quien) { alts.unshift(p.monto); p.monto = null; p.dudoso = false; }
       if ((p.banco === "Yape" || p.banco === "Plin") && p.monto != null && !/us\$|usd|d[oó]lares/i.test(text)) p.cur = "PEN";
       const al = p.firme ? [] : [...alts, ...(p.alts || [])];
       p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
