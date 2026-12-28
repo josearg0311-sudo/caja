@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=89">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=89">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=89">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=89">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=90">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=90">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=90">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=90">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2110,6 +2110,13 @@ button.h-cat{border:0;background:none;padding:3px 0;margin:0;color:inherit;font-
 @media(min-width:960px){:is(#_#_#_#_#_,html[data-theme="light"]) .summary:not(.empty) .sum-main .daily .d *{color:var(--ink)!important}:is(#_#_#_#_#_,html[data-theme="light"]) .summary:not(.empty) .sum-main .daily .d{background:var(--surface)!important;border-color:var(--line)!important}}
 html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px 12px -10px #0007}
 /* fin v89 */
+/* ===== v90: tarjeta con saldo en contra: rojo que avanza desde la derecha ===== */
+.tar .w2{display:none}.tar.contra .w1{display:none}.tar.contra .w2{display:block}
+.tar.contra .tc_.m{clip-path:inset(0 0 0 calc(100% - var(--p)))}.tar.contra .tar-b{left:calc(100% - var(--p));margin-left:0}
+.tar.contra .tc_ .c{filter:grayscale(1) brightness(.62)}.tar.contra .tar-f::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:5px;background:var(--cta)}
+:is(#_#_#_#_,html) .cl-av.mini.contra{background:linear-gradient(270deg,#0000 var(--p),var(--tv) var(--p)),linear-gradient(118deg,var(--ta),var(--tb))!important}
+.tar-s .mal{color:var(--red)}
+/* fin v90 */
 </style>
 </head>
 <body>
@@ -2122,7 +2129,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 
 <div class="app" id="app">
   <header class="bar">
-    <img class="bar-logo" src="icon-192.png?v=89" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192.png?v=90" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -6276,9 +6283,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     };
     if (!$("cRows")) $("chatList").innerHTML = `<div id="cTar"></div><div id="cRows"></div>`;
     tarFila($("cTar"));
-    $("cRows").innerHTML = `<div class="cl-head"><div><h2>Chats</h2></div></div>` +
+    $("cRows").innerHTML = `<div class="cl-head"><div><h2>Chats</h2></div><div class="cl-tot"><small>Entre todas</small><b>${esc(fmt(cuentas.reduce((s, c) => s + toPEN(bal[c.id] || 0, c.moneda), 0), "PEN"))}</b></div></div>` +
       `<div class="cl-list">` + rows.map(({ a, i, m }) =>
-        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const t = tarTono(a.id); return `<span class="cl-av mini" style="--ta:${t.a};--tb:${t.b};--tv:${t.v};--p:${(tarDatos(a.id).p * 100).toFixed(0)}%"></span>`; })()}` +
+        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const d = tarDatos(a.id), t = d.contra ? TAR_ROJO : tarTono(a.id); return `<span class="cl-av mini${d.contra ? " contra" : ""}" style="--ta:${t.a};--tb:${t.b};--tv:${t.v};--p:${(d.p * 100).toFixed(0)}%"></span>`; })()}` +
         `<span class="cl-mid"><span class="cl-top"><b class="cl-n">${esc(a.nombre)}</b><span class="cl-t">${m ? esc(chatWhen(m.ts)) : ""}</span></span>` +
         `<span class="cl-bot"><span class="cl-p">${prev(a, m)}</span><span class="cl-bal${(bal[a.id] || 0) < 0 ? " neg" : ""}">${esc(fmt(bal[a.id] || 0, a.moneda))}</span></span></span></button>`).join("") +
       `<button type="button" class="cl-row cl-add" data-action="nuevacuenta"><span class="cl-av">+</span><span class="cl-mid"><b class="cl-n">Nueva cuenta</b><span class="cl-p">Cada cuenta tiene su propio chat</span></span></button></div>`;
@@ -7553,6 +7560,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     if (ex) { if (ex.tipo === "in") { en += ex.v; q += ex.v; } else { sa += ex.v; q -= ex.v; } }
     const base = Math.max(0, ini) + en; q = Math.round(q * 100) / 100;
+    const contra = q < 0; if (contra) return { id, cur, q, en, sa, contra, mas: base > 0.004 ? -q / base : null, p: base > 0.004 ? Math.max(0.1, Math.min(1, -q / base)) : 1, cats: [...by].sort((x, y) => y[1] - x[1]) };
     return { id, cur, q, en, sa, p: base > 0.004 ? Math.max(0, Math.min(1, q / base)) : q > 0 ? 1 : 0, cats: [...by].sort((x, y) => y[1] - x[1]) };
   }
   const tarTonos = new Map();
@@ -7565,9 +7573,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (lu(c) > 0.3) { k = N; a = mz(c, W, 0.4); b = c; while (ct(b, N) < 5) b = mz(b, W, 0.08); } else while (ct(a, W) < 4.6) { a = mz(a, [0, 0, 0], 0.06); b = mz(b, [0, 0, 0], 0.04); }
     const h = (x) => `rgb(${x.join(",")})`, t = { a: h(a), b: h(b), k: h(k), v: h(mz([11, 29, 24], c, 0.2)) }; tarTonos.set(key, t); return t;
   }
+  const TAR_ROJO = { a: "#b8453d", b: "#7a1c21", k: "#fff", v: "#2a1315" };
   const TAR_G = (() => { let d = ""; for (let i = 0; i < 26; i++) { const y = -60 + i * 13; d += `M-10 ${y}C90 ${y + 70} 170 ${y - 70 + i * 3} 360 ${y + 34}`; } return `<svg class="g" viewBox="0 0 350 221" preserveAspectRatio="none" fill="none" stroke="currentColor"><path d="${d}"/></svg>`; })();
   const tarChip = (m) => `<svg class="c" viewBox="0 0 46 35"><rect x=".7" y=".7" width="44.6" height="33.6" rx="6.5" fill="${m ? "#f4e6bb" : "#ffffff12"}" style="stroke:${m ? "#7c5c1f" : "#ffffff66"}!important" stroke-width="1.2"/><path d="M1 12h13v11H1M45 12H32v11h13M14 1v33M32 1v33M14 17.5h18" fill="none" style="stroke:${m ? "#7c5c1f" : "#ffffff66"}!important" stroke-width="1.2"/></svg>`;
-  const tarCara = (m) => `<span class="tc_${m}" aria-hidden="true">${TAR_G}<span class="n"></span><svg class="w" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.5a5 5 0 0 1 0 5M9 7a9.5 9.5 0 0 1 0 10M13 4.5a14 14 0 0 1 0 15"/></svg>${tarChip(m)}<span class="e"></span><span class="v"><small></small><span></span></span><span class="d"></span><span class="x"></span></span>`;
+  const tarCara = (m) => `<span class="tc_${m}" aria-hidden="true">${TAR_G}<span class="n"></span><svg class="w w2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.01"/></svg><svg class="w w1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.5a5 5 0 0 1 0 5M9 7a9.5 9.5 0 0 1 0 10M13 4.5a14 14 0 0 1 0 15"/></svg>${tarChip(m)}<span class="e"></span><span class="v"><small></small><span></span></span><span class="d"></span><span class="x"></span></span>`;
   const tarVoltea = (el, si) => { el.classList.toggle("rev", si); el.querySelector(".tar-a").inert = !si; el.querySelector(".tar-f").inert = si; };
   function tarNueva() {
     const el = document.createElement("div"); el.className = "tar";
@@ -7575,12 +7584,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   const tarNum = (v) => { const t = num(Math.abs(v)); return (v < 0 ? "−" : "") + t.replace(/\.00$/, ""); };
   function tarPinta(el, D, pre) {
-    const T = tarTono(D.id), nom = D.id === "all" ? "Total" : accName(D.id), f = el.querySelector(".tar-f"), otra = el.dataset.id !== D.id, set = (q, t) => el.querySelectorAll(q).forEach((x) => { if (x.textContent !== t) x.textContent = t; });
-    el.dataset.id = D.id; for (const [k, v] of [["--ta", T.a], ["--tb", T.b], ["--tk", T.k], ["--tv", T.v]]) el.style.setProperty(k, v);
-    const pc = D.p > 0 && D.p < 0.01 ? "1%" : Math.round(D.p * 100) + "%", lab = pre ? (D.q < 0 ? "Te pasarías" : "Te quedaría") : D.q < 0 ? "Te pasaste" : "Te queda", mes = MESES_S[new Date().getMonth()];
-    set(".n", nom); set(".e", lab); set(".x", pc); set(".d", mes.charAt(0).toUpperCase() + mes.slice(1)); set(".v small", SYM[D.cur]);
-    f.classList.toggle("pre", !!pre); f.style.setProperty("--p", (D.p * 100).toFixed(2) + "%"); el.classList.toggle("baja", D.p < 0.25); el.classList.toggle("poco", D.p < 0.1); el.style.setProperty("--len", tarNum(D.q).length);
-    f.setAttribute("aria-label", `${nom}: ${lab.toLowerCase()} ${fmt(Math.abs(D.q), D.cur)}, ${pc}. Toca para ver en qué se fue`);
+    const nom = D.id === "all" ? "Total" : accName(D.id), f = el.querySelector(".tar-f"), otra = el.dataset.id !== D.id, set = (q, t) => el.querySelectorAll(q).forEach((x) => { if (x.textContent !== t) x.textContent = t; });
+    el.dataset.id = D.id; el._D = D;
+    const cara = () => { const d = el._D, t = d.contra ? TAR_ROJO : tarTono(d.id); el.classList.toggle("contra", !!d.contra); for (const [k, v] of [["--ta", t.a], ["--tb", t.b], ["--tk", t.k], ["--tv", t.v], ["--cta", tarTono(d.id).a]]) el.style.setProperty(k, v); void f.offsetWidth; f.style.setProperty("--p", (d.p * 100).toFixed(2) + "%"); };
+    const pc = D.contra ? (D.mas == null ? "" : D.mas > 9.99 ? "+999%" : "+" + Math.max(1, Math.round(D.mas * 100)) + "%") : D.p > 0 && D.p < 0.01 ? "1%" : Math.round(D.p * 100) + "%", lab = pre ? (D.q < 0 ? "Quedarías en contra" : "Te quedaría") : D.q < 0 ? "Saldo en contra" : "Te queda", mes = MESES_S[new Date().getMonth()];
+    set(".n", nom); set(".e", lab); set(".x", pc); set(".d", D.contra ? (pc ? "De más" : "") : mes.charAt(0).toUpperCase() + mes.slice(1)); set(".v small", (D.contra ? "−" : "") + SYM[D.cur]);
+    f.classList.toggle("pre", !!pre); el.classList.toggle("baja", !D.contra && D.p < 0.25); el.classList.toggle("poco", !D.contra && D.p < 0.1);
+    // al cruzar el cero: primero se vacía de un lado y recién ahí avanza el otro color
+    if (!otra && el.offsetParent && el.classList.contains("contra") !== !!D.contra && !matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!el._cz) { f.style.setProperty("--p", "0%"); el._cz = setTimeout(() => { el._cz = 0; cara(); }, pre ? 260 : 620); } }
+    else { clearTimeout(el._cz); el._cz = 0; cara(); } el.style.setProperty("--len", tarNum(D.q).length);
+    f.setAttribute("aria-label", `${nom}: ${lab.toLowerCase()} ${fmt(Math.abs(D.q), D.cur)}${pc ? ", " + pc : ""}. Toca para ver en qué se fue`);
     const w = (v) => set(".v span", tarNum(D.q < 0 ? Math.abs(v) : v)), de = el._q; cancelAnimationFrame(el._raf);
     if (otra || de == null || de === D.q || !el.offsetParent || matchMedia("(prefers-reduced-motion: reduce)").matches) { el._q = D.q; w(D.q); }
     else { const t0 = performance.now(), d = pre ? 320 : 950, paso = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / d)); if (k < 1) { el._q = de + (D.q - de) * (1 - (1 - k) ** 4); w(Math.round(el._q)); el._raf = requestAnimationFrame(paso); } else { el._q = D.q; w(D.q); } }; el._raf = requestAnimationFrame(paso); }
@@ -7594,11 +7607,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // la fila de tarjetas es una sola: se muda entre Chats e Inicio sin perder dónde estabas
   let tarVi = 0, tarX = 0; const tarSec = document.createElement("section"); tarSec.className = "tars"; tarSec.setAttribute("aria-label", "Tus tarjetas");
   tarSec.innerHTML = `<div class="tar-l"></div><div class="tar-p"></div><div class="tar-s"><div><span>Entró</span><b></b></div><div><span>Salió</span><b></b></div><div><span>Queda por día</span><b></b></div></div>`;
-  const tarL = tarSec.firstElementChild, tarIds = () => (cuentas.length > 1 ? ["all"] : []).concat(cuentas.map((c) => c.id));
+  const tarL = tarSec.firstElementChild, tarIds = () => cuentas.map((c) => c.id);
   const tarIr = (i) => { const el = tarL.children[i]; if (el) tarL.scrollTo({ left: el.offsetLeft - tarL.offsetLeft - (tarL.clientWidth - el.offsetWidth) / 2, behavior: "smooth" }); };
   function tarResumen() {
     const ids = tarIds(); tarVi = Math.max(0, Math.min(tarVi, ids.length - 1)); const D = tarDatos(ids[tarVi]), B = tarSec.querySelectorAll(".tar-s b");
-    B[0].textContent = tarNum(D.en); B[1].textContent = tarNum(D.sa); B[2].textContent = SYM[D.cur] + " " + tarNum(Math.max(0, Math.floor(D.q / daysLeft())));
+    B[0].textContent = tarNum(D.en); B[1].textContent = tarNum(D.sa); B[2].textContent = SYM[D.cur] + " " + tarNum(D.contra ? -D.q : Math.floor(D.q / daysLeft())); B[2].classList.toggle("mal", !!D.contra); B[2].previousElementSibling.textContent = D.contra ? "Para salir del rojo" : "Queda por día";
     [...tarSec.querySelector(".tar-p").children].forEach((b, i) => b.setAttribute("aria-current", String(i === tarVi)));
   }
   function tarFila(donde) {
