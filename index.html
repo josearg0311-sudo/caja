@@ -536,6 +536,24 @@ select.ed-in { appearance: none; background-image: linear-gradient(45deg, transp
   border: 2px dashed var(--accent); background: rgb(11 13 16 / .86); color: var(--accent); font-size: 18px; font-weight: 700; pointer-events: none;
 }
 
+/* captura con varios movimientos */
+.vl-l { display: grid; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.vl-r { display: grid; grid-template-columns: 24px minmax(0,1fr) 38px 92px; gap: 8px; align-items: center; padding: 9px 10px; border-top: 1px solid var(--line); background: var(--surface); }
+.vl-r:first-child { border-top: 0; }
+.vl-r.off .vl-t, .vl-r.off .vl-m, .vl-r.off .vl-s { opacity: .5; }
+.vl-r > input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.vl-t { display: grid; min-width: 0; }
+.vl-t small { font-size: 12.5px; color: var(--muted); padding-left: 5px; }
+.vl-t em { font-style: normal; color: var(--red); font-weight: 650; }
+.vl-d, .vl-m { font: inherit; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 8px; min-width: 0; width: 100%; box-sizing: border-box; padding: 5px; font-weight: 650; }
+.vl-d { text-overflow: ellipsis; }
+.vl-m { border-color: var(--line-2); text-align: right; font-variant-numeric: tabular-nums; min-height: 38px; -moz-appearance: textfield; appearance: textfield; }
+.vl-m::-webkit-inner-spin-button { display: none; }
+.vl-d:focus, .vl-m:focus { border-color: var(--accent); outline: none; background: var(--raise); }
+.vl-m.need { border-color: var(--red); }
+.vl-s { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--raise); font: 700 20px/1 inherit; font-size: 20px; font-weight: 700; color: var(--red); }
+.vl-s.in { color: var(--green); }
+
 /* compose (send photos to the chat) */
 .cmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .cmp-i { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #0d0f12; }
@@ -3845,12 +3863,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     for (const [n, rx] of BANKS) if (rx.test(low)) { out.banco = n; break; }
 
     // sent or received
-    if (/te yapearon|te plinearon|recibiste|has recibido|te (enviaron|transfirieron|pagaron)|abono recibido|dinero recibido|deposito recibido|recibido de/.test(low)) out.tipo = "in";
+    if (/\b[tfl1]e yap\w{1,3}ron|te yapearon|te plinearon|recibiste|has recibido|te (enviaron|transfirieron|pagaron)|abono recibido|dinero recibido|deposito recibido|recibido de/.test(low)) out.tipo = "in";
     else if (/yapeaste|plineaste|pagaste|enviaste|transferiste|pago (exitoso|realizado)|constancia de (pago|transferencia)|operacion exitosa|transferencia (exitosa|realizada)|enviado a|pagado a|compra|pago de (servicio|recibo|tarjeta|luz|agua)|total pagado|envio de dinero/.test(low)) out.tipo = "out";
 
     // amount: prefer one with a currency mark; on "monto/importe/total" lines first; ignore commissions
     const amt = (s) => {
       let v = s.replace(/\s/g, "").replace(/[oO]/g, "0");
+      if (/^\d{1,3}([.,]\d{3})+[.,]\d{2}$/.test(v)) return numDe(v);
       if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(v)) v = v.replace(/,/g, "");
       else if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(v)) v = v.replace(/\./g, "").replace(",", ".");
       else v = v.replace(",", ".");
@@ -3899,26 +3918,33 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // Yape and Plin only move soles: a small "S/" printed above the amount is often read as "$"
     if ((out.banco === "Yape" || out.banco === "Plin") && !/us\$|usd|dolares/.test(low)) out.cur = out.monto != null ? "PEN" : out.cur;
 
+    // shop receipts, invoices, card slips and utility bills have their own rules (the total, not the change)
+    const bol = parseBoleta(lines);
+    if (bol) { out.clase = bol.clase; out.tipo = "out"; out.banco = ""; if (bol.monto != null) { out.monto = bol.monto; out.mscore = 9; out.firme = bol.firme; out.duda = bol.duda; } else if (bol.clase === "boleta") { out.monto = null; } out.cur = bol.cur; out.conf++; }
+
     // operation number
     const opm = low.match(/(?:n(?:ro|ro\.|°|º|o|um|umero|\*)?\.?\s*(?:de\s*)?operacion|cod(?:igo)?\.?\s*(?:de\s*)?operacion|operacion\s*(?:n(?:ro|°|º|o|\*)?\.?)?|n(?:ro|°|º)?\.?\s*de\s*op\.?|id\s*de\s*(?:la\s*)?transaccion|codigo\s*de\s*transaccion)\s*[:#.]?\s*\n?\s*([0-9][0-9 ]{2,20}[0-9])/);
-    if (opm) { out.op = opm[1].replace(/\s/g, ""); out.conf++; }
+    if (bol && bol.op) out.op = bol.op; else if (opm) { out.op = opm[1].replace(/\s/g, ""); out.conf++; }
     // blurry photo: the "Nro. de operación" label can vanish, but the number stays alone on its line (never a phone)
-    if (!out.op && out.monto != null) { const lone = lines.filter((l) => /^\d{6,12}$/.test(l) && !/^9\d{8}$/.test(l)); if (lone.length === 1) out.op = lone[0]; }
+    if (!out.op && !bol && out.monto != null) { const lone = lines.filter((l) => /^\d{6,12}$/.test(l) && !/^9\d{8}$/.test(l)); if (lone.length === 1) out.op = lone[0]; }
 
     // date and time: "17 dic. 2026 01:05 p. m.", "17/12/2026 13:05", "17 de diciembre de 2026, 1:05 pm"
     let d = null;
     const dm = low.match(/(?<![\d.,])(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)(?:ero|rero|zo|il|o|io|osto|iembre|tiembre|ubre)?\b\.?[ \t]*(?:de[ \t]*|del[ \t]*)?,?[ \t]*(?:(\d{4}|\d{2})(?!\d))?/);
     const dn = low.match(/(?<![\d.,])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d])/);
-    if (dm) d = { d: +dm[1], m: V_MON[dm[2]], y: dm[3] ? +dm[3] : null };
+    const di = low.match(/(?<!\d)(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?!\d)/);
+    if (di && +di[2] >= 1 && +di[2] <= 12) d = { d: +di[3], m: +di[2] - 1, y: +di[1] };
+    else if (dm) d = { d: +dm[1], m: V_MON[dm[2]], y: dm[3] ? +dm[3] : null };
     else if (dn && +dn[2] >= 1 && +dn[2] <= 12) d = { d: +dn[1], m: +dn[2] - 1, y: +dn[3] };
     // the time next to the date wins; the phone's own clock in the status bar (first line) never counts
     const TM_RX = /(?<![\d.,])(\d{1,2})\s?:\s?(\d{2})(?:\s?:\s?\d{2})?(?![\d])\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h\b)?/;
-    const dAt = dm ? dm.index + dm[0].length : dn ? dn.index + dn[0].length : -1;
+    const dAt = di ? di.index + di[0].length : dm ? dm.index + dm[0].length : dn ? dn.index + dn[0].length : -1;
     let tm = dAt >= 0 ? low.slice(dAt, dAt + 60).match(TM_RX) : null;
     if (!tm) {
       const skip = lines.length && /^\d{1,2}:\d{2}\b/.test(lines[0]) && !/[a-z]{4}/i.test(lines[0].replace(/\d|:|%|\bl?te\b|\b[345]g\b/gi, "")) ? lines[0].length + 3 : 0;
       tm = low.slice(skip).match(TM_RX);
     }
+    if (bol && bol.sinFecha) d = null;      // a bill's issue and due dates are not the day it was paid
     if (d) {
       const now = new Date();
       let y = d.y == null ? now.getFullYear() : d.y < 100 ? 2000 + d.y : d.y;
@@ -3935,15 +3961,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // "Yapeaste a …", "Te yapeó …", labels ("Para", "Beneficiario", "Empresa", "Remitente"…), then the bare name
     // line Yape/Plin print next to the amount. Labels for the sender count when it's an income, and vice versa.
     const deacc = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const BANKN = /^(yape|plin|bcp|interbank|bbva|scotiabank|banco[\w ]*|bim|tunki|agora|cuenta[\w ]*|ahorros?|corriente|soles|dolares|tarjeta[\w ]*|visa|mastercard)$/i;
-    const NOISE = /documen|comprobante|voucher|operacion|fecha|hora|monto|importe|celular|numero|nro\b|n°|codigo|cci\b|comision|total|saldo|tarjeta|constancia|exitos|compart|datos de|transacci|detalle|descarga|ver mas|volver|inicio|motivo|mensaje|concepto|cuota|ahorro|terceros|propias|otros bancos|interbancari|mis cuentas|cuenta (de )?(origen|destino|cargo|abono)|^\W*$/i;
+    const BANKN = /^(yape\W*\d?|plin\W*\d?|bcp|interbank|bbva|scotiabank|banco[\w ]*|bim|tunki|agora|cuenta[\w ]*|ahorros?|corriente|soles|dolares|tarjeta[\w ]*|visa|mastercard)$/i;
+    const NOISE = /^(?:compra|venta|operacion|pago) (?:aprobad|exitos|realizad)|documen|comprobante|voucher|operacion|fecha|hora|monto|importe|celular|numero|nro\b|n°|codigo|cci\b|comision|total|saldo|tarjeta|constancia|exitos|compart|datos de|transacci|detalle|descarga|ver mas|volver|inicio|motivo|mensaje|concepto|cuota|ahorro|terceros|propias|otros bancos|interbancari|mis cuentas|cuenta (de )?(origen|destino|cargo|abono)|^\W*$/i;
     const clean = (t) => String(t || "").replace(/[*•·|"“”«»_]+/g, " ").replace(/^[\s:.\-–>]+|[\s:\-–<]+$/g, "").replace(/(\w{3,})\.$/, "$1").replace(/\s+/g, " ").trim();
     const isName = (v) => {
       if (!v || v.length < 3 || v.length > 60) return false;
       const d = deacc(v);
       if (BANKN.test(d) || NOISE.test(d)) return false;
       const letters = (v.match(/[a-záéíóúñü]/gi) || []).length, digits = (v.match(/\d/g) || []).length;
-      return letters >= 3 && digits <= 2 && letters > digits * 3;
+      return letters >= 3 && digits <= 2 && letters > digits * 3 && (/[a-záéíóúñü]{4}/i.test(v) || (v.match(/[a-záéíóúñü]{3,}/gi) || []).length >= 2 || /^[A-ZÑ&]{3}$/.test(v));
     };
     const cand = [];
     const add = (v, score, dir) => { v = clean(v).replace(/^(?:a|de|para|por)\s+(?=\S{2})/i, "").replace(/\s+(s\/|us\$|\$)\s*[\d.,]+.*$/i, "").replace(/\s+\d{1,2}\s+\w{3}\.?\s+\d{4}.*$/, ""); if (isName(v)) cand.push({ v: v.slice(0, 50), score, dir }); };
@@ -3973,6 +3999,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (k >= 0 && /^(?:a |de )?[a-záéíóúñü][a-záéíóúñü.'&+\- ]{2,48}$/i.test(v) && v.split(" ").length >= 2 && isName(v) && !/yapea|plinea|^te |exitos|pago|pagad|envi|transfer|recib|abon|deposit| (a|de|por)$|dic\.?$|\d/i.test(v)) { add(v, out.banco === "Yape" || out.banco === "Plin" ? 6 : 3, null); break; }
       }
     }
+    // Izipay, Niubiz, Culqi…: the shop is the first name after theirs
+    { const pi = lines.findIndex((l) => /izipay|niubiz|culqi|openpay|vendemas|mercado ?pago/.test(deacc(l))); if (pi >= 0) for (let k = pi + 1; k < Math.min(lines.length, pi + 4); k++) if (isName(clean(lines[k]))) { add(lines[k], 6.5, "out"); break; } }
+    // Yape prints the name right above the date
+    if (out.banco === "Yape" || out.banco === "Plin") { const fi = lines.findIndex((l) => /\d{1,2}\s*(?:de\s*)?(?:ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)/.test(deacc(l))); const v = fi > 0 ? clean(lines[fi - 1]).replace(/^a\s+/i, "") : ""; if (v.split(" ").length >= 2 && isName(v) && !/\d|yape|pline|exitos/i.test(v)) add(v, 6.5, null); }
     // "Pago de servicios" → the company is the next line ("Luz del Sur", "Sedapal", "Movistar")
     { const si = lines.findIndex((l) => /^pago de (servicios?|recibos?)\b/.test(deacc(l))); if (si >= 0) for (let k = si + 1; k < Math.min(lines.length, si + 3); k++) { const v = clean(lines[k]); if (isName(v) && !/\d/.test(v)) { add(v, 6, "out"); break; } } }
     lines.forEach((l) => { if (/\b(s\.?a\.?c|s\.?r\.?l|e\.?i\.?r\.?l|s\.?a\.?a)\.?$/i.test(l.trim()) && l.trim().split(/\s+/).length >= 2) add(l, 3, null); });
@@ -3988,6 +4018,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const best = cand[0];
       if (best.score > 0) { out.quien = best.v; if (!out.tipo && best.dir) out.tipo = best.dir; out.conf++; }
     }
+    if (bol) out.quien = bol.quien || "";
     if (out.quien) {
       const q = out.quien;
       // tidy capitals only when it's all upper or all lower case; company suffixes stay in capitals
@@ -4176,8 +4207,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!file || !/^image\//.test(file.type || "image/")) throw new Error("Ese archivo no es una imagen");
     const bmp = await loadBitmap(file);
     const full = await shrink(bmp, 1600, 0.85), thumb = await shrink(bmp, 520, 0.72);
+    // the reader works on a sharper copy; long screenshots keep their width
+    const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, lim = Math.max(w0, h0) / Math.min(w0, h0) > 2.4 ? 4200 : 2300;
+    const ocr = Math.max(w0, h0) > 1600 ? (() => { const k = Math.min(1, lim / Math.max(w0, h0), 1500 / Math.min(w0, h0)), c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); return c; })() : full.canvas;
     try { bmp.close && bmp.close(); } catch (e) {}
-    return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, w: full.canvas.width, h: full.canvas.height };
+    return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, ocr, w: full.canvas.width, h: full.canvas.height };
   }
 
   // Tesseract.js, Spanish. Files are tried from this site first (lib/ocr, offline after the first time) and, if the
@@ -4219,19 +4253,193 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ocrRelease = () => { clearTimeout(ocrIdle); ocrIdle = setTimeout(async () => { const w = ocrW; ocrW = null; try { (await w).terminate(); } catch (e) {} }, 240000); };
   // start the reader while the person is still choosing the photo: on a phone that saves several seconds
   const ocrWarm = () => { try { ocrWorker().then(ocrRelease, () => {}); } catch (e) {} };
-  // gray, enlarged when small (720 px screenshots), and inverted when the receipt is light text on a dark/purple
-  // background, so Tesseract always sees dark text on white
-  function ocrCanvas(src, invert) {
-    const w0 = src.width, h0 = src.height, k = w0 < 1100 ? Math.min(2.2, 1400 / w0) : 1;
-    const c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
-    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
-    const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
-    let sum = 0;
-    for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; d[i] = d[i + 1] = d[i + 2] = g; sum += g; }
-    const dark = sum / (d.length / 4) < 128, inv = invert == null ? dark : invert ? !dark : dark;
-    if (inv) for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
+  // ---------- preparar la imagen antes de leer: fondo parejo, texto siempre oscuro, foto derecha ----------
+  // Each pixel is compared with the paper around it, so shadows, dark photos and white cards on purple all
+  // come out as dark text on white in one image.
+  function prepOcr(src, ang, W1) {
+    ang = ang || 0;
+    const q = ((Math.round(ang / 90) % 4) + 4) % 4, w0 = q % 2 ? src.height : src.width, h0 = q % 2 ? src.width : src.height;
+    const k = Math.min(3, Math.max(0.3, (W1 || Math.min(1700, Math.max(1500, w0))) / w0), Math.sqrt(9e6 / (w0 * h0)));
+    const W = Math.round(w0 * k), H = Math.round(h0 * k), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.fillStyle = "#808080"; x.fillRect(0, 0, W, H);
+    x.translate(W / 2, H / 2); x.rotate(ang * Math.PI / 180); x.scale(k, k); x.drawImage(src, -src.width / 2, -src.height / 2); x.setTransform(1, 0, 0, 1, 0, 0);
+    const im = x.getImageData(0, 0, W, H), d = im.data, N = W * H, g = new Uint8Array(N);
+    for (let i = 0, p = 0; p < N; i += 4, p++) g[p] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    // paper shade: median of small tiles, then median of the neighbouring tiles (text never fills half of them)
+    const B = Math.max(8, Math.round(W / 90)), gw = Math.ceil(W / B), gh = Math.ceil(H / B), t0 = new Float32Array(gw * gh), t1 = new Float32Array(gw * gh), v = [];
+    for (let b = 0; b < gh; b++) for (let a = 0; a < gw; a++) { v.length = 0; for (let y = b * B; y < Math.min(H, b * B + B); y += 2) for (let xx = a * B; xx < Math.min(W, a * B + B); xx += 2) v.push(g[y * W + xx]); v.sort((m, n) => m - n); t0[b * gw + a] = v[v.length >> 1]; }
+    for (let b = 0; b < gh; b++) for (let a = 0; a < gw; a++) { v.length = 0; for (let j = b - 6; j <= b + 6; j += 2) for (let i = a - 6; i <= a + 6; i += 2) if (j >= 0 && i >= 0 && j < gh && i < gw) v.push(t0[j * gw + i]); v.sort((m, n) => m - n); t1[b * gw + a] = v[v.length >> 1]; }
+    const D = new Uint8Array(N), hist = new Uint32Array(256);
+    for (let y = 0; y < H; y++) {
+      const fy = Math.min(gh - 1, Math.max(0, y / B - 0.5)), b0 = Math.floor(fy), b1 = Math.min(gh - 1, b0 + 1), ty = fy - b0;
+      for (let xx = 0; xx < W; xx++) {
+        const fx = Math.min(gw - 1, Math.max(0, xx / B - 0.5)), a0 = Math.floor(fx), a1 = Math.min(gw - 1, a0 + 1), tx = fx - a0;
+        const bg = (t1[b0 * gw + a0] * (1 - tx) + t1[b0 * gw + a1] * tx) * (1 - ty) + (t1[b1 * gw + a0] * (1 - tx) + t1[b1 * gw + a1] * tx) * ty;
+        const p = y * W + xx, e = Math.min(255, Math.abs(g[p] - bg) * 150 / Math.max(40, bg < 128 ? 255 - bg : bg)); D[p] = e; hist[D[p]]++;
+      }
+    }
+    let ac = 0, top = 255; for (; top > 30; top--) { ac += hist[top]; if (ac > N * 0.03) break; }
+    const f = 255 / Math.max(24, top), piso = Math.max(3, top * 0.12);
+    for (let p = 0, i = 0; p < N; p++, i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - Math.min(255, Math.max(0, D[p] - piso) * f * 1.1);
     x.putImageData(im, 0, 0); return c;
   }
+  // how crooked the photo is, in degrees (90 = lying on its side): lines of text make sharp steps when they are level
+  function inclinacion(src) {
+    const c = prepOcr(src, 0, Math.min(700, Math.round(700 * Math.min(1, src.width / src.height * 1.6)))), W = c.width, H = c.height, d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, P = [];
+    {
+      // only letter-sized marks count: the edge of a card, a photo or a table would pull the angle their way
+      const on = new Uint8Array(W * H), pila = [], M = W * 0.075; for (let p = 0; p < W * H; p++) on[p] = d[p * 4] < 130 ? 1 : 0;
+      for (let p = 0; p < W * H; p++) if (on[p]) { const v = []; let a = W, b = 0, t = H, z = 0; on[p] = 0; pila.push(p); while (pila.length) { const q = pila.pop(), x = q % W, y = (q - x) / W; v.push(x - W / 2, y - H / 2); if (x < a) a = x; if (x > b) b = x; if (y < t) t = y; if (y > z) z = y; for (const n of [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, q - W, q + W]) if (n >= 0 && n < W * H && on[n]) { on[n] = 0; pila.push(n); } } const w = b - a + 1, h = z - t + 1; if (w < M * 1.6 && h < M * 1.6 && (w < M || h < M * 0.4) && Math.max(w, h) > 3 && a > 1 && b < W - 2) for (const n of v) P.push(n); }
+    }
+    if (P.length < 400) return 0;
+    const paso = 2 * Math.max(1, Math.floor(P.length / 60000)), R = Math.ceil(Math.hypot(W, H) / 2) + 2;
+    const nota = (a) => { const s = Math.sin(a * Math.PI / 180), k = Math.cos(a * Math.PI / 180), h = new Float32Array(R * 2 + 2); for (let i = 0; i < P.length; i += paso) h[Math.round(P[i] * s + P[i + 1] * k) + R]++; let t = 0; for (let i = 1; i < h.length; i++) t += (h[i] - h[i - 1]) ** 2; return t; };
+    const mejor = (base) => { let a = base, n = nota(base) * 1.04; for (let i = -15; i <= 15; i++) { const v = nota(base + i); if (v > n) { n = v; a = base + i; } } for (let i = -4; i <= 4; i++) { const v = nota(a + i * 0.2); if (v > n) { n = v; a += i * 0.2; } } return { a, n }; };
+    const r0 = mejor(0), r1 = mejor(90);
+    return r1.n > r0.n * 1.25 ? r1.a : r0.a;
+  }
+  // rebuild the printed rows from where each word is: "Total ........ S/ 86.40" stays in one line
+  function lineasDe(data) {
+    const U = [];
+    for (const b of (data && data.blocks) || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) {
+      let g = null;
+      for (const w of ln.words || []) {
+        if (!w.bbox || !String(w.text || "").trim() || w.confidence < 12) continue;
+        const h = w.bbox.y1 - w.bbox.y0;
+        if (g && w.bbox.x0 - g.x1 < Math.max(h, g.h) * 2.2) { g.ws.push(w); g.x1 = w.bbox.x1; g.y0 = w.bbox.y0; g.y1 = w.bbox.y1; g.h = h; }
+        else U.push(g = { ws: [w], x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1, h });
+        if (g.ws.length === 1) { g.a0 = w.bbox.y0; g.a1 = w.bbox.y1; }
+      }
+    }
+    U.sort((a, b) => a.x0 - b.x0); const F = [];
+    for (const u of U) {
+      let best = null, bs = 0.45;
+      for (const f of F) { const z = f[f.length - 1]; if (z.x1 > u.x0 + 12) continue; const ov = (Math.min(z.y1, u.a1) - Math.max(z.y0, u.a0)) / Math.max(1, Math.min(z.y1 - z.y0, u.a1 - u.a0)); if (ov > bs) { bs = ov; best = f; } }
+      if (best) best.push(u); else F.push([u]);
+    }
+    return F.map((f) => ({ y: f[0].a0, ws: f.flatMap((u) => u.ws), text: f.map((u) => u.ws.map((w) => w.text).join(" ")).join("  ") })).sort((a, b) => a.y - b.y);
+  }
+  const RX_NUM = /^(?:s\/?\.?|us\$|\$)?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?$|^(?:s\/?\.?|\$)?\d{1,6}[.,]\d{1,2}$/i;
+  // read one amount again, alone: every digit is cut out and set apart from its neighbours (tight, heavy numbers
+  // confuse the reader), and the decimal point and the small raised cents are taken from their shape and place
+  async function releer(w, src, bb) {
+    const h0 = bb.y1 - bb.y0, pd = Math.round(h0 * 0.18), x0 = Math.max(0, bb.x0 - pd), y0 = Math.max(0, bb.y0 - pd), W = Math.min(src.width, bb.x1 + pd) - x0, H = Math.min(src.height, bb.y1 + pd) - y0;
+    if (W < 8 || H < 8) return null;
+    const d = src.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, W, H).data, on = new Uint8Array(W * H), pila = []; let G = [];
+    for (let p = 0; p < W * H; p++) on[p] = d[p * 4] < 140 ? 1 : 0;
+    for (let p = 0; p < W * H; p++) if (on[p]) { const g = { a: W, b: 0, t: H, z: 0, px: [] }; on[p] = 0; pila.push(p); while (pila.length) { const q = pila.pop(), x = q % W, y = (q - x) / W; g.px.push(q); if (x < g.a) g.a = x; if (x > g.b) g.b = x; if (y < g.t) g.t = y; if (y > g.z) g.z = y; for (const n of [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, q - W, q + W]) if (n >= 0 && n < W * H && on[n]) { on[n] = 0; pila.push(n); } } G.push(g); }
+    const alto = (q) => q.z - q.t + 1; G = G.filter((q) => alto(q) >= h0 * 0.06 && q.b > q.a).sort((m, n) => m.a - n.a);
+    // a digit broken in two by the photo is one digit again
+    const gl = []; for (const q of G) { const u = gl[gl.length - 1]; if (u && Math.min(u.b, q.b) - Math.max(u.a, q.a) > Math.min(u.b - u.a, q.b - q.a) * 0.6) { u.a = Math.min(u.a, q.a); u.b = Math.max(u.b, q.b); u.t = Math.min(u.t, q.t); u.z = Math.max(u.z, q.z); for (const n of q.px) u.px.push(n); } else gl.push(q); }
+    if (!gl.length) return null;
+    const M = Math.max(...gl.map(alto)), gr = gl.filter((q) => alto(q) > M * 0.72);
+    // kinds: D full-size sign · p point or comma on the base line · c smaller sign (S/ before, cents after)
+    for (const q of gl) { const v = gr.reduce((m, n) => (Math.abs(n.a - q.a) < Math.abs(m.a - q.a) && n !== q ? n : m), gr[0]); q.k = alto(q) > M * 0.72 ? "D" : alto(q) < M * 0.36 && q.t > v.t + alto(v) * 0.5 && q.b - q.a < M * 0.4 ? "p" : alto(q) < M * 0.3 ? "x" : "c"; }
+    let s = gl.filter((q) => q.k !== "x"); const i0 = s.findIndex((q) => q.k === "D"); if (i0 < 0) return null; let i1 = s.length - 1; while (s[i1].k !== "D") i1--;
+    const main = s.slice(i0, i1 + 1).filter((q) => q.k !== "c"), cola = s.slice(i1 + 1).filter((q) => q.k === "c" && q.a - s[i1].b < M * 1.4);
+    const pinta = async (L, wl) => {
+      const mh = Math.max(...L.map(alto)), k = 44 / mh, gap = 9, c = document.createElement("canvas"); c.width = Math.round(L.reduce((n, q) => n + (q.b - q.a + 1) * k + gap, 0)) + 40; c.height = 84;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; let px = 20;
+      for (const q of L) { const qw = q.b - q.a + 1; const gc = document.createElement("canvas"); gc.width = qw + 2; gc.height = alto(q) + 2; const gx = gc.getContext("2d"), gi = gx.createImageData(gc.width, gc.height); gi.data.fill(255); for (const n of q.px) { const nx = n % W, ny = (n - nx) / W; for (let j = -1; j <= 1; j++) for (let e = -1; e <= 1; e++) { const m = (ny - q.t + 1 + j) * gc.width + nx - q.a + 1 + e, s0 = (ny + j) * W + nx + e; if (nx - q.a + 1 + e >= 0 && nx - q.a + 1 + e < gc.width && m >= 0 && m * 4 < gi.data.length && s0 >= 0 && s0 < W * H && nx + e >= 0 && nx + e < W) gi.data[m * 4] = gi.data[m * 4 + 1] = gi.data[m * 4 + 2] = d[s0 * 4]; } } gx.putImageData(gi, 0, 0); x.drawImage(gc, px, 64 - alto(q) * k, qw * k, alto(q) * k); px += qw * k + gap; }
+      await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: wl });
+      try { return String((await w.recognize(c)).data.text || "").replace(/\s/g, ""); } finally { await w.setParameters({ tessedit_pageseg_mode: "3", tessedit_char_whitelist: "" }); }
+    };
+    const dg = main.filter((q) => q.k === "D"); let t = await pinta(dg, "0123456789S/$");
+    t = t.replace(/^.{0,2}\//, "").replace(/^[S$]+/, ""); const pega = main.some((q) => q.k === "D" && q.b - q.a > M * 0.95);
+    if (/[\/$]/.test(t)) return null; t = t.replace(/S/g, "5"); if (!/^\d{1,9}$/.test(t)) return null;
+    const lp = main.map((q) => q.k).lastIndexOf("p"), tras = lp > 0 ? main.slice(lp + 1).length : 0;
+    if (lp > 0 && (tras === 2 || pega && tras === 1) && t.length > 2) return Math.round(+t) / 100;
+    if (lp > 0 && tras === 1 && !pega && t.length > 1) return Math.round(+t * 10) / 100;
+    if (cola.length >= 1 && cola.length <= 2) { const e = (await pinta(cola, "0123456789")).replace(/\D/g, ""); if (e.length === 2) return +(t + "." + e); }
+    return +t > 0 && +t < 1e7 ? +t : null;
+  }
+  // where the biggest number is, found by shape alone (the reader sometimes skips the amount because it is so large)
+  function filasGrandes(src) {
+    const k = Math.min(1, 640 / src.width), c = document.createElement("canvas"); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+    const W = c.width, H = c.height, d = x.getImageData(0, 0, W, H).data, on = new Uint8Array(W * H), C = [], pila = []; for (let p = 0; p < W * H; p++) on[p] = d[p * 4] < 150 ? 1 : 0;
+    for (let p = 0; p < W * H; p++) if (on[p]) { let n = 0, a = W, b = 0, t = H, z = 0; on[p] = 0; pila.push(p); while (pila.length) { const q = pila.pop(), qx = q % W, qy = (q - qx) / W; n++; if (qx < a) a = qx; if (qx > b) b = qx; if (qy < t) t = qy; if (qy > z) z = qy; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = qx + dx, ny = qy + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H && on[ny * W + nx]) { on[ny * W + nx] = 0; pila.push(ny * W + nx); } } } if (z - t >= 8 && n > 20 && a > 1 && b < W - 2 && t > H * 0.02) C.push({ a, b, t, z, h: z - t + 1, w: b - a + 1, n }); }
+    const med = C.map((q) => q.h).sort((m, n) => m - n)[C.length >> 1] || 1, cand = C.filter((q) => q.h > med * 1.5 && q.h < W * 0.25 && q.w < q.h * 3.2 && q.w > q.h * 0.12 && q.n > q.w * q.h * 0.14).sort((m, n) => m.a - n.a), F = [];
+    for (const q of cand) { const f = F.find((f) => { const u = f[f.length - 1]; return Math.abs(u.h - q.h) < Math.max(u.h, q.h) * 0.22 && Math.abs(u.z - q.z) < u.h * 0.2 && q.a - u.b < u.h * 0.75; }); if (f) f.push(q); else F.push([q]); }
+    return F.map((f) => { const h = Math.max(...f.map((q) => q.h)); let a = f[0].a, b = f[f.length - 1].b, t = Math.min(...f.map((q) => q.t)), z = Math.max(...f.map((q) => q.z));
+      for (const q of C) if (q.h < h * 0.75 && q.z <= z + h * 0.12 && q.t >= t - h * 0.12) { if (q.a > b && q.a - b < h * 0.35) b = q.b; } for (const q of C) if (q.h < h * 0.75 && q.z <= z + h * 0.12 && q.t >= t - h * 0.12 && q.a > b && q.a - b < h * 0.35) b = q.b;
+      return { h: h / k, x0: Math.floor(a / k), x1: Math.ceil((b + 1) / k), y0: Math.floor(t / k), y1: Math.ceil((z + 1) / k) }; }).filter((f) => f.x1 - f.x0 < src.width * 0.8).sort((m, n) => n.h - m.h).slice(0, 4);
+  }
+  function numDe(s) {
+    let v = String(s || "").replace(/\s/g, "").replace(/[oO]/g, "0").replace(/[.,]+$/, "");
+    if (/^\d{1,3}([.,]\d{3})+[.,]\d{1,2}$/.test(v)) v = v.slice(0, v.search(/[.,]\d{1,2}$/)).replace(/[.,]/g, "") + "." + v.match(/\d+$/)[0];
+    else if (/^\d{1,3}([.,]\d{3})+$/.test(v)) v = v.replace(/[.,]/g, "");
+    else if (/^\d+[.,]\d{1,2}$/.test(v)) v = v.replace(",", ".");
+    else if (!/^\d+$/.test(v)) return null;
+    const n = parseFloat(v); return n > 0 && n < 1e7 ? Math.round(n * 100) / 100 : null;
+  }
+
+  // ---------- boletas, facturas, tickets de tarjeta y recibos ----------
+  const llano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function parseBoleta(lines) {
+    const L = lines.map(llano), todo = L.join("\n");
+    const recibo = /suministro|total a pagar|recibo n|fecha de vencimiento|\bvencimiento\b|ultimo dia de pago|consumo del mes/.test(todo) && !/pago (exitoso|realizado)|operacion exitosa|constancia|boleta (de venta )?electr|factura electr|vuelto|cajer[oa]/.test(todo);
+    const senas = [/boleta( de venta)?|factura|nota de venta|ticket/, /\br\.?\s?u\.?\s?c\b/, /\bi\.?\s?g\.?\s?v\b/, /op\.?\s*gravad|subtotal|sub total/, /vuelto|efectivo/, /copia (de )?cliente|aprobad[ao]|\blote\b|\bterminal\b|\bniubiz\b|\bizipay\b/, /cajer[oa]|\bcaja\b/, /gracias por su (compra|visita|preferencia)/].filter((r) => r.test(todo)).length;
+    if (!recibo && senas < 2 || /yapeaste|te yapearon|plineaste|transferencia exitosa|numero de operacion/.test(todo)) return null;
+    const NUM = /(\d{1,3}(?:[.,]\s?\d{3})+[.,]\s?\d{2}|\d{1,6}\s?[.,]\s?\d{2})(?!\d|\s?%|[\/-])/g, ult = (l) => { const m = [...String(l || "").matchAll(NUM)]; return m.length ? numDe(m[m.length - 1][1]) : null; };
+    const val = (i) => { const a = ult(lines[i]); return a != null ? a : /\d/.test(lines[i]) ? null : ult(lines[i + 1]); };
+    const busca = (rx, no) => { const r = []; L.forEach((l, i) => { if (rx.test(l) && !(no && no.test(l))) { const v = val(i); if (v != null) r.push({ v, i }); } }); return r; };
+    const tot = busca(/t[o0]ta[l1i]|importe a pagar|neto a pagar|monto a pagar/, /sub\s?-?\s?total|descuento|ahorr|gravad|exonerad|inafect|gratuit|i\.?\s?g\.?\s?v|items|articulos|unidades|puntos|deuda anterior/), pri = tot.filter((x) => /pagar|importe|venta/.test(L[x.i]));
+    const sum = (r) => (r.length ? r[r.length - 1].v : null), ef = sum(busca(/efectivo|entregado|recibido|paga con/)), vu = sum(busca(/vuelto|cambio/)), grav = sum(busca(/gravad|sub\s?-?\s?total|base imp/)), igv = sum(busca(/\bi\.?\s?g\.?\s?v\b/, /gravad/));
+    const cent = (n) => Math.round(n * 100) / 100, pruebas = []; if (ef != null && vu != null && ef > vu) pruebas.push(cent(ef - vu)); if (grav != null && igv != null) pruebas.push(cent(grav + igv));
+    const out = { clase: recibo ? "recibo" : "boleta", tipo: "out" }, pick = pri[pri.length - 1] || tot[tot.length - 1];
+    const okp = (v) => pruebas.some((p) => Math.abs(p - v) < 0.02);
+    const firme = tot.find((x) => okp(x.v));
+    if (firme) { out.monto = firme.v; out.firme = true; out.ti = firme.i; }
+    else if (pruebas.length === 2 && Math.abs(pruebas[0] - pruebas[1]) < 0.02) { out.monto = pruebas[0]; out.firme = true; }
+    else if (pick) { out.monto = pick.v; out.ti = pick.i; if (tot.filter((x) => x.v === pick.v).length > 1) out.firme = true; }
+    else if (pruebas.length) { out.monto = pruebas[0]; out.duda = true; }
+    out.cur = /us\$|dolares/.test(todo) && !/s\/|soles/.test(todo) ? "USD" : "PEN";
+    const sn = todo.toUpperCase().match(/\b([BFE][A-Z0-9O]{3})\s?[-–—]\s?(\d{3,8})\b/); if (sn) out.op = sn[1].slice(0, 1) + sn[1].slice(1).replace(/O/g, "0") + "-" + sn[2];
+    // the shop: its name is printed at the top, before the address and the RUC
+    const NO = /niubiz|izipay|culqi|openpay|visanet|visa|mastercard|r\.?\s?u\.?\s?c|boleta|factura|ticket|electronic|fecha|hora|\bcaja\b|cajer|^(av|jr|ca|calle|psje|urb|mz|lote|carretera|local|tienda|sucursal|telf|tel|direccion|central|domicilio)\b|www\.|\.com|venta|recibo|total|cliente|terminal|suministro|consumo|alumbrado|vencimiento|emision|periodo|importe|lima\b.*\d|^\W*$/;
+    const EMP = todo.match(/luz del sur|pluz energia|enel|sedapal|calidda|movistar|claro|entel|bitel|\bwin\b|directv|hidrandina|electro(?!nic)\w+|sedalib|seda\w+/); if (recibo && EMP) out.quien = EMP[0].replace(/(^| )(\w)/g, (x) => x.toUpperCase()).replace(/ Del /, " del ");
+    const pos = L.findIndex((l) => /\br\.?\s?u\.?\s?c\b|boleta|factura/.test(l)), hasta = pos > 0 ? Math.min(pos + 1, 8) : 6;
+    for (let i = 0; !out.quien && i < Math.min(lines.length, hasta); i++) {
+      const v = lines[i].replace(/[^\p{L}\p{N}.&'\- ]+/gu, " ").replace(/\s+/g, " ").replace(/^(?:\S{1,2} )+(?=\S{4})/, "").replace(/(?: [^\sAaYy]{1,2})+$/, "").trim(), let_ = (v.match(/\p{L}/gu) || []).length;
+      if (v.length < 4 || v.length > 48 || let_ < v.replace(/ /g, "").length * 0.75 || NO.test(llano(v)) || !/\p{L}{4}/u.test(v)) continue;
+      out.quien = v; break;
+    }
+    if (recibo) out.sinFecha = true;
+    return out;
+  }
+
+  // ---------- captura con varios movimientos (historial de Yape, BCP, BBVA…) ----------
+  const FECHA_L = (s) => {
+    const l = llano(s); let m = l.match(/(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?,?\s*(?:de\s*|del\s*)?(\d{4})?/), d = null; const n = new Date();
+    if (m) d = new Date(m[3] ? +m[3] : n.getFullYear(), V_MON[m[2]], +m[1], 12); else if ((m = l.match(/(?<![\d.,])(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}|\d{2}))?(?!\d)/)) && +m[2] <= 12 && +m[1] <= 31) d = new Date(m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : n.getFullYear(), +m[2] - 1, +m[1], 12);
+    else if (/\bhoy\b/.test(l)) d = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); else if (/\bayer\b/.test(l)) d = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1, 12);
+    if (!d || isNaN(d)) return null; if (d > Date.now() + 864e5 && !(m && m[3])) d.setFullYear(d.getFullYear() - 1);
+    const t = l.match(/(\d{1,2}):(\d{2})\s*(a|p)?/); if (t && +t[1] < 24 && +t[2] < 60) { let h = +t[1]; if (t[3] === "p" && h < 12) h += 12; if (t[3] === "a" && h === 12) h = 0; d.setHours(h, +t[2]); }
+    return { ts: d.getTime(), hora: !!t };
+  };
+  function parseLista(lines) {
+    const todo = llano(lines.join("\n")); if (/yapeaste|te yapearon|plineaste|numero de operacion|nro\.? de operacion|codigo de operacion|\br\.?u\.?c\b|\bigv\b|boleta|total a pagar|\bvuelto\b/.test(todo)) return null;
+    const RX = /^(.*?)[\s.:]*([-–—−+~]?)\s*(s\s?[\/|Il!]\s?\.?|[4-9]\/|us\s?\$|\$)?\s*([-–—−+]?)\s*(\d{1,3}(?:[.,]\s?\d{3})*[.,]\s?\d{2}|\d{1,6}[.,]\s?\d{2})\s*[)>›»|]*$/i, out = []; let cab = null, conSigno = false;
+    lines.forEach((l, li) => {
+      if (/^\W*(ultimos )?movimientos\W*$/i.test(llano(l))) { out.length = 0; return; }
+      const m = l.replace(/\s+/g, " ").trim().match(RX), f = FECHA_L(l);
+      if (m) {
+        const v = numDe(m[5]); let q = m[1].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)]+$/gu, "").trim();
+        if (v == null || !q && /saldo|disponible/i.test(lines[li - 1] || "") || /saldo|disponible|contable|\btotal|limite|linea de|ingresos|gastos|egresos/i.test(q)) return;
+        const fq = q && FECHA_L(q); if (fq) q = q.replace(/\d{1,2}\s*(?:de\s*)?(?:ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?,?\s*(?:de\s*|del\s*)?(?:\d{4})?|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?|\d{1,2}:\d{2}\s*(?:[ap]\.?\s?m\.?)?/gi, " ").replace(/\s+/g, " ").replace(/^[^\p{L}]+|[\s\-|·]+$/gu, "").trim();
+        const s = m[2] || m[4], signo = /[-–—−~]/.test(s) ? "out" : s === "+" ? "in" : null; if (signo === "out") conSigno = true;
+        out.push({ li, quien: (q.match(/\p{L}/gu) || []).length >= 3 ? q.slice(0, 50) : "", monto: v, signo, cur: /\$/.test(m[3] || "") && !/s\s?\//i.test(m[3]) ? "USD" : "PEN", fecha: fq ? fq.ts : null, cab: cab && cab.ts });
+        return;
+      }
+      if (f) { const u = out[out.length - 1]; if (u && u.fecha == null && f.hora && u.libre !== false) { u.fecha = f.ts; u.libre = false; } else if (!f.hora) { cab = f; } return; }
+      const u = out[out.length - 1], t = l.replace(/^[^\p{L}]+/u, "").trim(); if (u && !u.quien && (t.match(/\p{L}/gu) || []).length >= 3) u.quien = t.slice(0, 50);
+    });
+    const R = out.map((x) => ({ li: x.li, signo: x.signo, quien: x.quien, monto: x.monto, cur: x.cur, fecha: x.fecha != null ? x.fecha : x.cab || null, tipo: x.signo || (/abono|deposito|haberes|sueldo|te (yape|plin|envi)|recib|devoluc|interes gan/i.test(llano(x.quien)) ? "in" : conSigno ? "in" : /^(pago|compra|ret|yape a|plin a|transf.* a )/i.test(x.quien) ? "out" : "out"), duda: !x.signo && !conSigno }));
+    const fechas = R.filter((x) => x.fecha).length, con = R.filter((x) => x.quien).length;
+    return R.length >= 2 && con >= R.length * 0.6 && (fechas >= 1 || /movimientos|historial|actividad|ultimas operaciones/.test(todo)) && (R.length >= 3 || fechas >= 2 || /movimientos|historial/.test(todo)) ? R.slice(0, 40) : null;
+  }
+
   // last try for hard photos (blurry, dark, low contrast): each pixel is compared with its own neighbourhood,
   // so dark text on a gray card and light text on purple both come out black on white. invert = the other polarity
   function ocrBinary(src, invert) {
@@ -4286,11 +4494,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         let raw = m[2];
         const nx = ws[k + 1] && String(ws[k + 1].text || "");
         if (nx && /^\d{2}$/.test(nx) && !/[.,]/.test(raw)) raw += "." + nx;          // "45 50" (cents printed small)
-        if (/^\d{5,}$/.test(raw)) continue;                                         // op numbers, phones
+        const sus = /^\d{4,7}$/.test(raw) && w.symbols && /[.,]?\d{2}$/.test(raw) && h > 0 && hs.length > 3 && h > [...hs].sort((a, b) => a - b)[hs.length >> 1] * 1.6;
+        if (/^\d{5,}$/.test(raw) && !sus) continue;                                         // op numbers, phones
         const v = parseFloat(raw.replace(/,(?=\d{3}\b)/g, "").replace(",", "."));
         if (!(v > 0 && v < 1e6)) continue;
         const cur = /us\$|\$/i.test(m[1] || pre) && !/s/i.test(m[1] || "") ? "USD" : "PEN";
-        nums.push({ bbox: w.bbox, v: Math.round(v * 100) / 100, h, cur, clean: /^\d{1,3}(?:,\d{3})*\.\d{2}$|^\d{1,6}\.\d{2}$/.test(raw) && !lead, mark: !!(lead || m[1] || /^(s\/?\.?|s[\]jJ)]|5\/|us\$|\$)$/i.test(pre)) });
+        nums.push({ sus, bbox: w.bbox, v: Math.round(v * 100) / 100, h, cur, clean: /^\d{1,3}(?:,\d{3})*\.\d{2}$|^\d{1,6}\.\d{2}$/.test(raw) && !lead, mark: !!(lead || m[1] || /^(s\/?\.?|s[\]jJ)]|5\/|us\$|\$)$/i.test(pre)) });
       }
     }
     if (!nums.length) return null;
@@ -4345,61 +4554,94 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     let v = core; if (/^\d{1,3}([.,]\d{3})+$/.test(v)) v = v.replace(/[.,]/g, ""); else v = v.replace(/,(?=\d{3}\b)/g, "").replace(",", ".");
     const n = parseFloat(v + (cents ? "." + cents : "")); return n > 0 && n < 1e6 ? { v: Math.round(n * 100) / 100, dropped: a > 0 || pre } : null;
   }
-  const VKEYS = ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
+  const VKEYS = ["clase", "monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
   const merge = (p, p2) => { if (p2.alts) p.alts = [...(p.alts || []), ...p2.alts]; for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
   async function readVoucher(canvas, onProg) {
     ocrProg = onProg;
     try {
-      const T0 = performance.now(), w = await ocrWorker(), T1 = performance.now(); let passes = 1;
-      const c1 = ocrCanvas(canvas);
-      let r = await withTimeout(w.recognize(c1), 90000, "la lectura tardó demasiado"), text = r.data.text || "", p = parseVoucher(text);
-      p.text = text;
-      const bigAll = bigAmount(r.data, c1.height, c1.width), big = bigAll && bigAll.v != null ? bigAll : null;
-      if (big && big.bbox) { try { const rb = await refineBig(w, c1, big.bbox); if (rb && (rb.dropped || !big.clean || rb.v === big.v)) { big.v = rb.v; if (rb.dropped) big.mark = true; } } catch (e) {} }
-      if (big && !big.mark) {
-        const sv = String(big.v), cv = p.candv || [];
-        for (const k of [2, 1]) { const rest = parseFloat(sv.slice(k)); if (/^[59]/.test(sv) && sv.length > k && rest > 0 && cv.includes(rest) && p.monto === rest && !cv.includes(big.v)) { big.v = rest; big.mark = true; break; } }
-      }
-      // no amount in the text, or only a weak guess: take the biggest number on the receipt
-      // the amount printed biggest wins when the text also shows it as an amount ("S/ 102.50" over "Importe S/ 100.00")
-      if (big && p.monto != null && big.v !== p.monto && (p.candv || []).includes(big.v)) { p.monto = big.v; p.big = true; }
-      if (big && (p.monto == null || ((p.mscore || 0) <= 1 && big.v !== p.monto))) { p.monto = big.v; if (!p.cur || p.cur === "USD" && big.cur === "PEN") p.cur = big.cur; p.big = true; }
-      if ((p.banco === "Yape" || p.banco === "Plin") && p.monto != null && !/us\$|usd|d[oó]lares/i.test(text)) p.cur = "PEN";
-      if (p.monto == null || !p.op || !p.fecha) {       // scattered text: big amounts and side-by-side labels are sometimes skipped
-        await w.setParameters({ tessedit_pageseg_mode: "11" }); passes++;
-        try { const r2 = await w.recognize(c1); text += "\n" + (r2.data.text || ""); merge(p, parseVoucher(r2.data.text || "")); }
-        finally { await w.setParameters({ tessedit_pageseg_mode: "3" }); }
-      }
-      if (p.monto == null || !p.op) {                   // white card on purple: the other polarity reads the other half
-        passes++; const r3 = await w.recognize(ocrCanvas(canvas, true)); text += "\n" + (r3.data.text || ""); merge(p, parseVoucher(r3.data.text || ""));
-      }
-      const hardFrom = p.monto == null;
-      if (p.monto == null) {                            // blurry photo or low contrast: black & white, bigger
+      const T0 = performance.now(), w = await ocrWorker(), T1 = performance.now(); let passes = 0, text = "", c1, r, F;
+      const pasa = async (c, psm) => { passes++; if (psm) await w.setParameters({ tessedit_pageseg_mode: psm }); try { return await withTimeout(w.recognize(c), 90000, "la lectura tardó demasiado"); } finally { if (psm) await w.setParameters({ tessedit_pageseg_mode: "3" }); } };
+      const vale = (x) => { let n = 0; for (const f of lineasDe(x.data)) for (const q of f.ws) if (q.confidence > 65 && /[\p{L}\d]{3}/u.test(q.text)) n += q.text.length; return n; };
+      // 1. straighten: level the lines, and turn it if the photo is on its side or upside down
+      let ang = 0; try { ang = inclinacion(canvas); } catch (e) {}
+      if (Math.abs(ang) < 0.35) ang = 0;
+      c1 = prepOcr(canvas, ang); r = await pasa(c1);
+      if (Math.abs(ang) > 45 || r.data.confidence < 62 || vale(r) < 45) { const c2 = prepOcr(canvas, ang + 180), r2 = await pasa(c2), peso = (x) => { let n = 0; for (const f of lineasDe(x.data)) for (const q of f.ws) if (q.confidence > 84 && /\p{L}{4}/u.test(q.text)) n += q.text.length; return n; }; if (peso(r2) > peso(r) * 1.15) { c1 = c2; r = r2; ang += 180; } }
+      F = lineasDe(r.data); text = F.map((f) => f.text).join("\n");
+      // 2. a history with several movements: hand back the whole list
+      { let li = parseLista(F.map((f) => f.text)); if (!li && /movimientos|historial|actividad/i.test(text)) { const r2 = await pasa(c1, "11"), F2 = lineasDe(r2.data); li = parseLista(F2.map((f) => f.text)); if (li) { F = F2; text = F.map((f) => f.text).join("\n"); } }
+        if (li) { for (const x of li) { const f = F[x.li], ws = f ? f.ws : []; let i = ws.length - 1; while (i > 0 && !/\d[.,]?\d{2}\W*$/.test(ws[i].text)) i--; if (!ws[i]) continue; let v = null; try { v = await releer(w, c1, ws[i].bbox); } catch (e) {} if (v != null && Math.abs(v - x.monto) > 0.004) { if (ws[i].text.replace(/\D/g, "").length === v.toFixed(2).replace(/\D/g, "").length) { x.alt = x.monto; x.monto = v; } x.dm = true; } }
+          // a thin "-" before the amount is easy to miss: look for the stroke itself
+          { const cx = c1.getContext("2d", { willReadFrequently: true }); for (const x of li) { if (x.signo) continue; const f = F[x.li], ws = f ? f.ws : []; let i = ws.length - 1; while (i > 0 && !/\d/.test(ws[i].text)) i--; if (!ws[i]) continue; const h = ws[i].bbox.y1 - ws[i].bbox.y0; while (i > 0 && /^\W*(s\W*|[5s]\/\.?|us\$|\$|\/)$/i.test(ws[i - 1].text)) i--; const b = ws[i].bbox, x0 = Math.max(0, Math.round(b.x0 - h * 1.5)), y0 = Math.round(b.y0 - h * 0.1), W = Math.round(b.x0 - x0 + h * 0.7), H = Math.round(h * 1.2); if (W < 8 || H < 6 || y0 < 0) continue;
+            const d = cx.getImageData(x0, y0, W, H).data; let a = -1, z = -1, t = H, u = -1, n = 0; for (let q = 0; q < W; q++) { let c = 0, y1 = H, y2 = -1; for (let y = 0; y < H; y++) if (d[(y * W + q) * 4] < 150) { c++; y1 = Math.min(y1, y); y2 = y; } if (c && y2 - y1 < h * 0.3) { if (a < 0) a = q; z = q; t = Math.min(t, y1); u = Math.max(u, y2); n++; } else if (a >= 0) { if (n >= h * 0.22) break; a = -1; n = 0; t = H; u = -1; } }
+            if (n >= h * 0.22 && n < h * 0.95 && u - t < h * 0.32 && (t + u) / 2 > H * 0.3 && (t + u) / 2 < H * 0.75) { x.tipo = "out"; x.signo = "out"; x.duda = false; } } }
+          const p = parseVoucher(text); p.lista = li; p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes, ang }; return p; } }
+      // 3. fields
+      let p = parseVoucher(text); merge(p, parseVoucher(r.data.text || "")); p.text = text;
+      let alts = [], big = null, otra = [], visto = null;
+      const nota = (n) => (p.monto != null && Math.abs(n - p.monto) < 0.005);
+      if (!p.clase) {
+        const bigAll = bigAmount(r.data, c1.height, c1.width); big = bigAll && bigAll.bbox ? bigAll : null; if (bigAll) alts.push(...(bigAll.others || []));
+        if (big) {
+          let rb = null; try { rb = await refineBig(w, c1, big.bbox); } catch (e) {}
+          if (rb) { if (rb.dropped || !big.clean || rb.v === big.v || big.v == null) { big.v = rb.v; if (rb.dropped) big.mark = true; } otra.push(rb.v); }
+          else if (big.sus) big.v = null;
+          if (big.v != null && !big.mark) { const sv = String(big.v), cv = p.candv || []; for (const k of [2, 1]) { const rest = parseFloat(sv.slice(k)); if (/^[59]/.test(sv) && sv.length > k && rest > 0 && cv.includes(rest) && p.monto === rest && !cv.includes(big.v)) { big.v = rest; big.mark = true; break; } } }
+          if (big.v == null) big = null;
+        }
+        // the biggest number, found by its shape and read digit by digit
         try {
-          for (const inv of [false, true]) {
-            if (p.monto != null) break;
-            passes++;
-            const cb = ocrBinary(canvas, inv);
-            await w.setParameters({ tessedit_pageseg_mode: "11" });
-            let r4; try { r4 = await w.recognize(cb); } finally { await w.setParameters({ tessedit_pageseg_mode: "3" }); }
-            text += "\n" + (r4.data.text || ""); merge(p, parseVoucher(r4.data.text || ""));
-            if (p.monto == null) { const b4 = bigAmount(r4.data, cb.height, cb.width); if (b4 && b4.v != null) { p.monto = b4.v; if (!p.cur) p.cur = b4.cur; p.big = true; } else if (b4 && b4.others) p.alts = [...(p.alts || []), ...b4.others]; }
+          for (const f of filasGrandes(c1)) {
+            if (big && f.h < (big.bbox.y1 - big.bbox.y0) * 0.72) break;
+            const pre = big && f.y0 < big.bbox.y1 && f.y1 > big.bbox.y0; if (pre && big.bbox.x1 > f.x0 && big.bbox.x0 < f.x1) { f.x0 = Math.min(f.x0, big.bbox.x0); f.x1 = Math.max(f.x1, big.bbox.x1); }
+            const v = await releer(w, c1, f); if (v == null) continue; if (big && !pre && f.h < (big.bbox.y1 - big.bbox.y0) * 1.1) continue;
+            if (/^\d{1,2}$/.test(String(v)) && f.x1 - f.x0 < f.h * 0.5) continue;                  // a lone mark, not an amount
+            otra.push(v); visto = v;
+            if (!big || !pre) big = { v, bbox: f, cur: "PEN", mark: true, clean: true }; else if (!big.clean || big.sus) { big.v = v; big.mark = true; }
+            break;
           }
         } catch (e) {}
+        // the amount printed biggest wins when the text also shows it as an amount; or when the text is a weak guess
+        if (big && p.monto != null && big.v !== p.monto && ((p.candv || []).includes(big.v) || (p.mscore || 0) <= 1 || Math.round(big.v * 100) === p.monto && p.monto >= 100 || Math.floor(big.v) === p.monto && otra.includes(big.v))) { alts.push(p.monto); p.monto = big.v; p.big = true; }
+        if (big && p.monto == null) { p.monto = big.v; if (!p.cur || p.cur === "USD" && big.cur === "PEN") p.cur = big.cur; p.big = true; }
       }
-      if (p.monto == null && text.trim()) { const all = parseVoucher(text); merge(p, all); }
-      if (hardFrom && p.monto != null) p.dudoso = true;   // read from a hard photo: shown, but marked to check
-      // the amounts that were not chosen, for the one-tap chips under "Monto"
-      const al = [...(p.alts || []), ...(bigAll ? bigAll.others || [] : []), ...parseVoucher(text).alts || []];
+      // 4. something is missing: read again as loose text, then in pure black and white
+      const falta = () => p.monto == null || (p.clase ? false : !p.op || !p.fecha) || !p.quien;
+      const suma = async (c, psm) => { const x = await pasa(c, psm), G = lineasDe(x.data), t = G.map((f) => f.text).join("\n"), q = parseVoucher(t); if (q.monto != null) { otra.push(q.monto); alts.push(q.monto); } if (!p.clase && q.clase && p.monto == null) p.clase = q.clase; if (p.monto == null) { const b = q.clase ? null : bigAmount(x.data, c.height, c.width); if (b && b.v != null && q.monto == null) { q.monto = b.v; q.cur = b.cur; } if (q.monto != null) p.tarde = true; } if (p.clase && !q.clase) q.quien = ""; if (q.firme && !p.firme) { p.monto = q.monto; p.firme = true; } text += "\n" + t; merge(p, q); };
+      if (falta()) await suma(c1, "11");
+      if (falta() && (p.monto == null || !p.op && !p.clase || r.data.confidence < 60)) await suma(ocrBinary(c1, false), p.monto == null ? "11" : "3");
+      if (p.monto == null) { await suma(ocrBinary(canvas, true), "11"); }
+      if (p.monto == null && text.trim()) merge(p, parseVoucher(text));
+      // 5. second opinion on the amount, reading only that number again
+      if (p.monto != null && !p.firme) {
+        const bbs = []; if (visto == null || !nota(visto)) for (const f of F) for (let i = 0; i < f.ws.length; i++) { const t = f.ws[i].text.replace(/[^\d.,]/g, ""), n = /\d/.test(t) ? numDe(t.replace(/^[.,]+/, "")) : null; if (n != null && (Math.abs(n - p.monto) < 0.005) && !/\d{1,2}:\d{2}/.test(f.ws[i].text)) bbs.push(f.ws[i].bbox); }
+        bbs.sort((a, b) => (b.y1 - b.y0) - (a.y1 - a.y0));
+        if (bbs[0]) { let n = null; try { n = await releer(w, c1, bbs[0]); } catch (e) {} if (n != null) { otra.push(n); if (!nota(n)) alts.unshift(n); } }
+        else if (big) { let n = null; try { n = await releer(w, c1, big.bbox); } catch (e) {} if (n != null) { otra.push(n); if (!nota(n)) alts.push(n); } }
+        const cta = {}, voto = (n, k) => { const s = n.toFixed(2); cta[s] = (cta[s] || 0) + k; };
+        voto(p.monto, p.tarde ? 0.5 : 1); otra.forEach((n) => voto(n, 1));
+        // a reading that is the start of a longer one was cut off: doubt it
+        if (Object.keys(cta).some((a) => a !== p.monto.toFixed(2) && a.replace(".", "").startsWith(p.monto.toFixed(2).replace(/\.00$/, "").replace(".", "")) && Math.round(+a * 100) !== Math.round(p.monto * 100) && +a > p.monto * 1.0001 && p.monto > 9)) p.dudoso = true;
+        // "45" next to "45.50", or "13550" next to "135.50", is the same number with its cents lost: it backs the complete one
+        for (const a of Object.keys(cta)) for (const b of Object.keys(cta)) if (a !== b && !/\.00$/.test(b) && /\.00$/.test(a) && (Math.floor(+b) === +a || Math.round(+b * 100) === +a) && cta[b] >= 1) { cta[b] += cta[a] * 0.6; cta[a] *= 0.4; }
+        const V = Object.entries(cta).sort((a, b) => b[1] - a[1]), yo = cta[p.monto.toFixed(2)];
+        const cv = visto != null ? cta[visto.toFixed(2)] : 0; if (cv && cv >= V[0][1] - 0.01 && visto !== p.monto) { alts.unshift(p.monto); p.monto = visto; }
+        else if (V[0][1] > yo) { alts.unshift(p.monto); p.monto = +V[0][0]; }
+        if (V[0][1] < 2 || V[1] && V[1][1] > V[0][1] * 0.6) p.dudoso = true;
+        alts.push(...V.slice(1).map((x) => +x[0]));
+      }
+      if (p.duda) p.dudoso = true;
+      if ((p.banco === "Yape" || p.banco === "Plin") && p.monto != null && !/us\$|usd|d[oó]lares/i.test(text)) p.cur = "PEN";
+      const al = p.firme ? [] : [...alts, ...(p.alts || [])];
       p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
-      p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes }; return p;
+      p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes, ang: Math.round(ang * 10) / 10, conf: r.data.confidence, otra }; return p;
     } finally { ocrProg = null; ocrRelease(); }
   }
   // quick look used by "Enviar al chat": is this photo a payment receipt?
   const ocrPeek = new WeakMap();
   function peekVoucher(file) {
     if (!ocrPeek.has(file) && pdfText.has(file)) { const t = pdfText.get(file), p = parseVoucher(t); if (p.monto != null) { p.text = t; p.pdf = true; ocrPeek.set(file, Promise.resolve(p)); } }
-    if (!ocrPeek.has(file)) ocrPeek.set(file, preparePhoto(file).then((ph) => readVoucher(ph.canvas, null)).catch(() => null));
+    if (!ocrPeek.has(file)) ocrPeek.set(file, preparePhoto(file).then((ph) => readVoucher(ph.ocr, null)).catch(() => null));
     return ocrPeek.get(file);
   }
 
@@ -4520,8 +4762,57 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const lastCatFor = (q, tipo) => { if (!q) return null; const k = norm(q); const hit = knownQuien().find((x) => norm(x.n) === k && x.tipo === tipo); return hit ? hit.cat : null; };
   function defaultDesc(p, tipo) {
     const app = p.banco || "Voucher";
+    if (p.clase) return (p.quien ? `${p.clase === "recibo" ? "Recibo" : "Compra en"} ${p.quien}` : p.clase === "recibo" ? "Pago de recibo" : "Compra").slice(0, 60);
     if (p.quien) return `${app} ${tipo === "in" ? "de" : "a"} ${p.quien}`.slice(0, 60);
     return tipo === "in" ? `${app} recibido` : `Pago con ${app}`;
+  }
+
+  // ---------- captura con varios movimientos: se eligen y se registran de una vez ----------
+  function listaSheet(ph, p, finish, single) {
+    let L = p.lista.map((x) => ({ ...x, desc: cap(x.quien || (x.tipo === "in" ? "Ingreso" : "Gasto")).slice(0, 60) }));
+    // the list is newest first on every app: without a time, keep that order inside the day
+    L.forEach((x, i) => { x.ts = Math.min(x.fecha || Date.now(), Date.now()) - (x.fecha && new Date(x.fecha).getHours() + ':' + new Date(x.fecha).getMinutes() !== '12:0' ? 0 : i * 1000); x.sinF = !x.fecha; });
+    const g = guessAccount(p), usd = L.some((x) => x.cur === "USD"); void usd;
+    const rep = (x, cta) => allMovs().some((m) => dayK(m.ts) === dayK(x.ts) && (Math.abs(m.monto - x.monto) < 0.005 || m.orig && Math.abs(m.orig.monto - x.monto) < 0.005) && (m.tipo === x.tipo || m.tipo === "tr") && (m.cuenta === cta || m.desde === cta || m.hacia === cta || m._libro !== activo));
+    $("sheetTitle").textContent = "Encontré varios movimientos";
+    const u = URL.createObjectURL(ph.thumb);
+    $("sheetBody").innerHTML = `<div class="ed-form vl">
+      <div class="v-top"><button type="button" class="v-prev" id="vlPrev" aria-label="Ver la captura grande"><img src="${u}" alt="Captura"></button><div class="v-read ok"><b>${p.banco ? esc(p.banco) + " · " : ""}Leí ${L.length} movimientos</b><small>Desmarca los que no quieras. Toca el monto para corregirlo y el signo para cambiar entre gasto e ingreso.</small></div></div>
+      <label${cuentas.length < 2 ? ` class="v-one"${cuentas.length ? "" : ` style="display:none"`}` : ""}>Cuenta<select class="ed-in" id="vlCta">${cuentas.map((c) => `<option value="${esc(c.id)}"${c.id === g ? " selected" : ""}>${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>
+      <div class="vl-l" id="vlL"></div><p class="sheet-note" id="vlS" aria-live="polite"></p>
+      <div class="opts row"><button class="opt" type="button" id="vlNo">Cancelar</button><button class="opt primary" type="button" id="vlGo">Registrar</button></div>
+      <button type="button" class="linkish v-chat" id="vlUno">Es un solo voucher: llenarlo a mano</button></div>`;
+    const cta = () => $("vlCta").value || (cuentas[0] || {}).id;
+    const suma = () => {
+      const S = L.filter((x) => x.on && x.monto > 0), t = (k) => S.filter((x) => x.tipo === k).reduce((n, x) => n + (inSoles(x.monto, x.cur) || 0), 0), du = S.filter((x) => x.dm || x.duda || x.sinF).length;
+      $("vlS").innerHTML = `${S.length} marcado${S.length === 1 ? "" : "s"}: salen <b>${esc(fmt(t("out")))}</b>, entran <b>${esc(fmt(t("in")))}</b>.${du ? ` Revisa ${du === 1 ? "el que tiene" : `los ${du} que tienen`} aviso.` : ""}`;
+      $("vlGo").disabled = !S.length; $("vlGo").textContent = S.length ? `Registrar ${S.length}` : "Registrar";
+    };
+    const pinta = () => {
+      $("vlL").innerHTML = L.map((x, i) => `<div class="vl-r${x.on ? "" : " off"}"><input type="checkbox" data-vl="${i}"${x.on ? " checked" : ""} aria-label="Registrar ${esc(x.desc)}"><div class="vl-t"><input class="vl-d" data-vld="${i}" value="${esc(x.desc)}" maxlength="60" aria-label="Descripción"><small>${x.sinF ? "Sin fecha, uso hoy" : esc(new Date(x.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}${x.ya ? " · <em>parece que ya está registrado</em>" : ""}${x.dm ? " · <em>confirma el monto</em>" : x.duda ? " · <em>confirma si es gasto</em>" : ""}</small></div><button type="button" class="vl-s ${x.tipo}" data-vls="${i}" aria-label="${x.tipo === "in" ? "Ingreso, cambiar a gasto" : "Gasto, cambiar a ingreso"}">${x.tipo === "in" ? "+" : "−"}</button><input class="vl-m${x.dm ? " need" : ""}" data-vlm="${i}" type="number" inputmode="decimal" step="0.01" min="0.01" value="${x.monto.toFixed(2)}" aria-label="Monto en ${x.cur === "USD" ? "dólares" : "soles"}"></div>`).join(""); suma();
+    };
+    const marca = () => { L.forEach((x) => { x.ya = rep(x, cta()); if (!x.tocado) x.on = !x.ya; }); };
+    marca(); pinta();
+    $("vlCta").onchange = () => { marca(); pinta(); };
+    $("vlL").onchange = (e) => { const d = e.target.dataset; if (d.vl != null) { const x = L[+d.vl]; x.on = e.target.checked; x.tocado = true; e.target.closest(".vl-r").classList.toggle("off", !x.on); suma(); } };
+    $("vlL").oninput = (e) => { const d = e.target.dataset; if (d.vlm != null) { const x = L[+d.vlm]; x.monto = Math.round(parseFloat(String(e.target.value).replace(",", ".")) * 100) / 100 || 0; x.dm = false; e.target.classList.remove("need"); suma(); } if (d.vld != null) L[+d.vld].desc = e.target.value; };
+    $("vlL").onclick = (e) => { const b = e.target.closest("[data-vls]"); if (!b) return; const x = L[+b.dataset.vls]; x.tipo = x.tipo === "in" ? "out" : "in"; x.duda = false; buzz(8); marca(); pinta(); };
+    $("vlPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `captura-${Date.now()}.jpg`, true);
+    $("vlNo").onclick = () => { URL.revokeObjectURL(u); finish(); };
+    $("vlUno").onclick = () => { URL.revokeObjectURL(u); single(); };
+    $("vlGo").onclick = async () => {
+      const b = $("vlGo"); if (b.disabled) return; b.disabled = true; b.textContent = "Guardando…";
+      if (!cuentas.length) await ensureDefault();
+      const id = acc(cta()) ? cta() : cuentas[0].id, ac = accCur(id), ids = []; let mal = 0;
+      for (const x of L.filter((q) => q.on && q.monto > 0).reverse()) {
+        let monto = x.monto, orig = null; if (x.cur !== ac) { const v = convert(monto, x.cur, ac); if (v == null) { mal++; continue; } orig = { monto, moneda: x.cur, tc: rate() }; monto = Math.round(v * 100) / 100; }
+        const desc = cap(x.desc.trim()) || (x.tipo === "in" ? "Ingreso" : "Gasto"), c0 = catOf(desc, x.tipo), cat = x.tipo === "in" ? "Ingreso" : c0 === "Ingreso" ? "Otros" : c0;
+        try { ids.push(await store.add({ ts: x.ts, tipo: x.tipo, monto, orig, desc, cat, texto: `🧾 ${desc} · ${fmt(x.monto, x.cur)}`, cuenta: id })); } catch (e) { mal++; }
+      }
+      URL.revokeObjectURL(u); finish(); buzz(15); const ok = ids.filter(Boolean);
+      if (ok.length) { toast(`Registré ${ok.length} movimiento${ok.length === 1 ? "" : "s"}`, async () => { for (const k of ok) await store.remove(k); }); say(`Registré <b>${ok.length}</b> movimiento${ok.length === 1 ? "" : "s"} de tu captura. ${esc(accName(id))} queda en <b>${esc(fmt(balances()[id] || 0, ac))}</b>.${mal ? ` No pude con ${mal}: revisa el tipo de cambio.` : ""}`); }
+      else say("No registré nada. Si la captura está en otra moneda, pon primero el tipo de cambio.");
+    };
   }
 
   function reviewSheet(ph, name, pre) {
@@ -4603,11 +4894,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     };
     // read it
     const prog = (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; };
-    (pre ? pre.then((r) => r || readVoucher(ph.canvas, prog)) : readVoucher(ph.canvas, prog))
+    (pre ? pre.then((r) => r || readVoucher(ph.ocr, prog)) : readVoucher(ph.ocr, prog))
       .then((r) => {
-        if (done || !$("vRead")) return; p = r;
+        if (done || !$("vRead")) return; if (r.lista && r.lista.length > 1) { done = true; URL.revokeObjectURL(thumbUrl); return listaSheet(ph, r, () => { closeSheet(); setTimeout(nextVoucher, 260); }, () => reviewSheet(ph, name, Promise.resolve({ ...r, lista: null, monto: null, quien: "", op: "", fecha: null }))); }
+        p = r;
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
-        $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>${p.dudoso ? "⚠ La foto está borrosa u oscura: <b>confirma el monto</b> antes de registrar." : "Revisa y corrige lo que haga falta antes de registrar."}</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
+        $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>${p.dudoso ? "⚠ No estoy seguro del monto: <b>confírmalo con la foto</b> antes de registrar." : `${p.fecha ? "" : p.clase === "recibo" ? "Es un recibo: puse la fecha de hoy. " : "No vi la fecha: puse hoy. "}Revisa antes de registrar.`}</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
         $("vRead").classList.add(got.length ? "ok" : "bad");
         ($("vRead").closest(".v-top") || $("vRead")).insertAdjacentHTML("afterend", `<details class="v-raw"><summary>Ver lo que leyó${p.pdf ? " del PDF" : ""}</summary><pre>${esc(String(p.text || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3000) || "(no encontró texto)")}</pre><button type="button" class="linkish" data-copyraw="1">Copiar texto</button></details>`);
         const cr = document.querySelector("[data-copyraw]"); if (cr) cr.onclick = () => { try { navigator.clipboard.writeText(String(p.text || "")); cr.textContent = "Copiado ✓"; } catch (e) {} };
@@ -4692,7 +4984,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     expanded.add(id); keepScroll = true; buzz(12);
     say(`Listo, el voucher quedó adjunto a <b>${esc(m.desc || "la transferencia")}</b>. Toca la foto para verla grande.`);
     // fill the operation number if the movement had none
-    if (!m.op) readVoucher(ph.canvas, null).then(async (p) => { const cur = movs.find((x) => x.id === id); if (p.op && cur && !cur.op && cur.foto === key) { const dup = findOp(p.op, id); if (!dup) await store.put({ ...cur, op: p.op }); } }).catch(() => {});
+    if (!m.op) readVoucher(ph.ocr, null).then(async (p) => { const cur = movs.find((x) => x.id === id); if (p.op && cur && !cur.op && cur.foto === key) { const dup = findOp(p.op, id); if (!dup) await store.put({ ...cur, op: p.op }); } }).catch(() => {});
   }
 
   // full-size viewer with download (like WhatsApp)
@@ -4835,9 +5127,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       peekVoucher(it.f).then((p) => {
         const v = $("cmpVou"); if (!cmp || cmp.items.length !== 1 || cmp.items[0] !== it || !v) return;
         const sp = v.querySelector(".cmp-spin"); if (sp) sp.remove();
-        if (p && p.monto != null && (p.banco || p.op || p.tipo)) {
+        if (p && p.lista && p.lista.length > 1) { v.classList.add("primary"); $("cmpSend").classList.remove("primary"); v.innerHTML = `${svgI("voucher", 2.2)}<span>Registrar ${p.lista.length} movimientos</span>`; $("cmpHint").hidden = false; }
+        else if (p && p.monto != null && (p.banco || p.op || p.tipo)) {
           v.classList.add("primary"); $("cmpSend").classList.remove("primary");
-          v.innerHTML = `${svgI("voucher", 2.2)}<span>Registrar ${esc(p.banco || "voucher")} · ${esc(fmt(p.monto, p.cur || "PEN"))}</span>`;
+          v.innerHTML = `${svgI("voucher", 2.2)}<span>Registrar ${esc(p.banco || (p.clase ? "compra" : "voucher"))} · ${esc(fmt(p.monto, p.cur || "PEN"))}</span>`;
           $("cmpHint").hidden = false;
         }
       });
