@@ -2053,6 +2053,16 @@ button.h-cat{border:0;background:none;padding:3px 0;margin:0;color:inherit;font-
 :is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .tkd-seg [aria-pressed=true],:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .tkd-ctas [aria-pressed=true]{background:#e2c480;border-color:#e2c480;color:#14231b}
 :is(#_#_#_,html:not([data-tono="azul"])) .toast button{color:var(--accent)!important}
 :is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .ex-m .in{background:#7fd3a0}
+/* chat: tarjetas neutras, un toque de color por categoria */
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .chat{background:radial-gradient(120% 65% at 50% 0,#123a2b,#0a251b)!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .msg.bot{--bubble:#1c2b27;--line:#ffffff17;--raise:#273833;background:#1c2b27!important;border-color:#ffffff14!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .msg.bot:has(.rc){border-left-color:#ffffff14!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .rc-ic{background:color-mix(in srgb,var(--cat,#e2c480) 30%,#1c2b27)!important;border:0!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .rc-amt{border-color:#0000!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .rc-amt.in{color:#8ff0b5!important;background:#2fae6c40!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .rc-amt.out{color:#ffb3a8!important;background:#e8584f38!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .msg.me{background:#256f53!important}
+:is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .msg.me .tick{color:#eccf8d!important}
 /* fin v88 */
 </style>
 </head>
@@ -5233,14 +5243,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       `<div class="rc-actions three"><button class="opt" type="button" data-editmov="${esc(m.id)}">✎ Editar</button><button class="opt" type="button" data-dup="${esc(m.id)}">↻ Repetir hoy</button><button class="opt danger" type="button" data-mov="${esc(m.id)}">Eliminar</button></div></div>` : "";
     if (m.tipo === "tr") {
       const cd = accCur(m.desde), ch = accCur(m.hacia);
-      return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}" style="--k:var(--blue)"><div class="rc-head"><span class="rc-ic">🔁</span><span class="rc-t"><b>Transferencia</b><small>${accTag(m.desde)} → ${accTag(m.hacia)}</small></span><span class="rc-amt">${esc(fmt(m.monto, cd))}</span></div>` +
+      return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}" style="--k:var(--blue)"><div class="rc-head"><span class="rc-ic" style="--cat:#8ccfff">🔁</span><span class="rc-t"><b>Transferencia</b><small>${accTag(m.desde)} → ${accTag(m.hacia)}</small></span><span class="rc-amt">${esc(fmt(m.monto, cd))}</span></div>` +
         (cd !== ch && m.montoDest != null ? `<div class="tk-sub">Llegan ${esc(fmt(m.montoDest, ch))} · TC ${esc(m.orig && m.orig.tc ? m.orig.tc.toFixed(3) : "")}</div>` : "") +
         `<div class="rc-foot">${ok}${m.foto ? `<span class="v-clip" title="Con voucher">🧾</span>` : ""}<span class="sal">${esc(accName(m.hacia))} <b>${esc(fmt(b[m.hacia] || 0, ch))}</b></span>${more}</div>${details}</div>`;
     }
     const cur = accCur(m.cuenta);
     const label = m.desc || (m.tipo === "in" ? "Ingreso" : "Gasto");
     const conv = m.orig ? `<div class="tk-sub">${esc(fmt(m.orig.monto, m.orig.moneda))} × TC ${esc(m.orig.tc.toFixed(3))}</div>` : "";
-    return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}" style="--k:${m.tipo === "in" ? "var(--green)" : accColor(m.cuenta)}"><div class="rc-head"><span class="rc-ic">${catEmoji(m.cat)}</span><span class="rc-t"><b>${esc(label)}</b><small>${esc(m.cat)} ${accTag(m.cuenta)}</small></span>` +
+    return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}" style="--k:${m.tipo === "in" ? "var(--green)" : accColor(m.cuenta)}"><div class="rc-head"><span class="rc-ic" style="--cat:${m.tipo === "in" ? "#4fd68c" : CAT_COL[m.cat] || "#e2c480"}">${catEmoji(m.cat)}</span><span class="rc-t"><b>${esc(label)}</b><small>${esc(m.cat)} ${accTag(m.cuenta)}</small></span>` +
       `<span class="rc-amt ${m.tipo}">${m.tipo === "out" ? "−" : "+"}${esc(fmt(m.monto, cur))}</span></div>${conv}` +
       (m.tipo === "out" ? limitLine(m.cat, m.ts, m.cuenta).replace('<div class="tk-hr"></div>', "") : "") +
       `<div class="rc-foot">${ok}${m.foto ? `<span class="v-clip" title="Con voucher">🧾</span>` : ""}<span class="sal">Saldo <b>${esc(fmt(b[m.cuenta] || 0, cur))}</b></span>${more}</div>${details}</div>`;
