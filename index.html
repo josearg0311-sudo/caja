@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=92">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=92">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=92">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=92">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=93">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=93">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=93">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=93">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2302,8 +2302,6 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_,html) .cmn{background:none!important;border:0!important}
 :is(#_#_#_#_#_#_,html) .cmn-x{color:var(--muted)!important}
 :is(#_#_#_#_#_#_,html) .tar-info{display:none!important}
-:is(#_#_#_#_#_#_,html) .tar.cr:not(.contra) .tc_ .x{right:calc(100% - var(--p) + 3.4cqw)!important}
-:is(#_#_#_#_#_#_,html) .tar.cr:not(.contra) .tc_ .w{right:calc(100% - var(--p) + 2.6cqw)!important}
 :is(#_#_#_#_#_#_,html) .opts,:is(#_#_#_#_#_#_,html) .chips{background:none!important;border:0!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_,html) .mv-empty .big-e{display:none!important}
 :is(#_#_#_#_#_#_,html) .mv-empty{text-align:left!important;justify-items:start!important;align-items:flex-start!important;padding:30px 0 28px!important}
@@ -2311,7 +2309,6 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_,html) .mv-empty .h-sub{font-size:16px!important;line-height:1.5!important;color:var(--muted)!important;margin:8px 0 18px!important}
 :is(#_#_#_#_#_#_,html) .mv-empty .opt.primary{padding:0 28px!important}
 :is(#_#_#_#_#_#_,html) .hp-b .opt{font-size:15px!important;padding-inline:12px!important;white-space:nowrap!important}
-:is(#_#_#_#_#_#_,html) .tar.contra.cr .tc_ :is(.x,.w){right:calc(var(--p) + 3.4cqw)!important}
 :is(#_#_#_#_#_#_,html) .msg.bot:not(:has(.rc)){width:100%!important;max-width:none!important}
 :is(#_#_#_#_#_#_,html) .q-row{background:none!important;border:0!important;border-top:1px solid var(--hl)!important;border-radius:0!important;box-shadow:none!important;padding:11px 0!important}
 :is(#_#_#_#_#_#_,html) .q-row b{color:var(--ink)!important;font-weight:480!important}
@@ -2541,7 +2538,7 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_,html[data-theme="light"]) #app{--pie:#f4f5ef!important}
 :is(#_#_#_#_#_#_#_,html[data-tono="azul"]:not([data-theme="light"])) #app{--pie:var(--bg)!important}
 /* fin v91 */
-/* ===== v92: con estructura: paneles, un solo margen, tarjetas derechas ===== */
+/* ===== v93: con estructura: paneles, un solo margen, tarjetas que bajan de nivel ===== */
 :is(#_#_#_#_#_#_#_#_,html) #app{--pan:#0d281b!important;--pan2:#123322!important;--bor:#dcbf8530!important;--sep:#dcbf851c!important;--gap:12px!important}
 :is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) #app{--pie:#071a11!important;background:#071a11!important}
 :is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .sheet[data-kind=teclado]{background:#071a11!important}
@@ -2628,6 +2625,20 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_,html) .day{margin:16px 0 2px!important}
 :is(#_#_#_#_#_#_#_#_,html) .q-big{margin-right:9px!important}
 :is(#_#_#_#_#_#_#_#_,html) .h-protect .hp-b .opt.opt{font-size:14px!important;padding-inline:8px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tc_:not(.m){background:linear-gradient(200deg,#ffffff14,#fff0 50%)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tc_.m,:is(#_#_#_#_#_#_#_#_,html) .tar.contra .tc_.m{clip-path:inset(calc(100% - var(--p)) 0 0 0)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra .tc_.m{clip-path:inset(0 0 calc(100% - var(--p)) 0)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar-b{display:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .tc_.m::before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:calc(100% - var(--p))!important;height:2px!important;background:linear-gradient(90deg,#d5b06a,#fbeecb 50%,#d5b06a)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra .tc_.m::before{top:auto!important;bottom:calc(100% - var(--p))!important;background:#ffb3a3!important}
+:is(#_#_#_#_#_#_#_#_,html) .tc_ .x{bottom:calc(var(--p) + 1.8cqw)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.alta .tc_ .x{bottom:min(calc(var(--p) - 8.6cqw),36cqw)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra .tc_ .x{bottom:6cqw!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra.honda .tc_ .v{bottom:calc(100% - var(--p) + 1cqw)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra.honda .tc_ .x{bottom:calc(100% - var(--p) + 1.8cqw)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.corta .tc_ .v{bottom:calc(var(--p) + 1cqw)!important}
+:is(#_#_#_#_#_#_#_#_,html) :is(.mini,.cl-av.mini){background:linear-gradient(0deg,#0000 var(--p),var(--tv) var(--p)),linear-gradient(118deg,var(--ta),var(--tb))!important}
+:is(#_#_#_#_#_#_#_#_,html) .mini.contra{background:linear-gradient(180deg,#0000 var(--p),var(--tv) var(--p)),linear-gradient(118deg,var(--ta),var(--tb))!important}
 @media(max-width:959px){
 :is(#_#_#_#_#_#_#_#_,html) .bar{padding-inline:20px 8px!important}
 :is(#_#_#_#_#_#_#_#_,html) .tabbar{background:var(--pie)!important;border-top:1px solid var(--bor)!important;margin:0!important;padding:6px 10px max(8px,env(safe-area-inset-bottom,0px))!important}
@@ -2636,6 +2647,7 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_,html) #tarChat{perspective:none!important}
 :is(#_#_#_#_#_#_#_#_,html) #tarChat .tar{transform:none!important;width:100%!important;aspect-ratio:1.72!important}
 :is(#_#_#_#_#_#_#_#_,html) .app.kb-open #tarChat .tar{aspect-ratio:3!important}
+:is(#_#_#_#_#_#_#_#_,html) .app.kb-open #tarChat .tar .tc_ .x,:is(#_#_#_#_#_#_#_#_,html) .app.kb-open #tarChat .tar .tc_ .v{bottom:5.6cqw!important}
 :is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .sum-main{background:none!important}
 :is(#_#_#_#_#_#_#_#_,html) .summary:not(.collapsed) .tar-info{margin:10px 0 0!important;padding:0 44px 0 18px!important;min-height:46px!important;background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:16px!important}
 :is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .collapse-btn{right:2px!important;bottom:1px!important}
@@ -2677,7 +2689,7 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_,html) .tkd-r,:is(#_#_#_#_#_#_#_#_,html) .tkd .oro{margin-top:8px!important}
 :is(#_#_#_#_#_#_#_#_,html) .tkd-r{margin-bottom:8px!important}
 }
-/* fin v92 */
+/* fin v93 */
 </style>
 </head>
 <body>
@@ -2691,7 +2703,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 <div class="app" id="app">
   <header class="bar">
     <button class="icon-btn bar-back" id="chatBack" type="button" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <img class="bar-logo" src="icon-192.png?v=92" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192.png?v=93" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -8093,7 +8105,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     if (ex) { if (ex.tipo === "in") { en += ex.v; q += ex.v; } else { sa += ex.v; q -= ex.v; } }
     const base = Math.max(0, ini) + en; q = Math.round(q * 100) / 100;
-    const contra = q < 0; if (contra) return { id, cur, q, en, sa, contra, mas: base > 0.004 ? -q / base : null, p: base > 0.004 ? Math.max(0.1, Math.min(1, -q / base)) : 1, cats: [...by].sort((x, y) => y[1] - x[1]) };
+    const contra = q < 0; if (contra) return { id, cur, q, en, sa, contra, mas: base > 0.004 ? -q / base : null, p: base > 0.004 ? Math.max(0.02, Math.min(1, -q / base)) : 1, cats: [...by].sort((x, y) => y[1] - x[1]) };
     return { id, cur, q, en, sa, p: base > 0.004 ? Math.max(0, Math.min(1, q / base)) : q > 0 ? 1 : 0, cats: [...by].sort((x, y) => y[1] - x[1]) };
   }
   const tarTonos = new Map();
@@ -8104,9 +8116,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const mz = (x, y, t) => x.map((v, i) => Math.round(v + (y[i] - v) * t)), lu = (x) => x.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0), ct = (x, y) => { const p = [lu(x), lu(y)].sort((m, n) => n - m); return (p[0] + 0.05) / (p[1] + 0.05); };
     const W = [255, 255, 255], N = [8, 26, 22]; let a = mz(c, W, 0.14), b = mz(c, [0, 0, 0], 0.24), k = W;
     if (lu(c) > 0.3) { k = N; a = mz(c, W, 0.4); b = c; while (ct(b, N) < 5) b = mz(b, W, 0.08); } else while (ct(a, W) < 4.6) { a = mz(a, [0, 0, 0], 0.06); b = mz(b, [0, 0, 0], 0.04); }
-    const h = (x) => `rgb(${x.join(",")})`, t = { a: h(a), b: h(b), k: h(k), v: h(mz([9, 12, 11], c, 0.07)) }; tarTonos.set(key, t); return t;
+    const h = (x) => `rgb(${x.join(",")})`, t = { a: h(a), b: h(b), k: h(k), v: h(mz([9, 12, 11], c, 0.27)) }; tarTonos.set(key, t); return t;
   }
-  const TAR_ROJO = { a: "#c04a40", b: "#8a2526", k: "#fff", v: "#160c0c" };
+  const TAR_ROJO = { a: "#c04a40", b: "#8a2526", k: "#fff", v: "#2b1313" };
   const tarChip = (m) => `<svg class="c" viewBox="0 0 46 35"><rect x=".7" y=".7" width="44.6" height="33.6" rx="6.5" fill="${m ? "#f4e6bb" : "#ffffff12"}" style="stroke:${m ? "#7c5c1f" : "#ffffff66"}!important" stroke-width="1.2"/><path d="M1 12h13v11H1M45 12H32v11h13M14 1v33M32 1v33M14 17.5h18" fill="none" style="stroke:${m ? "#7c5c1f" : "#ffffff66"}!important" stroke-width="1.2"/></svg>`;
   const tarCara = (m) => `<span class="tc_${m}" aria-hidden="true"><span class="n"></span><svg class="w w2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.01"/></svg><svg class="w w1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9.5a5 5 0 0 1 0 5M9 7a9.5 9.5 0 0 1 0 10M13 4.5a14 14 0 0 1 0 15"/></svg>${tarChip(m)}<span class="e"></span><span class="v"><small></small><span></span></span><span class="d"></span><span class="x"></span></span>`;
   const tarVoltea = (el, si) => { el.classList.toggle("rev", si); el.querySelector(".tar-a").inert = !si; el.querySelector(".tar-f").inert = si; };
@@ -8121,7 +8133,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const cara = () => { const d = el._D, t = d.contra ? TAR_ROJO : tarTono(d.id); el.classList.toggle("contra", !!d.contra); for (const [k, v] of [["--ta", t.a], ["--tb", t.b], ["--tk", t.k], ["--tv", t.v], ["--cta", tarTono(d.id).a]]) el.style.setProperty(k, v); void f.offsetWidth; f.style.setProperty("--p", (d.p * 100).toFixed(2) + "%"); };
     const pc = D.contra ? (D.mas == null ? "" : D.mas > 9.99 ? "+999%" : "+" + Math.max(1, Math.round(D.mas * 100)) + "%") : D.p > 0 && D.p < 0.01 ? "1%" : Math.round(D.p * 100) + "%", lab = pre ? (D.q < 0 ? "Quedarías en contra" : "Te quedaría") : D.q < 0 ? "Saldo en contra" : "Te queda", mes = MESES_S[new Date().getMonth()];
     set(".n", nom); set(".e", lab); set(".x", pc); set(".d", D.contra ? (pc ? "De más" : "") : mes.charAt(0).toUpperCase() + mes.slice(1)); set(".v small", (D.contra ? "−" : "") + SYM[D.cur]);
-    f.classList.toggle("pre", !!pre); el.classList.toggle("cr", D.contra ? D.p < 0.26 : D.p > 0.74 && D.p < 0.985); el.classList.toggle("baja", !D.contra && D.p < 0.25); el.classList.toggle("poco", !D.contra && D.p < 0.1);
+    f.classList.toggle("pre", !!pre); el.classList.toggle("alta", !D.contra && D.p > 0.62); el.classList.toggle("honda", D.contra && D.p > 0.74 && D.p < 0.93); el.classList.toggle("corta", !D.contra && D.p > 0.075 && D.p < 0.26); el.classList.toggle("baja", !D.contra && D.p < 0.25); el.classList.toggle("poco", !D.contra && D.p < 0.1);
     // al cruzar el cero: primero se vacía de un lado y recién ahí avanza el otro color
     if (!otra && el.offsetParent && el.classList.contains("contra") !== !!D.contra && !matchMedia("(prefers-reduced-motion: reduce)").matches) { if (!el._cz) { f.style.setProperty("--p", "0%"); el._cz = setTimeout(() => { el._cz = 0; cara(); }, pre ? 260 : 620); } }
     else { clearTimeout(el._cz); el._cz = 0; cara(); } el.style.setProperty("--len", tarNum(D.q).length);
