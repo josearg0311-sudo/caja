@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=91">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=91">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=91">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=91">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=92">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=92">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=92">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=92">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2541,6 +2541,143 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_,html[data-theme="light"]) #app{--pie:#f4f5ef!important}
 :is(#_#_#_#_#_#_#_,html[data-tono="azul"]:not([data-theme="light"])) #app{--pie:var(--bg)!important}
 /* fin v91 */
+/* ===== v92: con estructura: paneles, un solo margen, tarjetas derechas ===== */
+:is(#_#_#_#_#_#_#_#_,html) #app{--pan:#0d281b!important;--pan2:#123322!important;--bor:#dcbf8530!important;--sep:#dcbf851c!important;--gap:12px!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) #app{--pie:#071a11!important;background:#071a11!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .sheet[data-kind=teclado]{background:#071a11!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) body{background:#071a11!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-tono="azul"]:not([data-theme="light"])) #app{--pan:color-mix(in srgb,var(--bg) 88%,#6f9bd6)!important;--pan2:color-mix(in srgb,var(--bg) 80%,#6f9bd6)!important;background:var(--bg)!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) #app{--pan:#fff!important;--pan2:#eef2ea!important;--bor:#14281f24!important;--sep:#14281f17!important;--pie:#fff!important;background:#eceee6!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) .sheet[data-kind=teclado]{background:#eceee6!important}
+:is(#_#_#_#_#_#_#_#_,html) .pan,:is(#_#_#_#_#_#_#_#_,html) .h-card,:is(#_#_#_#_#_#_#_#_,html) .mv-g,:is(#_#_#_#_#_#_#_#_,html) .m-group,:is(#_#_#_#_#_#_#_#_,html) .mv-sum{background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:20px!important;padding:0 18px!important;margin:0 0 var(--gap)!important}
+:is(#_#_#_#_#_#_#_#_,html) #home,:is(#_#_#_#_#_#_#_#_,html) #anaView:not([hidden]){padding-inline:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .bar{border-bottom:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz{margin:0 0 4px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz-e,:is(#_#_#_#_#_#_#_#_,html) .mz[data-n="1"] .mz-e,:is(#_#_#_#_#_#_#_#_,html) .mz[data-n="2"] .mz-e{perspective:220cqw!important;height:88cqw!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz[data-n="2"] .mz-e{height:76.5cqw!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz[data-n="1"] .mz-e{height:65cqw!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz-i{transform:rotateX(calc(var(--gy)*-4deg)) rotateY(calc(var(--gx)*9deg))!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz .tar{left:0!important;bottom:1.4cqw!important;width:100%!important;transform-origin:50% 0!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar-f{border-radius:4.6cqw!important;box-shadow:0 10px 18px -12px #000c!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar.contra .tar-f{box-shadow:0 10px 18px -12px #000c!important}
+:is(#_#_#_#_#_#_#_#_,html) .tar-a,:is(#_#_#_#_#_#_#_#_,html) .tar-r{border-radius:4.6cqw!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz .tar:not([data-k="0"]) .tar-f{box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .mz-p{padding:0 4px!important}
+:is(#_#_#_#_#_#_#_#_,html) .pue>button{padding:17px 0 16px!important;align-items:center!important}
+:is(#_#_#_#_#_#_#_#_,html) .pue>button>span:first-child{padding:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .pue .gr{font-size:min(40px,10.6vw)!important}
+:is(#_#_#_#_#_#_#_#_,html) .pue-d{margin-top:-4px!important}
+:is(#_#_#_#_#_#_#_#_,html) .pan .ac4{border:0!important;border-top:1px solid var(--bor)!important;margin:0 -18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ac4 button+button{border-left:1px solid var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_,html) .ac4 button{padding:14px 0 13px!important}
+:is(#_#_#_#_#_#_#_#_,html) .fil-h{margin:0 -18px!important;padding:0 18px!important;min-height:50px!important;border-bottom:1px solid var(--bor)!important}
+:is(#_#_#_#_#_#_#_#_,html) .fil-h h3,:is(#_#_#_#_#_#_#_#_,html) .h-head h3,:is(#_#_#_#_#_#_#_#_,html) .ana h3{color:var(--ink)!important;font-weight:500!important;font-size:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .pan .mv-g{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-row,:is(#_#_#_#_#_#_#_#_,html) .rc{border-color:var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_,html) .fil-0{padding:20px 0!important}
+:is(#_#_#_#_#_#_#_#_,html) .pan.fil-0{padding:20px 18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-card{padding:4px 18px 14px!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-card.h-protect{padding-top:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-empty{padding:26px 20px!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-head{min-height:46px!important;align-items:center!important;margin:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .avi{border:1px solid var(--bor)!important;border-radius:20px!important;background:var(--pan)!important;padding:0 18px!important;margin-bottom:var(--gap)!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-sync{padding:8px 4px 6px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-bar{padding:2px 16px 12px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-list{padding:0 16px 24px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-search{background:var(--pan)!important;border-color:var(--bor)!important;border-radius:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-filters select{background-color:var(--pan)!important;border-color:var(--bor)!important;border-radius:12px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-sum{padding:13px 16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-day{padding:8px 4px 8px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-m{padding:0 4px!important;margin:0 0 8px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-a{padding-top:18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ani{margin:0 auto 18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-t{border:0!important;border-top:1px solid var(--bor)!important;margin:0 -18px!important;padding:14px 18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana h3{border:0!important;border-bottom:1px solid var(--bor)!important;margin:0 -18px 14px!important;padding:0 18px!important;min-height:50px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana .pan>.cmn-x{margin-bottom:14px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-c button{border-color:var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-p{margin:9px 0 15px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-x{border:1px solid var(--bor)!important;border-radius:20px!important;background:var(--pan)!important;padding:0 18px!important;margin:0 0 12px!important}
+:is(#_#_#_#_#_#_#_#_,html) .m-group{padding:0 16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .m-group h4{margin:0 -16px!important;padding:14px 16px 12px!important;color:var(--ink)!important;font-weight:500!important;border-bottom:1px solid var(--bor)!important}
+:is(#_#_#_#_#_#_#_#_,html) .m-row{border-color:var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .sheet:not([data-kind=teclado]){background:#081d13!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .sheet:not([data-kind=teclado]) .sheet-h{background:#081d13!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet[data-kind=teclado] .sheet-h{background:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) .sheet[data-kind=teclado] .sheet-h{background:none!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-tono="azul"]:not([data-theme="light"])) .sheet[data-kind=teclado] .sheet-h{background:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-avisos .av-r{padding-top:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet:not([data-kind=teclado]){padding-inline:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet:not([data-kind=teclado]) .sheet-h{margin-inline:-16px!important;padding-inline:20px 16px!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) .sheet:not([data-kind=teclado]){background:#f3f4ee!important}
+:is(#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) .sheet:not([data-kind=teclado]) .sheet-h{background:#f3f4ee!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r{padding:0 18px!important;margin:0 0 var(--gap)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r>*{border-color:var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-seg{gap:0!important;background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:16px!important;padding:4px!important;margin:4px 0 0!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-seg button{flex:1 1 auto!important;min-height:40px!important;padding:0 7px!important;border-radius:12px!important;font-size:14.5px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-seg [aria-pressed=true]{background:var(--pan2)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--bor)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-seg [aria-pressed=true]::after{display:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-z{border:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-p{gap:7px!important;padding:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-p button{background:var(--pan)!important;border:1px solid var(--sep)!important;border-radius:14px!important;height:min(54px,6.6vh)!important;font-size:26px!important;font-weight:420!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-p button:active{background:var(--pan2)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-l{background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:20px!important;padding:0 16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-l button{border-color:var(--sep)!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-v{font-size:min(84px,11vh,calc(76vw/(var(--n)*.56 + .7)))!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd .oro{margin-top:var(--gap)!important}
+:is(#_#_#_#_#_#_#_#_,html) .oro{border-radius:18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .day{margin:16px 0 2px!important}
+:is(#_#_#_#_#_#_#_#_,html) .q-big{margin-right:9px!important}
+:is(#_#_#_#_#_#_#_#_,html) .h-protect .hp-b .opt.opt{font-size:14px!important;padding-inline:8px!important}
+@media(max-width:959px){
+:is(#_#_#_#_#_#_#_#_,html) .bar{padding-inline:20px 8px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tabbar{background:var(--pie)!important;border-top:1px solid var(--bor)!important;margin:0!important;padding:6px 10px max(8px,env(safe-area-inset-bottom,0px))!important}
+:is(#_#_#_#_#_#_#_#_,html) .tb-plus{width:54px!important;height:54px!important;box-shadow:inset 0 1px 0 #fff8!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed){padding:4px 16px 0!important}
+:is(#_#_#_#_#_#_#_#_,html) #tarChat{perspective:none!important}
+:is(#_#_#_#_#_#_#_#_,html) #tarChat .tar{transform:none!important;width:100%!important;aspect-ratio:1.72!important}
+:is(#_#_#_#_#_#_#_#_,html) .app.kb-open #tarChat .tar{aspect-ratio:3!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .sum-main{background:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.collapsed) .tar-info{margin:10px 0 0!important;padding:0 44px 0 18px!important;min-height:46px!important;background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .collapse-btn{right:2px!important;bottom:1px!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary.collapsed{padding:4px 16px 0!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary.collapsed .sum-main{background:var(--pan)!important;border:1px solid var(--bor)!important;border-radius:16px!important;padding:8px 6px 8px 18px!important}
+:is(#_#_#_#_#_#_#_#_,html) .app[data-vista="chat"][data-cta="1"] .chat{background:var(--pan)!important;border:1px solid var(--bor)!important;border-bottom:0!important;border-radius:20px 20px 0 0!important;margin:12px 16px 0!important;padding:4px 18px 12px!important;-webkit-mask:none!important;mask:none!important}
+:is(#_#_#_#_#_#_#_#_,html) .app[data-vista="chat"][data-cta="1"] #form{background:var(--pie)!important;border-top:1px solid var(--bor)!important;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px))!important}
+:is(#_#_#_#_#_#_#_#_,html) .app[data-vista="chat"] #form .field{height:52px!important;border-radius:26px!important;background:var(--pan)!important;border-color:var(--bor)!important;padding-right:54px!important}
+:is(#_#_#_#_#_#_#_#_,html) #form .send,:is(#_#_#_#_#_#_#_#_,html) #form #mic{right:20px!important;bottom:auto!important;top:14px!important}
+:is(#_#_#_#_#_#_#_#_,html) .app[data-vista="chat"] .chips:not(:empty){background:var(--pie)!important;border-top:1px solid var(--bor)!important;padding:8px 16px 0!important;margin:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .app[data-vista="chat"] .chips:not(:empty) + #form{border-top:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet[data-kind=teclado]{padding-inline:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet[data-kind=teclado] .sheet-h{padding-inline:4px!important}
+}
+@media(max-width:959px) and (min-height:700px){
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .tar-info{border-radius:20px 20px 0 0!important;border-bottom:0!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .spark{width:100%!important;height:52px!important;margin:0!important;background:var(--pan)!important;border:1px solid var(--bor)!important;border-top:0!important;border-radius:0 0 20px 20px!important;overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary:not(.empty):not(.collapsed) .collapse-btn{bottom:53px!important}
+}
+@media(min-width:960px){
+:is(#_#_#_#_#_#_#_#_,html) #home,:is(#_#_#_#_#_#_#_#_,html) #anaView:not([hidden]){padding:18px 32px 40px!important;gap:0 20px!important}
+:is(#_#_#_#_#_#_#_#_,html) .ana-g{gap:20px!important;grid-template-columns:340px minmax(0,1fr)!important;align-items:start!important}
+:is(#_#_#_#_#_#_#_#_,html) .chat{padding-inline:32px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-list,:is(#_#_#_#_#_#_#_#_,html) .mv-bar{padding-inline:32px!important}
+:is(#_#_#_#_#_#_#_#_,html) .mv-bar{padding-top:16px!important}
+:is(#_#_#_#_#_#_#_#_,html) .app:not([data-vista="x"]) .bar{border-bottom:1px solid var(--bor)!important}
+:is(#_#_#_#_#_#_#_#_,html) .summary{border-right:1px solid var(--bor)!important}
+:is(#_#_#_#_#_#_#_#_,html) .sheet[data-kind=teclado]{height:min(840px,96vh)!important;max-height:96vh!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-v{font-size:min(80px,11vh,calc(330px/(var(--n)*.56 + .7)))!important}
+}
+@media(max-width:959px) and (max-height:720px){
+:is(#_#_#_#_#_#_#_#_,html) .tkd-m{min-height:78px!important;flex-basis:78px!important;gap:5px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-v{font-size:min(60px,calc(70vw/(var(--n)*.56 + .7)))!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r>*{min-height:39px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r input{padding:6px 0!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-p{gap:6px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-p button{height:40px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd .oro{min-height:48px!important;margin-bottom:12px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r,:is(#_#_#_#_#_#_#_#_,html) .tkd .oro{margin-top:8px!important}
+:is(#_#_#_#_#_#_#_#_,html) .tkd-r{margin-bottom:8px!important}
+}
+/* fin v92 */
 </style>
 </head>
 <body>
@@ -2554,7 +2691,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 <div class="app" id="app">
   <header class="bar">
     <button class="icon-btn bar-back" id="chatBack" type="button" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <img class="bar-logo" src="icon-192.png?v=91" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192.png?v=92" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -8002,7 +8139,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // el mazo de Inicio: la tarjeta de adelante se abre, las de atrás pasan adelante
   let mzI = 0, mzN = 0; const mz = document.createElement("section"); mz.className = "mz"; mz.setAttribute("aria-label", "Tus tarjetas");
   mz.innerHTML = `<div class="mz-e"><div class="mz-i"></div></div><div class="mz-p"><div></div><button type="button" data-action="nuevacuenta">${svgI("plus", 1.6)}Cuenta</button></div>`;
-  const mzL = mz.querySelector(".mz-i"), mzT = (k) => `translate3d(${k * 13.5}cqw,${k * -21.5}cqw,${k * -22}cqw)`, quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mzL = mz.querySelector(".mz-i"), mzT = (k) => `translate3d(0,${k * -11.5}cqw,0) scale(${1 - k * 0.055})`, quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function mzPone(sale) {
     const n = mzL.children.length; [...mzL.children].forEach((el, i) => {
       const k = (i - mzI + n) % n, v = Math.min(k, 3), t = mzT(v), f = el.querySelector(".tar-f"); el.dataset.k = k; el.style.zIndex = 10 - v; el.style.opacity = k > 2 ? 0 : 1; el.style.transform = t; el.style.pointerEvents = k > 2 ? "none" : ""; f.tabIndex = k > 2 ? -1 : 0; el.setAttribute("aria-hidden", k > 2);
@@ -8058,7 +8195,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheet").dataset.kind = "teclado";
     $("sheetBody").innerHTML = `<div class="tkd"><div class="tkd-seg" role="group" aria-label="Qué registras"><button type="button" data-tkt="out">Gasto</button><button type="button" data-tkt="in">Ingreso</button><button type="button" data-reg="transferir">Transferir</button><button type="button" data-reg="scan">Voucher</button><button type="button" data-tkmas="1">Más</button></div>
       <div class="tkd-m"><output class="tkd-v" id="tkV" aria-live="polite"></output><p class="tkd-h" id="tkH" role="status"></p></div>
-      <div class="tkd-r"><button type="button" data-tkab="cta"><span>Pagas con</span><b id="tkA"></b></button><button type="button" data-tkab="cat" id="tkC0"><span>Categoría</span><b id="tkC"></b></button><button type="button" data-tkab="dia"><span>Fecha</span><b id="tkF"></b></button><label><span>Detalle</span><input id="tkN" maxlength="80" autocomplete="off" placeholder="Opcional" enterkeyhint="done"></label></div>
+      <div class="tkd-r pan"><button type="button" data-tkab="cta"><span>Pagas con</span><b id="tkA"></b></button><button type="button" data-tkab="cat" id="tkC0"><span>Categoría</span><b id="tkC"></b></button><button type="button" data-tkab="dia"><span>Fecha</span><b id="tkF"></b></button><label><span>Detalle</span><input id="tkN" maxlength="80" autocomplete="off" placeholder="Opcional" enterkeyhint="done"></label></div>
       <div class="tkd-z"><div class="tkd-p" id="tkP">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "x"].map((k) => `<button type="button" data-tkk="${k}"${k === "x" ? ' aria-label="Borrar"' : k === "." ? ' aria-label="Punto decimal"' : ""}>${k === "x" ? '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 5.500H21v13H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/></svg>' : k}</button>`).join("")}</div>
       <div class="tkd-l" id="tkL" hidden></div></div>
       <button class="oro" type="button" id="tkOk"></button></div>`;
@@ -8161,7 +8298,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     mazo($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a">${puedesHtml()}${quick}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b">${ult}</div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
   }
   const FLE = '<svg class="fle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
   const plata = (v, cur = "PEN", cent = true) => { const [a, b] = num(Math.abs(v)).split("."); return `<span class="gr"><i>${v < 0 ? "−" : ""}${SYM[cur]}</i>${a}${cent && b ? `<u>.${b}</u>` : ""}</span>`; };
@@ -8191,12 +8328,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const P = esHoy ? planHoy() : null, mx = Math.max(1, ...seis.map((x) => Math.max(x.in, x.out)));
     const top0 = el.scrollTop;
     el.innerHTML = `<label class="ana-m"><select id="anaK" aria-label="Mes">${meses.map((k) => `<option value="${k}"${k === ana.k ? " selected" : ""}>${esc(nom(k))}</option>`).join("")}</select><b>${esc(nom(ana.k))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
-      <div class="ana-g"><div class="ana-a"><div class="ani"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="${r}" class="fon"/><g transform="rotate(-90 130 130)">${arcs}</g></svg><div><span>Gastaste</span><strong style="--n:${Math.max(5, num(gas).length - 3)}">${plata(Math.round(gas), "PEN", false)}</strong>${cmp ? `<em class="${df > 0 ? "sube" : ""}">${cmp}<br>que ${esHoy ? `al ${n.getDate()} de` : "en"} ${esc(MESES_S[pd.getMonth()])}</em>` : ""}</div></div>
+      <div class="ana-g"><div class="ana-a pan"><div class="ani"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="${r}" class="fon"/><g transform="rotate(-90 130 130)">${arcs}</g></svg><div><span>Gastaste</span><strong style="--n:${Math.max(5, num(gas).length - 3)}">${plata(Math.round(gas), "PEN", false)}</strong>${cmp ? `<em class="${df > 0 ? "sube" : ""}">${cmp}<br>que ${esHoy ? `al ${n.getDate()} de` : "en"} ${esc(MESES_S[pd.getMonth()])}</em>` : ""}</div></div>
       <div class="ana-t"><div><span>Entró</span><b>${esc(fmt(ing))}</b></div><div><span>${ing >= gas ? "Te quedó" : "Te faltó"}</span><b class="${ing >= gas ? "in" : "mal"}">${esc(fmt(Math.abs(ing - gas)))}</b></div></div></div>
-      <div class="ana-b">${C.length ? `<div class="ana-c">${C.map(([k, v], i) => `<button type="button" data-exk="${esc(k)}"><i style="--c:var(--r${i >= top.length ? 6 : i + 1})"></i><span>${esc(k)}<small>${Math.max(1, Math.round(v / gas * 100))}% del mes</small></span><b>${esc(tarNum(v))}</b></button>`).join("")}</div>` : `<p class="fil-0">No hay gastos en este mes.</p>`}
-      ${P ? `<h3>A fin de mes</h3><div class="ana-f"><span>Tendrás cerca de</span>${`<span class="${P.cierre < 0 ? "mal" : ""}">${plata(Math.round(P.cierre), "PEN", false)}</span>`}</div><p class="ana-p">${P.r > 0 ? `Si sigues gastando unos ${esc(fmt(Math.round(P.r)))} al día.` : "Cuando registres más gastos, afino el cálculo."}${P.fi > 0 ? ` Cuento ${esc(fmt(P.fi))} por entrar.` : ""}</p>${caminoHtml(P)}` : ""}
-      ${P ? (presupuesto > 0 ? (() => { const g = gastoMes(), p = g / presupuesto; return `<h3>Presupuesto<button type="button" data-budget="1">Cambiar</button></h3><div class="ana-u${p >= 1 ? " mal" : ""}"><i style="width:${Math.min(100, Math.max(1, p * 100)).toFixed(1)}%"></i></div><p class="ana-p">${p >= 1 ? `Te pasaste por <b>${esc(fmt(g - presupuesto))}</b>` : `Te quedan <b>${esc(fmt(presupuesto - g))}</b>`} de ${esc(fmt(presupuesto))}.</p>`; })() : `<h3>Presupuesto<button type="button" data-budget="1">Poner un límite</button></h3><p class="ana-p">Te aviso cuando llegues al 80% y si te pasas.</p>`) : ""}
-      <h3>Últimos seis meses</h3><div class="ana-s">${seis.map((x) => `<button type="button" data-ank="${x.k}" aria-pressed="${x.k === ana.k}" ${meses.includes(x.k) ? "" : "disabled"} aria-label="${esc(nom(x.k))}: entró ${esc(fmt(x.in))}, salió ${esc(fmt(x.out))}"><span><i class="in" style="height:${(x.in / mx * 100).toFixed(1)}%"></i><i style="height:${(x.out / mx * 100).toFixed(1)}%"></i></span><small>${esc(x.l)}</small></button>`).join("")}</div><p class="ana-p ley"><i class="in"></i>Entró<i></i>Salió</p>
+      <div class="ana-b">${C.length ? `<div class="ana-c pan">${C.map(([k, v], i) => `<button type="button" data-exk="${esc(k)}"><i style="--c:var(--r${i >= top.length ? 6 : i + 1})"></i><span>${esc(k)}<small>${Math.max(1, Math.round(v / gas * 100))}% del mes</small></span><b>${esc(tarNum(v))}</b></button>`).join("")}</div>` : `<p class="fil-0 pan">No hay gastos en este mes.</p>`}
+      ${P ? `<section class="pan"><h3>A fin de mes</h3><div class="ana-f"><span>Tendrás cerca de</span>${`<span class="${P.cierre < 0 ? "mal" : ""}">${plata(Math.round(P.cierre), "PEN", false)}</span>`}</div><p class="ana-p">${P.r > 0 ? `Si sigues gastando unos ${esc(fmt(Math.round(P.r)))} al día.` : "Cuando registres más gastos, afino el cálculo."}${P.fi > 0 ? ` Cuento ${esc(fmt(P.fi))} por entrar.` : ""}</p>${caminoHtml(P)}</section>` : ""}
+      ${P ? (presupuesto > 0 ? (() => { const g = gastoMes(), p = g / presupuesto; return `<section class="pan"><h3>Presupuesto<button type="button" data-budget="1">Cambiar</button></h3><div class="ana-u${p >= 1 ? " mal" : ""}"><i style="width:${Math.min(100, Math.max(1, p * 100)).toFixed(1)}%"></i></div><p class="ana-p">${p >= 1 ? `Te pasaste por <b>${esc(fmt(g - presupuesto))}</b>` : `Te quedan <b>${esc(fmt(presupuesto - g))}</b>`} de ${esc(fmt(presupuesto))}.</p></section>`; })() : `<section class="pan"><h3>Presupuesto<button type="button" data-budget="1">Poner un límite</button></h3><p class="ana-p">Te aviso cuando llegues al 80% y si te pasas.</p></section>`) : ""}
+      <section class="pan"><h3>Últimos seis meses</h3><div class="ana-s">${seis.map((x) => `<button type="button" data-ank="${x.k}" aria-pressed="${x.k === ana.k}" ${meses.includes(x.k) ? "" : "disabled"} aria-label="${esc(nom(x.k))}: entró ${esc(fmt(x.in))}, salió ${esc(fmt(x.out))}"><span><i class="in" style="height:${(x.in / mx * 100).toFixed(1)}%"></i><i style="height:${(x.out / mx * 100).toFixed(1)}%"></i></span><small>${esc(x.l)}</small></button>`).join("")}</div><p class="ana-p ley"><i class="in"></i>Entró<i></i>Salió</p></section>
       <button class="ana-x" type="button" data-exk="">Explorar día por día${FLE}</button></div></div>`;
     el.scrollTop = top0;
   }
