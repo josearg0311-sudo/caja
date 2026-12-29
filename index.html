@@ -2690,6 +2690,12 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_,html) .tkd-r{margin-bottom:8px!important}
 }
 /* fin v93 */
+:is(#_#_#_#_#_#_#_#_#_,html) .md-acts .opt{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding-inline:4px!important;font-size:14px!important;min-height:46px!important;text-align:center!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .md-acts .opt.armed{background:var(--red)!important;color:#fff!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .md-top .mv-ic,:is(#_#_#_#_#_#_#_#_#_,html) .md-top .mv-ic .ci{width:32px!important;height:32px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .bk-lab{position:relative!important;display:grid!important;place-items:center!important;overflow:hidden!important;min-height:48px!important;cursor:pointer!important;margin-top:10px!important}
+:is(#_#_#_#_#_#_#_#_#_,html) .bk-lab input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important}
+:is(#_#_#_#_#_#_#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) #edTipo button[aria-pressed="true"]{color:#1d1505!important}
 </style>
 </head>
 <body>
@@ -5434,7 +5440,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     L.forEach((x, i) => { x.ts = Math.min(x.fecha || Date.now(), Date.now()) - (x.fecha && new Date(x.fecha).getHours() + ':' + new Date(x.fecha).getMinutes() !== '12:0' ? 0 : i * 1000); x.sinF = !x.fecha; });
     const g = guessAccount(p), usd = L.some((x) => x.cur === "USD"); void usd;
     const rep = (x, cta) => allMovs().some((m) => dayK(m.ts) === dayK(x.ts) && (Math.abs(m.monto - x.monto) < 0.005 || m.orig && Math.abs(m.orig.monto - x.monto) < 0.005) && (m.tipo === x.tipo || m.tipo === "tr") && (m.cuenta === cta || m.desde === cta || m.hacia === cta || m._libro !== activo));
-    $("sheetTitle").textContent = "Encontré varios movimientos";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Encontré varios movimientos";
     const u = URL.createObjectURL(ph.thumb);
     $("sheetBody").innerHTML = `<div class="ed-form vl">
       <div class="v-top"><button type="button" class="v-prev" id="vlPrev" aria-label="Ver la captura grande"><img src="${u}" alt="Captura"></button><div class="v-read ok"><b>${p.banco ? esc(p.banco) + " · " : ""}Leí ${L.length} movimientos</b><small>Desmarca los que no quieras. Toca el monto para corregirlo y el signo para cambiar entre gasto e ingreso.</small></div></div>
@@ -5481,7 +5487,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     let p = { monto: null, cur: null, fecha: null, op: "", quien: "", banco: "", tipo: null }, dupOk = false, done = false;
     const catList = [...new Set([...CATS.map((c) => c.n), "Otros"])];
     const count = vTotal > 1 ? `<span class="v-count">${vDone} de ${vTotal}</span>` : "";
-    $("sheetTitle").innerHTML = `Revisa el voucher ${count}`;
+    $("sheet").dataset.kind = ""; $("sheetTitle").innerHTML = `Revisa el voucher ${count}`;
     $("sheetBody").innerHTML = `<div class="ed-form v-form">
       <div class="v-top"><button type="button" class="v-prev" id="vPrev" aria-label="Ver la foto grande"><img src="${thumbUrl}" alt="Voucher"></button>
         <div class="v-read" id="vRead"><b>Leyendo el voucher…</b><div class="v-bar"><i id="vBarI"></i></div><small id="vReadTxt">La primera vez descarga el lector (unos 6 MB); luego funciona sin internet.</small></div></div>
@@ -6269,7 +6275,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     let tot = 0;
     for (const m of movs) if (m.tipo === "out" && m.cuenta === sel && m.ts >= ms) { cats[m.cat] = (cats[m.cat] || 0) + m.monto; tot += m.monto; }
     const rows = Object.entries(cats).sort((a, b) => b[1] - a[1]);
-    $("sheetTitle").textContent = `${accName(sel)} · últimos 30 días`;
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = `${accName(sel)} · últimos 30 días`;
     $("sheetBody").innerHTML = `<div class="chart" id="chart" style="--acct:${accColor(sel)}">
         <div class="chart-tip" id="chartTip"></div>
         <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Saldo de los últimos 30 días">
@@ -6452,7 +6458,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function fijosSheet() {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Pagos fijos";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Pagos fijos";
     const ym = ymKey();
     $("sheetBody").innerHTML = (fijos.length ? fijos.slice().sort((a, b) => a.dia - b.dia).map((f) => `<div class="fx-row"><span class="fx-day"><b>${f.dia}</b><small>día</small></span><span class="fx-t"><b>${esc(f.nombre)}</b><small>${accTag(f.cuenta)} · ${f.last === ym ? "✓ registrado este mes" : "pendiente este mes"}</small></span><b class="fx-amt ${f.tipo}">${f.tipo === "out" ? "−" : "+"}${esc(fmt(f.monto, f.cur || accCur(f.cuenta)))}</b><button class="rc-more" type="button" data-fijodel="${esc(f.id)}" aria-label="Quitar pago fijo">✕</button></div>`).join("")
       : `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Registra tus gastos o ingresos que se repiten cada mes (alquiler, internet, Netflix, sueldo…). Cuando llegue el día, CAJA te lo recordará para anotarlo con un toque.</p>`) +
@@ -6497,7 +6503,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const canShareFile = () => { try { return !window.claude && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.txt", { type: "text/plain" })] }); } catch (e) { return false; } };
   function backupSheet(preFile) {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Respaldo de tus datos";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Respaldo de tus datos";
     const nMov = libros.reduce((a, l) => a + (l.id === activo ? movs.length : withLibro(l.id, () => movs.length)), 0);
     $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda una copia de todo: ${libros.length} recuento${libros.length === 1 ? "" : "s"}, sus cuentas, ${nMov} movimientos, deudas, pagos fijos y las fotos de tus vouchers. Te sirve si cambias de celular o de cuenta.</p>
       <div class="opts">${canShareFile() ? `<button class="opt primary" type="button" id="bkShare">Guardar en Drive, WhatsApp o correo</button>` : ""}<button class="opt${canShareFile() ? "" : " primary"}" type="button" id="bkDown">Descargar respaldo</button></div>
@@ -6505,7 +6511,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <p class="sheet-note" id="bkPrep"></p>
       <h4 class="sheet-h4">Restaurar</h4>
       <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
-      <input type="file" id="bkFile" class="bk-file">
+      <label class="opt bk-lab">Elegir archivo<input type="file" id="bkFile" aria-label="Elegir archivo de respaldo"></label>
       <p class="sheet-note" id="bkMsg"></p>${preRestore() ? `<h4 class="sheet-h4">Copia automática</h4><p class="sheet-note" style="margin-top:0">Antes de tu última restauración (${esc(new Date(preRestore().fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}) CAJA guardó tus datos de ese momento.</p><div class="opts"><button class="opt" type="button" id="bkUndo">Volver a los datos de antes de restaurar</button></div>` : ""}`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
@@ -6595,7 +6601,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---------- pro: search ----------
   function searchSheet() {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Buscar movimientos";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Buscar movimientos";
     $("sheetBody").innerHTML = `<div class="code-in"><input id="srchIn" placeholder="Ej: menú, uber, sueldo, 120…" autocomplete="off" aria-label="Buscar"></div><div id="srchOut" class="srch-out"></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); setTimeout(() => $("srchIn").focus(), 250); });
@@ -6642,7 +6648,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     clearTimeout(sheetT);
     const isTr = m.tipo === "tr", d = new Date(m.ts), ymdv = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const catList = [...new Set([...CATS.map((c) => c.n), "Otros", m.cat].filter(Boolean))];
-    $("sheetTitle").textContent = isTr ? "Editar transferencia" : "Editar movimiento";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = isTr ? "Editar transferencia" : "Editar movimiento";
     $("sheetBody").innerHTML = `<div class="ed-form">
       ${isTr ? `<p class="sheet-note" style="color:var(--ink)">${esc(accName(m.desde))} → ${esc(accName(m.hacia))}</p>` : `<label>Tipo<div class="ed-seg" id="edTipo"><button type="button" data-v="out" aria-pressed="${m.tipo === "out"}">Gasto</button><button type="button" data-v="in" aria-pressed="${m.tipo === "in"}">Ingreso</button></div></label>
       <label>Descripción<input class="ed-in" id="edDesc" value="${esc(m.desc || "")}" maxlength="60"></label>`}
@@ -7366,7 +7372,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function syncSheet() {
     clearTimeout(sheetT); $("plus").classList.remove("on");
     const cfg = getJb();
-    $("sheetTitle").textContent = "Sincronizar con JSONBin";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Sincronizar con JSONBin";
     const b = $("sheetBody");
     if (!window.claude && (getSb() || !window.__jbView)) { $("sheetTitle").textContent = "Sincronizar equipos"; sbSheet(b, cfg); }
     else if (window.claude) {
@@ -7857,7 +7863,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       android: ["Toca el menú <b>⋮</b> de Chrome.", "Elige <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>).", "Si no aparece, recarga la página una vez y espera unos segundos."],
       desk: ["En Chrome o Edge, toca el ícono de <b>instalar</b> al final de la barra de direcciones.", "O menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar CAJA</b>."],
     };
-    $("sheetTitle").textContent = "Instalar CAJA";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Instalar CAJA";
     $("sheetBody").innerHTML = (installEvt ? `<div class="opts"><button class="opt primary" type="button" id="instNow">⬇ Instalar ahora</button></div>` : `<p class="sheet-note" style="color:var(--ink)">Instálala en 2 o 3 toques:</p>`) +
       `<ol class="inst-steps">${ST[pf].map((t) => `<li><span>${t}</span></li>`).join("")}</ol>` + (pf === "claude" ? "" : `<h4 class="sheet-h4">Revisión de este sitio</h4><div class="diag" id="diag"><div>Revisando…</div></div>`);
     $("sheet").hidden = false; $("scrim").hidden = false;
@@ -7893,7 +7899,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const hace = (ts) => { const n = Math.floor((Date.now() - ts) / 864e5); return n <= 0 ? "hoy" : n === 1 ? "ayer" : n < 30 ? `hace ${n} días` : n < 60 ? "hace 1 mes" : `hace ${Math.floor(n / 30)} meses`; };
   function openSheetBody(title, html) {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html;
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
@@ -7927,7 +7933,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function minSheet() {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Aviso de saldo bajo";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Aviso de saldo bajo";
     const b = balances();
     $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Pon el mínimo que quieres tener en cada cuenta. Si al registrar un gasto baja de ahí, CAJA te avisa y lo muestra en Inicio. Déjalo vacío para no avisar.</p>
       ${cuentas.map((c) => `<label class="min-row"><span><b>${esc(c.nombre)}</b><small>Saldo ${esc(fmt(b[c.id] || 0, c.moneda))}</small></span><input class="ed-in" type="number" inputmode="decimal" min="0" step="any" data-min="${esc(c.id)}" value="${minOf(c.id) || ""}" placeholder="${c.moneda === "USD" ? "US$" : "S/"} mínimo"></label>`).join("")}
@@ -8024,7 +8030,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function budgetSheet() {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Presupuesto del mes";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Presupuesto del mes";
     const g = gastoMes();
     $("sheetBody").innerHTML = `<p class="sheet-note" style="color:var(--ink)">¿Cuánto quieres gastar como máximo cada mes en <b>${esc(libro(activo).nombre)}</b>? Cuento los gastos de todas tus cuentas${hasUSD() ? " (los dólares, al tipo de cambio)" : ""}.</p>
       <label class="bud-in"><span>S/</span><input id="budIn" type="number" inputmode="decimal" min="0" step="10" placeholder="1500" value="${presupuesto > 0 ? presupuesto : ""}"></label>
@@ -8431,8 +8437,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       ["N° de operación", m.op || opCode(m.ts)],
       ["Lo que escribiste", m.texto],
     ];
-    $("sheetTitle").textContent = isTr ? "Transferencia" : m.tipo === "in" ? "Ingreso" : "Gasto";
-    $("sheetBody").innerHTML = `<div class="md-top"><span class="mv-ic" style="--cc:${accColor(aid)}">${catEmoji(m.cat)}</span><span class="amt ${m.tipo}">${m.tipo === "out" ? "−" : m.tipo === "in" ? "+" : ""}${esc(fmt(m.monto, cur))}</span><span class="ds">${esc(isTr ? "Entre tus cuentas" : m.desc || m.texto)}</span></div>
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = isTr ? "Transferencia" : m.tipo === "in" ? "Ingreso" : "Gasto";
+    $("sheetBody").innerHTML = `<div class="md-top"><span class="mv-ic" style="--cc:${accColor(aid)}">${catIco(isTr ? "Transferencia" : m.cat)}</span><span class="amt ${m.tipo}">${m.tipo === "out" ? "−" : m.tipo === "in" ? "+" : ""}${esc(fmt(m.monto, cur))}</span><span class="ds">${esc(isTr ? "Entre tus cuentas" : m.desc || m.texto)}</span></div>
       ${m.foto ? `<button class="md-foto" type="button" data-foto="${esc(m.foto)}" data-fotomov="${esc(m.id)}" aria-label="Ver voucher"><img data-fimg="${esc(m.foto)}" alt="Voucher"></button>` : ""}
       <div class="md-rows">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
       <div class="md-acts"><button class="opt" type="button" data-editmov="${esc(m.id)}">✎ Editar</button><button class="opt" type="button" data-dup="${esc(m.id)}">↻ Repetir hoy</button><button class="opt danger" type="button" id="mdDel">Eliminar</button></div>`;
@@ -8471,7 +8477,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---- Registrar (+) ----
   function regSheet() {
     clearTimeout(sheetT);
-    $("sheetTitle").textContent = "Registrar";
+    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Registrar";
     $("sheetBody").innerHTML = `<div class="reg-grid">
       <button class="reg-b hero" type="button" data-reg="scan"><span class="ic">${svgI("scan", 2.2)}</span><b>Escanear voucher</b><small>Toma una foto al voucher (impreso o en otra pantalla) y lo leo solo</small></button>
       <button class="reg-b scan2" type="button" data-reg="subir"><span class="ic">${svgI("voucher", 2)}</span><b>Subir voucher</b><small>Captura, foto o PDF del banco</small></button>
