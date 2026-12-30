@@ -2771,6 +2771,22 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_#_#_,html) .row>.msg{min-width:0!important;max-width:100%!important}
 :is(#_#_#_#_#_#_#_#_#_#_,html) .row>.msg:has(>.rc){width:100%!important;min-width:0!important}
 :is(#_#_#_#_#_#_#_#_#_#_,html) .daily small{font-size:12px!important}
+/* v96: en laptop o con zoom la ventana es baja; monto y datos van a la izquierda y el teclado a la derecha, así entra completo con su botón */
+@media(min-width:960px) and (max-height:859px){
+:is(#_#_#_#_#_#_#_#_#_#_,html) .sheet[data-kind=teclado]{width:min(780px,92vw)!important;max-width:none!important;height:auto!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;column-gap:16px!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-seg{grid-column:1/-1!important;margin-bottom:var(--gap)!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-m{grid-area:2/1!important;min-height:min(150px,22vh)!important;gap:min(12px,1.6vh)!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-v{font-size:min(80px,12vh,calc(330px/(var(--n)*.56 + .7)))!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-r{grid-area:3/1!important;margin:0!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-r em{max-width:190px!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-z{grid-area:2/2/4/3!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-p{height:100%!important;grid-auto-rows:minmax(0,1fr)!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-p button{height:auto!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd .oro{grid-column:1/-1!important;margin-bottom:2px!important}
+:is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-l.cat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
+/* fin v96 */
 </style>
 </head>
 <body>
