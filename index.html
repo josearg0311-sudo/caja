@@ -6361,7 +6361,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 100${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 101${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -7456,7 +7456,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       $("sbOut").onclick = async () => {
         if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
         if (!keepHere("caja-v5-antes-desconectar")) return;
-        await pushOff(); puSet("caja-puente", null);
+        await pushOff();
         sbAuth("logout", {}).catch(() => {});
         setSb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload();
       };
@@ -8159,8 +8159,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
 
-  // ---------- avisos con la app cerrada, y puente con tus otras apps (misma cuenta) ----------
-  const PU = { app: "caja", k: "caja-push", h: "", hp: "", ocu: false, otros: [], pagos: [], salen: [] };
+  // ---------- avisos con la app cerrada ----------
+  const PU = { app: "caja", k: "caja-push", h: "", ocu: false };
   const puGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }, puSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const pushIos = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true);
@@ -8202,22 +8202,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   const puDia = (n = 0, base = new Date()) => { const d = new Date(base); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const puSeg = (f, h) => Math.round(new Date(f + "T" + (h || "09:00") + ":00").getTime() / 1000);
-  // lo que viene en cada app: cada una publica lo suyo y lee lo de las demás
-  async function puSync() {
-    const s = getSb(); if (!s || PU.lee || !navigator.onLine) return; PU.lee = true;
-    try {
-      const mio = puMio(), h = s.uid + JSON.stringify(mio);
-      if (mio && h !== PU.hp) { await sb("POST", "/rest/v1/puente_proximos?on_conflict=user_id,app", { user_id: s.uid, app: PU.app, lista: mio, cambiado: new Date().toISOString() }, { Prefer: "resolution=merge-duplicates,return=minimal" }); PU.hp = h; }
-      if (movs.length) await puQuita();
-      while (PU.salen.length) { await sb("POST", "/rest/v1/puente_pagos?on_conflict=id", PU.salen[0], { Prefer: "resolution=ignore-duplicates,return=minimal" }); PU.salen.shift(); puSet("caja-puente-salen", PU.salen); }
-      const o = await sb("GET", "/rest/v1/puente_proximos?select=app,lista&app=neq." + PU.app), p = PU.app === "caja" ? await sb("GET", "/rest/v1/puente_pagos?select=id,datos,creado&para=eq.caja&tomado=is.null&order=creado&creado=gte." + puDia(-30)) : [];
-      const ant = JSON.stringify([PU.otros, PU.pagos]); PU.otros = Array.isArray(o) ? o : []; PU.pagos = Array.isArray(p) ? p : [];
-      if (JSON.stringify([PU.otros, PU.pagos]) !== ant) { puSet("caja-puente", { uid: s.uid, otros: PU.otros, pagos: PU.pagos }); puPinta(); }
-    } catch (e) {} finally { PU.lee = false; }
-  }
-  const puLista = (app) => { const x = PU.otros.find((y) => y.app === app); return (x && Array.isArray(x.lista) ? x.lista : []).filter((y) => y && typeof y.t === "string" && /^\d{4}-\d\d-\d\d$/.test(y.f)); };
-  { const s = getSb(), g = puGet("caja-puente", null); if (s && g && g.uid === s.uid) { PU.otros = g.otros || []; PU.pagos = g.pagos || []; } PU.salen = puGet("caja-puente-salen", []); }
-  const puTodo = () => { pushUp().catch(() => {}); puSync(); };
+  ["caja-puente", "caja-puente-salen", "caja-cuotas-ok", "caja-cuotas-env"].forEach((k) => puSet(k, null));
+  const puTodo = () => { pushUp().catch(() => {}); };
   setTimeout(puTodo, 4000); setInterval(() => { if (document.visibilityState === "visible") puTodo(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(puTodo, 1500); else pushUp().catch(() => {}); });
 
@@ -8229,48 +8215,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (P.diario && cuentas.length) for (let i = 0; i < 7; i++) { if (!i && movs.some((m) => ymdOf(m.ts) === t)) continue; pon(puSeg(puDia(i), "20:30"), "diario", "¿Gastaste algo hoy?", "Anótalo en un toque o sube el voucher."); }
     return o;
   }
-  const puMio = () => (store ? fijoFechas(2).filter((x) => x.d <= puDia(35)).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: { PEN: "S/", USD: "US$" }[f.cur || accCur(f.cuenta)] || "S/" })).slice(0, 40) : null);
-  const puPinta = () => { if (vista === "inicio" && !flow) render(); };
-  const curDe = (m) => ({ "S/": "PEN", "US$": "USD" })[m];
-  // si deshaces el pago al toque, CrediCero ya no lo recibe
-  async function puQuita() { const L = puGet("caja-cuotas-env", []), Q = L.filter((y) => Date.now() - y.ts < 9e5 && !movs.some((m) => m.id === y.mov)); /* solo si lo deshizo al toque */ for (const y of Q) { PU.salen = PU.salen.filter((z) => z.id !== y.id); puSet("caja-puente-salen", PU.salen); await sb("DELETE", `/rest/v1/puente_pagos?id=eq.${y.id}&tomado=is.null`); puSet("caja-cuotas-ok", puGet("caja-cuotas-ok", []).filter((k) => k !== y.key)); } if (Q.length) puSet("caja-cuotas-env", L.filter((y) => !Q.includes(y))); }
-  const MESC = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-  // cuotas de CrediCero por pagar, y pagos que anotaste allá y aún no están aquí
-  function puenteHtml() {
-    const hechas = puGet("caja-cuotas-ok", []), t = puDia(), L = puLista("credicero").filter((x) => x.f <= puDia(10) && x.m > 0 && curDe(x.mon) && !hechas.includes(x.id + x.f)).sort((a, b) => (a.f < b.f ? -1 : 1)).slice(0, 4);
-    const cu = L.map((x) => { const n = Math.round((new Date(x.f + "T12:00") - new Date(t + "T12:00")) / 864e5); return `<div class="h-fijo${n <= 0 ? " due" : ""}"><span class="d"><b>${+x.f.slice(8)}</b><small>${MESC[+x.f.slice(5, 7) - 1]}</small></span><span class="t"><b>${esc(x.t)}</b><small>${n < 0 ? "Venció" : n === 0 ? "Vence hoy" : n === 1 ? "Vence mañana" : `En ${n} días`} · ${esc(fmt(x.m, curDe(x.mon)))}</small></span><button class="go" type="button" data-cuota="${esc(x.id + "|" + x.f)}">Pagado</button></div>`; }).join("");
-    const pg = PU.pagos.filter((p) => p.datos && p.datos.m > 0 && curDe(p.datos.mon)).slice(0, 4).map((p) => `<div class="h-fijo"><span class="t"><b>${esc(p.datos.t || "Pago")}</b><small>Pagaste ${esc(fmt(p.datos.m, curDe(p.datos.mon)))} en CrediCero</small></span><button class="go" type="button" data-puno="${esc(p.id)}">No anotar</button><button class="go" type="button" data-pusi="${esc(p.id)}">Anotar</button></div>`).join("");
-    return (pg ? `<div class="h-card"><div class="h-head"><h3>¿Lo anoto en CAJA?</h3></div>${pg}</div>` : "") + (cu ? `<div class="h-card"><div class="h-head"><h3>Cuotas de CrediCero</h3><a class="h-link" href="/PAPOTAS/consejero/">Abrir</a></div>${cu}</div>` : "") + (!pushMine() && getSb() && pushOk() && Notification.permission !== "denied" && fijos.length + L.length && !puGet("caja-avisos-visto", 0) ? `<button class="avi" type="button" data-action="avisos">${svgI("avisos", 1.5)}<span>Activa los avisos y no se te pasa ningún pago</span>${FLE}</button>` : "");
-  }
-  let puElige = null;
-  function puSheet(tit, monto, cur, ok) {
-    const L = cuentas.filter((c) => c.moneda === cur); if (!L.length) return toast(`No tienes una cuenta en ${cur === "USD" ? "dólares" : "soles"}.`);
-    puElige = ok; if (L.length === 1) return puElige(L[0].id);
-    openSheetBody("¿De qué cuenta salió?", `<p class="sheet-note" style="font-size:15px;color:var(--ink);margin-top:0"><b>${esc(tit)}</b>, ${esc(fmt(monto, cur))}</p>${L.map((c) => `<button class="lib-row" type="button" data-pucta="${esc(c.id)}"><b>${esc(c.nombre)}</b></button>`).join("")}`);
-  }
-  const puMov = (cta, x, f) => { const t = puDia(); return handle(`Cuota ${x.t}`, null, { cmd: "mov", tipo: "out", monto: x.m, cur: curDe(x.mon), desc: x.t, cat: "Deudas", ids: [cta], ...(f && f < t ? { when: new Date(f + "T12:00").getTime() } : {}) }); };
-  async function puToca(t) {
-    if (t.dataset.pucta) { const f = puElige; puElige = null; closeSheet(); if (f) await f(t.dataset.pucta); return true; }
-    if (t.dataset.cuota) {
-      const [id, f] = [t.dataset.cuota.slice(0, -11), t.dataset.cuota.slice(-10)], x = puLista("credicero").find((y) => y.id === id && y.f === f); if (!x) return true;
-      puSheet(x.t, x.m, curDe(x.mon), async (cta) => {
-        const n = movs.length; await puMov(cta, x); if (movs.length <= n) return;
-        const eid = crypto.randomUUID(), mv = movs.reduce((a, b) => (!a || b.ts > a.ts ? b : a), null);
-        PU.salen.push({ id: eid, para: "credicero", datos: { d: x.d, k: x.k || "", mes: x.mes || "", v: x.f, m: x.m, f: puDia(), t: x.t } });
-        puSet("caja-cuotas-env", [...puGet("caja-cuotas-env", []), { id: eid, mov: mv.id, ts: Date.now(), key: x.id + x.f }].slice(-20)); puSet("caja-puente-salen", PU.salen);
-        puSet("caja-cuotas-ok", [...puGet("caja-cuotas-ok", []), x.id + x.f].slice(-60)); render(); const un = toastUndo; toast(`Pagaste ${x.t}. Tu deuda también baja en CrediCero.`, un && (async () => { await un(); await puQuita(); render(); })); puSync();
-      }); return true;
-    }
-    const pid = t.dataset.pusi || t.dataset.puno; if (!pid) return false;
-    const p = PU.pagos.find((y) => y.id === pid); if (!p) return true;
-    const toma = async () => { const r = await sb("PATCH", `/rest/v1/puente_pagos?id=eq.${pid}&tomado=is.null&select=id`, { tomado: new Date().toISOString() }, { Prefer: "return=representation" }); PU.pagos = PU.pagos.filter((y) => y.id !== pid); puSet("caja-puente", { uid: getSb().uid, otros: PU.otros, pagos: PU.pagos }); return Array.isArray(r) && r.length > 0; };
-    try {
-      if (t.dataset.puno) { await toma(); render(); return true; }
-      puSheet(p.datos.t || "Pago", p.datos.m, curDe(p.datos.mon), async (cta) => { try { if (await toma()) await puMov(cta, { t: p.datos.t || "Pago", m: p.datos.m, mon: p.datos.mon }, p.datos.f); else toast("Ya estaba anotado en otro equipo."); } catch (e) { toast("Necesito internet para anotarlo una sola vez."); } render(); });
-    } catch (e) { toast("No hay internet. Prueba cuando tengas señal."); }
-    return true;
-  }
-  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-pucta],[data-cuota],[data-pusi],[data-puno]"); if (t) { e.preventDefault(); e.stopPropagation(); puToca(t); } }, true);
+  const avisaHtml = () => (!pushMine() && getSb() && pushOk() && Notification.permission !== "denied" && fijos.length && !puGet("caja-avisos-visto", 0) ? `<button class="avi" type="button" data-action="avisos">${svgI("avisos", 1.5)}<span>Activa los avisos y no se te pasa ningún pago</span>${FLE}</button>` : "");
   function avisosSheet(nota) {
     const on = pushMine(), P = AVP(), chk = (k, a, b) => `<label class="av-op"><input type="checkbox" data-avp="${k}" ${P[k] ? "checked" : ""}><span><b>${a}</b><small>${b}</small></span></label>`;
     openSheetBody("Avisos", `<p class="sheet-note" style="font-size:15px;color:var(--ink);margin-top:0">${on ? "<b>Activos en este equipo.</b> Llegan aunque CAJA esté cerrada." : "Te aviso en tu celular aunque CAJA esté cerrada."}</p>${chk("fijos", "Pagos fijos", "A las 9:00 a. m. del día que tocan")}${chk("diario", "Anotar mis gastos", "A las 8:30 p. m., solo si no anotaste nada")}
@@ -8626,7 +8571,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     mazo($("hTar")); totLinea($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${puenteHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${avisaHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
   }
   // ---- Vouchers: todas tus fotos de pagos en un solo lugar ----
   const vou = { cta: "", n: 24 };
