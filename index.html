@@ -2787,6 +2787,54 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_#_#_,html) .tkd-l.cat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 }
 /* fin v96 */
+
+/* v97: el mes de un vistazo, color por categoría, filtros de un toque y compartir */
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-row .mv-ic,:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-top .mv-ic{width:42px!important;height:42px!important;border-radius:50%!important;background:color-mix(in srgb,var(--cat) 17%,transparent)!important;color:color-mix(in srgb,var(--cat) 86%,#fff)!important;flex:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-row .mv-ic .ci{width:22px!important;height:22px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-top .mv-ic{width:60px!important;height:60px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-top .mv-ic .ci{width:30px!important;height:30px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-row .mv-ic .ph{right:-3px!important;bottom:-2px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc .mesc-t{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;padding:14px 0 10px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-t span{display:flex!important;align-items:center!important;gap:7px!important;color:var(--muted)!important;font-size:14px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-t span i{width:8px!important;height:8px!important;border-radius:50%!important;background:var(--gold2)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-t span i.in,:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-l i.in{background:var(--in2)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-t b{display:block!important;margin-top:5px!important;font-size:20px!important;font-weight:500!important;letter-spacing:-.02em!important;white-space:nowrap!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-l{display:flex!important;gap:4px!important;height:6px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-l i{display:block!important;border-radius:3px!important;background:var(--gold2)!important;min-width:4px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d{display:grid!important;grid-template-columns:repeat(7,1fr)!important;gap:8px!important;margin-top:18px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d div{display:grid!important;gap:6px!important;justify-items:center!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d span{display:flex!important;align-items:flex-end!important;width:100%!important;max-width:26px!important;height:58px!important;border-radius:7px!important;background:var(--hl)!important;overflow:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d span i{display:block!important;width:100%!important;border-radius:7px!important;background:color-mix(in srgb,var(--gold2) 55%,transparent)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d .hoy span i{background:var(--gold2)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d small{color:var(--muted)!important;font-size:12.5px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-d .hoy small{color:var(--ink)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-p{margin:10px 0 0!important;padding-bottom:16px!important;color:var(--muted)!important;font-size:14px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mesc-p b{color:var(--ink)!important;font-weight:500!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips{display:flex!important;gap:8px!important;overflow-x:auto!important;scrollbar-width:none!important;margin-inline:-16px!important;padding-inline:16px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips::-webkit-scrollbar{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips button{flex:none!important;min-height:40px!important;padding:0 15px!important;border-radius:20px!important;border:1px solid var(--bor)!important;background:var(--pan)!important;color:var(--muted)!important;font:460 14px/1 var(--font)!important;cursor:pointer!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips button[aria-pressed=true]{background:var(--gold2)!important;border-color:var(--gold2)!important;color:#10261b!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) .mv-chips button[aria-pressed=true]{color:#fff!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html[data-theme="light"]) :is(.mv-row,.md-top) .mv-ic{color:color-mix(in srgb,var(--cat) 50%,#0c2016)!important;background:color-mix(in srgb,var(--cat) 30%,transparent)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-filters{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-filters select[hidden]{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-filters select{font-size:12.5px!important;padding-inline:10px 22px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-sh{display:grid!important;gap:8px!important;margin-bottom:12px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-sh button,:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr .oro{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:52px!important;margin:0!important;font-size:16px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-sh svg{width:20px!important;height:20px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .md-sh .opt{min-height:46px!important;font-size:14px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr{display:grid!important;gap:12px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr-i{display:grid!important;place-items:center!important;min-height:200px!important;border-radius:16px!important;overflow:hidden!important;background:var(--pan)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr-i img{display:block!important;max-width:100%!important;width:auto!important;height:auto!important;max-height:max(170px,min(52vh,100vh - 410px,560px))!important;object-fit:contain!important;border-radius:16px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr-i p{color:var(--muted)!important;padding:20px!important;text-align:center!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr button:disabled{opacity:.5!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .privacy :is(.mesc-t b,.mesc-p b){filter:blur(9px)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .privacy .mesc-l{visibility:hidden!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr #cmpDl:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;min-height:46px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr [hidden]{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .shr-i{background:none!important;overflow:visible!important;min-height:170px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips{scroll-padding-inline:16px!important}
+/* fin v97 */
 </style>
 </head>
 <body>
@@ -2840,11 +2888,12 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <section class="movs" id="movsView" aria-label="Movimientos" hidden>
     <div class="mv-bar">
       <div class="mv-search"><span class="tb-i" data-ico="buscar"></span><input id="mvQ" type="search" placeholder="Buscar: menú, uber, 120, operación…" autocomplete="off" aria-label="Buscar movimientos"></div>
+      <div class="mv-chips" id="mvChips" role="group" aria-label="Tipo de movimiento"><button type="button" data-mvt="">Todo</button><button type="button" data-mvt="out">Gastos</button><button type="button" data-mvt="in">Ingresos</button><button type="button" data-mvt="foto">Con voucher</button><button type="button" data-mvt="tr">Transferencias</button></div>
       <div class="mv-filters">
         <select id="mvMes" aria-label="Mes"></select>
         <select id="mvCta" aria-label="Cuenta"></select>
         <select id="mvCat" aria-label="Categoría"></select>
-        <select id="mvTipo" aria-label="Tipo"><option value="">Todo</option><option value="out">Gastos</option><option value="in">Ingresos</option><option value="tr">Transferencias</option></select>
+        <select id="mvTipo" aria-label="Tipo" hidden><option value="">Todo</option><option value="out">Gastos</option><option value="in">Ingresos</option><option value="tr">Transferencias</option><option value="foto">Con voucher</option></select>
       </div>
     </div>
     <div class="mv-list" id="mvList"></div>
@@ -5738,6 +5787,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     await store.put({ ...m, foto: key });
     if (old && old !== key) await dropFoto(old);
     expanded.add(id); keepScroll = true; buzz(12);
+    if ($("sheet").dataset.kind === "mov" && $("sheet").classList.contains("open")) { movDetail(id); toast("Voucher adjunto. Ya puedes compartirlo."); }
     say(`Listo, el voucher quedó adjunto a <b>${esc(m.desc || "la transferencia")}</b>. Toca la foto para verla grande.`);
     // fill the operation number if the movement had none
     if (!m.op) readVoucher(ph.ocr, null).then(async (p) => { const cur = movs.find((x) => x.id === id); if (p.op && cur && !cur.op && cur.foto === key) { const dup = findOp(p.op, id); if (!dup) await store.put({ ...cur, op: p.op }); } }).catch(() => {});
@@ -8409,7 +8459,25 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     mazo($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+  }
+  // el mes de un vistazo: lo que entró, lo que salió y el gasto de los últimos 7 días
+  function mesHtml() {
+    if (!movs.length) return "";
+    const now = new Date(), ms = monthStart(); let ing = 0, gas = 0;
+    const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), dias = Array.from({ length: 7 }, (_, i) => ({ d: new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - 6 + i), v: 0 }));
+    for (const m of movs) {
+      if (m.tipo === "tr" || m.cat === "Préstamo" || !acc(m.cuenta)) continue;
+      const v = toPEN(m.monto, accCur(m.cuenta));
+      if (m.ts >= ms) { if (m.tipo === "in") ing += v; else gas += v; }
+      if (m.tipo === "out") { const k = new Date(m.ts).toDateString(), x = dias.find((y) => y.d.toDateString() === k); if (x) x.v += v; }
+    }
+    const mx = Math.max(1, ...dias.map((x) => x.v)), sem = dias.reduce((s, x) => s + x.v, 0), tot = ing + gas;
+    return `<section class="pan mesc"><div class="fil-h"><h3>${esc(cap(MESES_S[now.getMonth()]))}</h3><button type="button" data-vista="ana">Ver análisis</button></div>
+      <div class="mesc-t"><div><span><i class="in"></i>Entró</span><b class="mn">${esc(fmt(ing))}</b></div><div><span><i></i>Salió</span><b class="mn">${esc(fmt(gas))}</b></div></div>
+      ${tot > 0 ? `<div class="mesc-l" aria-hidden="true"><i class="in" style="flex:${ing.toFixed(2)}"></i><i style="flex:${gas.toFixed(2)}"></i></div>` : ""}
+      <div class="mesc-d" role="img" aria-label="Gasto de los últimos 7 días">${dias.map((x, i) => `<div class="${i === 6 ? "hoy" : ""}"><span><i style="height:${x.v ? Math.max(8, x.v / mx * 100).toFixed(1) : 0}%"></i></span><small>${i === 6 ? "Hoy" : "DLMMJVS"[x.d.getDay()]}</small></div>`).join("")}</div>
+      <p class="mesc-p">Gastaste <b class="mn">${esc(fmt(sem))}</b> en 7 días</p></section>`;
   }
   const FLE = '<svg class="fle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
   const plata = (v, cur = "PEN", cent = true) => { const [a, b] = num(Math.abs(v)).split("."); return `<span class="gr"><i>${v < 0 ? "−" : ""}${SYM[cur]}</i>${a}${cent && b ? `<u>.${b}</u>` : ""}</span>`; };
@@ -8470,20 +8538,21 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (mvF.mes && !meses.includes(mvF.mes)) mvF.mes = "";
     if (mvF.cta && !acc(mvF.cta)) mvF.cta = "";
     if (mvF.cat && !cats.includes(mvF.cat)) mvF.cat = "";
-    $("mvMes").innerHTML = `<option value="">Todos los meses</option>` + meses.map((k) => `<option value="${k}">${esc(mlab(k))}</option>`).join("");
-    $("mvCta").innerHTML = `<option value="">Todas las cuentas</option>` + cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
-    $("mvCat").innerHTML = `<option value="">Todas las categorías</option>` + cats.map((c) => `<option value="${esc(c)}">${catEmoji(c)} ${esc(c)}</option>`).join("");
+    $("mvMes").innerHTML = `<option value="">Mes</option>` + meses.map((k) => `<option value="${k}">${esc(mlab(k))}</option>`).join("");
+    $("mvCta").innerHTML = `<option value="">Cuenta</option>` + cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+    $("mvCat").innerHTML = `<option value="">Categoría</option>` + cats.map((c) => `<option value="${esc(c)}">${catEmoji(c)} ${esc(c)}</option>`).join("");
     $("mvMes").value = mvF.mes; $("mvCta").value = mvF.cta; $("mvCat").value = mvF.cat; $("mvTipo").value = mvF.tipo;
   }
   function renderMovs() {
     fillMvFilters();
     ["mvMes", "mvCta", "mvCat", "mvTipo"].forEach((k) => $(k).classList.toggle("on", !!$(k).value));
+    $("mvChips").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mvt === mvF.tipo)));
     const q = norm(mvF.q);
     const hits = movs.filter((m) => {
       if (mvF.mes && ymKey(new Date(m.ts)) !== mvF.mes) return false;
       if (mvF.cta && !touches(m, mvF.cta)) return false;
       if (mvF.cat && m.cat !== mvF.cat) return false;
-      if (mvF.tipo && m.tipo !== mvF.tipo) return false;
+      if (mvF.tipo === "foto" ? !m.foto : mvF.tipo && m.tipo !== mvF.tipo) return false;
       if (q && !norm(`${m.texto} ${m.desc} ${m.cat} ${num(m.monto)} ${accName(m.cuenta || m.desde)} ${m.tipo === "tr" ? accName(m.hacia) : ""} ${m.op || ""}`).includes(q)) return false;
       return true;
     }).sort((a, b) => b.ts - a.ts);
@@ -8518,6 +8587,66 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   let mvT = null;
   $("mvQ").addEventListener("input", () => { clearTimeout(mvT); mvT = setTimeout(() => { mvF.q = $("mvQ").value; mvLimit = 120; renderMovs(); }, 150); });
   [["mvMes", "mes"], ["mvCta", "cta"], ["mvCat", "cat"], ["mvTipo", "tipo"]].forEach(([id, k]) => $(id).addEventListener("change", () => { mvF[k] = $(id).value; mvLimit = 120; $("mvList").scrollTop = 0; renderMovs(); }));
+  $("mvChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mvF.tipo = $("mvTipo").value = b.dataset.mvt; mvLimit = 120; buzz(5); $("mvList").scrollTop = 0; renderMovs(); b.scrollIntoView({ inline: "nearest", block: "nearest" }); });
+  // ---- Compartir un movimiento: la foto del voucher o una constancia hecha por CAJA ----
+  // La constancia dice que es un registro propio y solo pone el N° de operación si es el real del banco
+  function filasMov(m) {
+    const isTr = m.tipo === "tr", d = new Date(m.ts);
+    return [["Fecha", cap(d.toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))], ["Hora", hhmm(m.ts)],
+      ...(isTr ? [["Desde", accName(m.desde)], ["Hacia", accName(m.hacia)]] : [["Cuenta", accName(m.cuenta)], ...(m.tipo === "out" ? [["Categoría", m.cat]] : [])]),
+      ...(m.op ? [["N° de operación", m.op]] : [])];
+  }
+  async function constancia(m) {
+    const isTr = m.tipo === "tr", cur = accCur(isTr ? m.desde : m.cuenta), F = getComputedStyle(document.body).fontFamily, W = 1080, filas = filasMov(m);
+    try { await Promise.all([400, 500, 600].map((w) => document.fonts.load(`${w} 40px ${F}`))); } catch (e) {}
+    const cv = document.createElement("canvas"), x = cv.getContext("2d"), f = (w, s) => { x.font = `${w} ${s}px ${F}`; };
+    const parte = (s, max, n) => { const out = [""]; for (const w of String(s).split(/\s+/)) { const j = (out[out.length - 1] + " " + w).trim(); if (x.measureText(j).width <= max || !out[out.length - 1]) out[out.length - 1] = j; else out.push(w); } if (out.length > n) { out.length = n; out[n - 1] += "…"; } return out.map((l) => { if (x.measureText(l).width <= max) return l; while (l.length > 1 && x.measureText(l + "…").width > max) l = l.slice(0, -1); return l + "…"; }); };
+    f(500, 46); const tit = parte(isTr ? "Entre mis cuentas" : m.desc || m.texto || "Movimiento", 780, 2);
+    const y0 = 110, yA = y0 + 250, yT = yA + 170, yF = yT + tit.length * 60 + 50, H = yF + filas.length * 92 + 60, HT = H + 190;
+    cv.width = W; cv.height = HT;
+    const g = x.createLinearGradient(0, 0, W, HT); g.addColorStop(0, "#123a28"); g.addColorStop(1, "#071a11"); x.fillStyle = g; x.fillRect(0, 0, W, HT);
+    // papel con el borde de abajo cortado
+    x.fillStyle = "#fbfaf4"; x.beginPath(); x.moveTo(70, y0 + 40); x.arcTo(70, y0, 110, y0, 40); x.lineTo(W - 110, y0); x.arcTo(W - 70, y0, W - 70, y0 + 40, 40); x.lineTo(W - 70, H);
+    const n = 24, dx = (W - 140) / n; for (let i = 0; i < n; i++) { x.lineTo(W - 70 - dx * (i + .5), H + 24); x.lineTo(W - 70 - dx * (i + 1), H); } x.closePath(); x.fill();
+    const col = m.tipo === "in" ? "#17714a" : m.tipo === "tr" ? "#27608f" : "#14281f";
+    x.textAlign = "center"; x.fillStyle = "#6b776f"; f(500, 38); x.fillText(isTr ? "Transferencia" : m.tipo === "in" ? "Ingreso" : "Gasto", W / 2, y0 + 105);
+    const mt = SYM[cur] + " " + num(m.monto); let s = 132; do { f(600, s); s -= 6; } while (x.measureText(mt).width > 800 && s > 50); x.fillStyle = col; x.fillText(mt, W / 2, yA);
+    x.fillStyle = "#14281f"; f(500, 46); tit.forEach((l, i) => x.fillText(l, W / 2, yT - 60 + i * 60));
+    x.strokeStyle = "#14281f33"; x.lineWidth = 3; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(130, yF - 60); x.lineTo(W - 130, yF - 60); x.stroke(); x.setLineDash([]);
+    filas.forEach(([k, v], i) => { const y = yF + 24 + i * 92; x.textAlign = "left"; x.fillStyle = "#6b776f"; f(400, 36); x.fillText(k, 130, y); x.textAlign = "right"; x.fillStyle = "#14281f"; f(500, 38); x.fillText(parte(v, 500, 1)[0], W - 130, y); });
+    x.textAlign = "center"; x.fillStyle = "#e8cf97"; f(600, 40); x.fillText("CAJA", W / 2, H + 100); x.fillStyle = "#ffffffa8"; f(400, 28); x.fillText("Registro personal. No reemplaza el voucher del banco.", W / 2, H + 145);
+    return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("imagen"))), "image/jpeg", .92));
+  }
+  async function voucherBlob(key) {
+    await fotoUrl(key, "full"); const r = await fotoGet(key); if (!r) return null;
+    return typeof r.full === "string" ? (await fetch(r.full)).blob() : r.full;
+  }
+  function compartirMov(id) {
+    const m = movs.find((x) => x.id === id); if (!m) return;
+    clearTimeout(sheetT);
+    $("sheet").dataset.kind = "comparte"; $("sheetTitle").textContent = "Compartir";
+    $("sheetBody").innerHTML = `<div class="shr">${m.foto ? `<div class="tkd-seg" role="group" aria-label="Qué compartir"><button type="button" data-cq="v">Voucher original</button><button type="button" data-cq="c">Constancia</button></div>` : ""}
+      <div class="shr-i" id="cmpI" aria-live="polite"></div><button class="oro" type="button" id="cmpGo"></button><button class="opt block" type="button" id="cmpDl">Descargar imagen</button></div>`;
+    const box = $("cmpI"), go = $("cmpGo"), dl = $("cmpDl"), hecho = {}; let q = "", file = null;
+    go.textContent = canShareImg() ? "Compartir" : "Descargar"; dl.hidden = !canShareImg();
+    const pon = async (k) => {
+      q = k; file = null; go.disabled = dl.disabled = true; box.innerHTML = `<p>Preparando…</p>`;
+      $("sheetBody").querySelectorAll("[data-cq]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cq === k)));
+      let b = hecho[k]; if (!b) try { b = hecho[k] = await (k === "v" ? voucherBlob(m.foto) : constancia(m)); } catch (e) { b = null; }
+      if (q !== k || !box.isConnected) return;
+      if (!b) { box.innerHTML = `<p>${k === "v" ? "No encuentro la foto en este equipo. Revisa tu internet o comparte la constancia." : "No pude preparar la imagen."}</p>`; return; }
+      const ext = /png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg";
+      file = new File([b], `${k === "v" ? "voucher" : "constancia"}-${ymdOf(m.ts)}.${ext}`, { type: b.type || "image/jpeg" });
+      const u = URL.createObjectURL(b), im = new Image(); im.alt = k === "v" ? "Voucher" : "Constancia"; im.onload = im.onerror = () => URL.revokeObjectURL(u); im.src = u; box.replaceChildren(im); go.disabled = dl.disabled = false;
+    };
+    const baja = () => { if (!file) return; const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast("Imagen descargada"); };
+    go.onclick = () => { if (!file) return; if (!canShareImg()) return baja(); window.__cajaExt = Date.now(); navigator.share({ files: [file] }).catch((e) => { if (e && e.name !== "AbortError") baja(); }); };
+    dl.onclick = baja;
+    $("sheetBody").querySelectorAll("[data-cq]").forEach((b) => { b.onclick = () => pon(b.dataset.cq); });
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    pon(m.foto ? "v" : "c");
+  }
   function movDetail(id) {
     const m = movs.find((x) => x.id === id); if (!m) return;
     clearTimeout(sheetT);
@@ -8527,17 +8656,20 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       ["Fecha", cap(d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/\./g, "")) + ", " + hhmm(m.ts)],
       ...(isTr ? [["Desde", accName(m.desde)], ["Hacia", accName(m.hacia) + (m.montoDest != null ? " · recibe " + fmt(m.montoDest, accCur(m.hacia)) : "")]] : [["Cuenta", accName(m.cuenta)], ["Categoría", m.cat]]),
       ...(m.orig && m.orig.moneda ? [["Monto original", fmt(m.orig.monto, m.orig.moneda) + (m.orig.tc ? " · TC " + m.orig.tc : "")]] : []),
-      ["N° de operación", m.op || opCode(m.ts)],
+      [m.op ? "N° de operación" : "Código en CAJA", m.op || opCode(m.ts)],
       ["Lo que escribiste", m.texto],
     ];
-    $("sheet").dataset.kind = ""; $("sheetTitle").textContent = isTr ? "Transferencia" : m.tipo === "in" ? "Ingreso" : "Gasto";
-    $("sheetBody").innerHTML = `<div class="md-top"><span class="mv-ic" style="--cc:${accColor(aid)}">${catIco(isTr ? "Transferencia" : m.cat)}</span><span class="amt ${m.tipo}">${m.tipo === "out" ? "−" : m.tipo === "in" ? "+" : ""}${esc(fmt(m.monto, cur))}</span><span class="ds">${esc(isTr ? "Entre tus cuentas" : m.desc || m.texto)}</span></div>
+    $("sheet").dataset.kind = "mov"; $("sheetTitle").textContent = isTr ? "Transferencia" : m.tipo === "in" ? "Ingreso" : "Gasto";
+    $("sheetBody").innerHTML = `<div class="md-top"><span class="mv-ic" style="--cc:${accColor(aid)};--cat:${catTono(isTr ? "Transferencia" : m.cat)}">${catIco(isTr ? "Transferencia" : m.cat)}</span><span class="amt ${m.tipo}">${m.tipo === "out" ? "−" : m.tipo === "in" ? "+" : ""}${esc(fmt(m.monto, cur))}</span><span class="ds">${esc(isTr ? "Entre tus cuentas" : m.desc || m.texto)}</span></div>
+      <div class="md-sh"><button class="oro" type="button" id="mdSh">${svgI("share", 1.8)}Compartir ${m.foto ? "voucher" : "constancia"}</button>${m.foto ? "" : `<button class="opt" type="button" id="mdAdj">${svgI("voucher", 1.6)}Adjuntar voucher</button>`}</div>
       ${m.foto ? `<button class="md-foto" type="button" data-foto="${esc(m.foto)}" data-fotomov="${esc(m.id)}" aria-label="Ver voucher"><img data-fimg="${esc(m.foto)}" alt="Voucher"></button>` : ""}
       <div class="md-rows">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
       <div class="md-acts"><button class="opt" type="button" data-editmov="${esc(m.id)}">✎ Editar</button><button class="opt" type="button" data-dup="${esc(m.id)}">↻ Repetir</button><button class="opt danger" type="button" id="mdDel">Eliminar</button></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
     if (m.foto) hydrateFotos($("sheetBody"));
+    $("mdSh").onclick = () => compartirMov(m.id);
+    if ($("mdAdj")) $("mdAdj").onclick = () => pickVouchers(m.id);
     $("mdDel").onclick = (e) => {
       const b = e.currentTarget;
       if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.classList.add("armed"); b.textContent = "¿Seguro?"; buzz(10); setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "Eliminar"; } }, 4000); return; }
