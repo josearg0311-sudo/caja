@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v98";
+const CACHE = "caja-v99";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512-n12.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg", "letra/geist.woff2", "textura/metal.webp"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
@@ -58,4 +58,13 @@ self.addEventListener("fetch", (e) => {
     const t = setTimeout(() => saved().then(give), 2500);
     net.then((r) => { clearTimeout(t); give(r); }).catch(() => { clearTimeout(t); saved().then((r) => { if (r) give(r); else net.then(give, () => give(Response.error())); }); });
   }));
+});
+// Avisos: llegan aunque la app esté cerrada.
+self.addEventListener("push", (e) => {
+  let o = {}; try { o = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(String(o.t || "CAJA"), { body: String(o.b || ""), icon: "icon-192.png", badge: "favicon-48.png", tag: "caja-" + (o.k || "x"), lang: "es", vibrate: [120, 60, 120] }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => { for (const c of cs) if (c.url.startsWith(self.registration.scope) && "focus" in c) return c.focus(); return self.clients.openWindow("./"); }));
 });

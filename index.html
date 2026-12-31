@@ -2869,6 +2869,7 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 @media(min-width:960px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou{padding:18px 32px 40px!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou-g{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou-b{max-width:640px!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou-f{margin-inline:0!important;padding:0!important}}
 @media(max-width:959px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #hTar{margin-bottom:14px!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #hResto{display:flex!important;flex-direction:column!important;gap:14px!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #hResto>*{margin:0!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hr-a{display:contents!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hr-a>*{order:2!important;margin:0!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hr-a>.pan:first-child{order:0!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hr-b{order:1!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #hResto>.h-sync{order:3!important}}
 @media(max-width:360px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .ac4 button{font-size:13px!important;padding-inline:0!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan .ac4{gap:6px!important;margin-inline:-8px!important}}
+.av-op{display:flex;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}.av-op input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.av-op b{display:block;font-weight:600}.av-op small{color:var(--muted,inherit);opacity:.85;font-size:14px}a.h-link{text-decoration:none;display:inline-flex;align-items:center}
 /* fin v98 */
 </style>
 </head>
@@ -4681,7 +4682,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Leer voucher", transferir: "Transferir", cuentas: "Cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF, Excel o imagen", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
-    tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
+    avisos: "Avisos", tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
     varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp", minimo: "Aviso de saldo bajo",
   };
 
@@ -6321,6 +6322,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "cuentas": return accountsSheet();
       case "resumen": return say2("Resumen", { cmd: "resumen" });
       case "estadisticas": { explorarSheet(); if (vista === "chat" && acc(sel) && cuentas.length > 1) { ex.cta = sel; exPinta(); } return; }
+      case "avisos": return avisosSheet();
       case "fijos": return fijosSheet();
       case "presupuesto": return budgetSheet();
       case "buscar": return searchSheet();
@@ -6363,15 +6365,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "Menú";
-      const DESC = { minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
+      const DESC = { avisos: "En tu celular, aunque la app esté cerrada", minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
         estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar o mandar", cuentas: "Crear, renombrar o eliminar", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", recuentos: "Libros separados (viaje, negocio…)",
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       // only what's useful: extras appear when they're in use (a 2nd account, dollars, goals, caps, more recuentos)
       const usd = cuentas.some((c) => c.moneda === "USD") || movs.some((m) => m.orig && m.orig.moneda === "USD");
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
-        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
+        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 95${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 99${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -7463,9 +7465,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       paintFc();
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
       // closing the session keeps everything you see on this device (also changes not uploaded yet)
-      $("sbOut").onclick = () => {
+      $("sbOut").onclick = async () => {
         if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
         if (!keepHere("caja-v5-antes-desconectar")) return;
+        await pushOff(); puSet("caja-puente", null);
         sbAuth("logout", {}).catch(() => {});
         setSb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload();
       };
@@ -8167,7 +8170,132 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return `<div class="h-card wide h-avisos"><div class="h-head"><h3>Para hoy</h3><button class="h-link" type="button" data-avisook="1">Listo ✓</button></div>${a.map((x) => `<div class="av-r"><span class="av-i">${x.ic}</span><span>${x.t}</span>${x.act || ""}</div>`).join("")}</div>`;
   }
 
+
+  // ---------- avisos con la app cerrada, y puente con tus otras apps (misma cuenta) ----------
+  const PU = { app: "caja", k: "caja-push", h: "", hp: "", ocu: false, otros: [], pagos: [], salen: [] };
+  const puGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }, puSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const pushIos = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true);
+  const pushMine = () => { const s = getSb(), g = puGet(PU.k, null); return !!(s && g && g.uid === s.uid && pushOk() && Notification.permission === "granted"); };
+  const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, n) => setTimeout(() => n(new Error("sw")), 8000))]);
+  async function pushSub(crear) {
+    const g = await swReady(); let s = await g.pushManager.getSubscription(); if (!crear) return s;
+    const { llave } = await sb("GET", "/functions/v1/gym-avisar"), u = Uint8Array.from(atob(llave.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    if (s) { const a = s.options && s.options.applicationServerKey, b = a && new Uint8Array(a); if (!b || b.length !== u.length || b.some((v, i) => v !== u[i])) { await s.unsubscribe(); s = null; } }
+    return s || g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u });
+  }
+  // sube la lista de avisos solo si cambió; el servidor mira la hora y los manda
+  async function pushUp(force) {
+    if (!pushMine() || PU.ocu && !force) return;
+    const s = (await pushSub(false)) || (await pushSub(true)), j = s.toJSON(), ag = pushAgenda().sort((a, b) => a[0] - b[0]).slice(0, 150), h = s.endpoint + JSON.stringify(ag);
+    if (!force && h === PU.h) return;
+    await sb("POST", "/rest/v1/gym_avisos?on_conflict=user_id,endpoint", { user_id: getSb().uid, endpoint: s.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, agenda: ag }, { Prefer: "resolution=merge-duplicates,return=minimal" }); PU.h = h;
+  }
+  // devuelve "" si quedaron activos, o la razón en palabras simples
+  async function pushOn() {
+    if (pushIos()) return "En iPhone los avisos funcionan con la app instalada: en Safari toca Compartir y «Agregar a inicio». Luego ábrela desde su ícono.";
+    if (!pushOk()) return "Este navegador no permite avisos. Prueba con Chrome.";
+    let p; try { p = await Notification.requestPermission(); } catch (e) { p = "denied"; }
+    if (p === "denied") return "Los avisos de CAJA están bloqueados. Ábrelos en los ajustes de tu celular: Notificaciones, CAJA.";
+    if (p !== "granted") return "Falta tu permiso. Toca otra vez y elige «Permitir».";
+    const s = getSb(); if (!s) return "Entra con tu cuenta en Sincronizar para que lleguen con la app cerrada.";
+    PU.ocu = true;
+    try { await pushSub(true); puSet(PU.k, { uid: s.uid }); await pushUp(true); return ""; }
+    catch (e) { puSet(PU.k, null); return e && e.status === 0 ? "No hay internet. Prueba cuando tengas señal." : e && e.status === 401 ? "Tu sesión venció. Entra otra vez a tu cuenta." : "Tu equipo no dejó activarlos. Prueba otra vez en un momento."; }
+    finally { PU.ocu = false; }
+  }
+  async function pushOff() {
+    puSet(PU.k, null); PU.h = ""; if (!pushOk()) return;
+    try { const s = await Promise.race([pushSub(false), new Promise((r) => setTimeout(() => r(null), 3000))]); if (!s) return; if (getSb()) await sb("DELETE", `/rest/v1/gym_avisos?user_id=eq.${getSb().uid}&endpoint=eq.${encodeURIComponent(s.endpoint)}`).catch(() => {}); await s.unsubscribe(); } catch (e) {}
+  }
+  async function pushTest() {
+    try { await pushUp(true); const s = await pushSub(false); if (!s) return "Actívalos otra vez."; await sb("POST", "/functions/v1/gym-avisar", { endpoint: s.endpoint, app: PU.app }); return "Te mandé uno de prueba. Llega en unos segundos."; }
+    catch (e) { return e && e.status === 429 ? "Espera unos segundos y prueba otra vez." : e && e.status === 0 ? "No hay internet. Prueba cuando tengas señal." : "No se pudo enviar. Apágalos y vuelve a activarlos."; }
+  }
+  const puDia = (n = 0, base = new Date()) => { const d = new Date(base); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const puSeg = (f, h) => Math.round(new Date(f + "T" + (h || "09:00") + ":00").getTime() / 1000);
+  // lo que viene en cada app: cada una publica lo suyo y lee lo de las demás
+  async function puSync() {
+    const s = getSb(); if (!s || PU.lee || !navigator.onLine) return; PU.lee = true;
+    try {
+      const mio = puMio(), h = s.uid + JSON.stringify(mio);
+      if (mio && h !== PU.hp) { await sb("POST", "/rest/v1/puente_proximos?on_conflict=user_id,app", { user_id: s.uid, app: PU.app, lista: mio, cambiado: new Date().toISOString() }, { Prefer: "resolution=merge-duplicates,return=minimal" }); PU.hp = h; }
+      if (movs.length) await puQuita();
+      while (PU.salen.length) { await sb("POST", "/rest/v1/puente_pagos?on_conflict=id", PU.salen[0], { Prefer: "resolution=ignore-duplicates,return=minimal" }); PU.salen.shift(); puSet("caja-puente-salen", PU.salen); }
+      const o = await sb("GET", "/rest/v1/puente_proximos?select=app,lista&app=neq." + PU.app), p = PU.app === "caja" ? await sb("GET", "/rest/v1/puente_pagos?select=id,datos,creado&para=eq.caja&tomado=is.null&order=creado&creado=gte." + puDia(-30)) : [];
+      const ant = JSON.stringify([PU.otros, PU.pagos]); PU.otros = Array.isArray(o) ? o : []; PU.pagos = Array.isArray(p) ? p : [];
+      if (JSON.stringify([PU.otros, PU.pagos]) !== ant) { puSet("caja-puente", { uid: s.uid, otros: PU.otros, pagos: PU.pagos }); puPinta(); }
+    } catch (e) {} finally { PU.lee = false; }
+  }
+  const puLista = (app) => { const x = PU.otros.find((y) => y.app === app); return (x && Array.isArray(x.lista) ? x.lista : []).filter((y) => y && typeof y.t === "string" && /^\d{4}-\d\d-\d\d$/.test(y.f)); };
+  { const s = getSb(), g = puGet("caja-puente", null); if (s && g && g.uid === s.uid) { PU.otros = g.otros || []; PU.pagos = g.pagos || []; } PU.salen = puGet("caja-puente-salen", []); }
+  const puTodo = () => { pushUp().catch(() => {}); puSync(); };
+  setTimeout(puTodo, 4000); setInterval(() => { if (document.visibilityState === "visible") puTodo(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(puTodo, 1500); else pushUp().catch(() => {}); });
+
+  const AVP = () => ({ fijos: true, diario: true, ...puGet("caja-avisos-pref", {}) });
+  const fijoFechas = (n) => { const o = [], h = new Date(); for (let k = 0; k < n; k++) { const y = h.getFullYear(), m = h.getMonth() + k, last = new Date(y, m + 1, 0).getDate(); for (const f of fijos) { if (!acc(f.cuenta)) continue; const d = new Date(y, m, Math.min(f.dia, last)), ym = ymKey(d); if (f.last === ym || fijoPaid(f, ym)) continue; o.push({ f, d: puDia(0, d) }); } } return o; };
+  function pushAgenda() {
+    const o = [], P = AVP(), ya = Date.now() / 1000 + 30, t = puDia(), pon = (seg, k, a, b) => { if (seg > ya) o.push([seg, String(k).slice(-20), String(a).slice(0, 80), String(b).slice(0, 200)]); };
+    if (P.fijos) for (const { f, d } of fijoFechas(2)) pon(puSeg(d), f.id, `${f.tipo === "out" ? "Hoy toca pagar" : "Hoy te toca cobrar"}: ${f.nombre}`, `${fmt(f.monto, f.cur || accCur(f.cuenta))}. Ábreme para anotarlo con un toque.`);
+    if (P.diario && cuentas.length) for (let i = 0; i < 7; i++) { if (!i && movs.some((m) => ymdOf(m.ts) === t)) continue; pon(puSeg(puDia(i), "20:30"), "diario", "¿Gastaste algo hoy?", "Anótalo en un toque o sube el voucher."); }
+    return o;
+  }
+  const puMio = () => (store ? fijoFechas(2).filter((x) => x.d <= puDia(35)).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: { PEN: "S/", USD: "US$" }[f.cur || accCur(f.cuenta)] || "S/" })).slice(0, 40) : null);
+  const puPinta = () => { if (vista === "inicio" && !flow) render(); };
+  const curDe = (m) => ({ "S/": "PEN", "US$": "USD" })[m];
+  // si deshaces el pago al toque, CrediCero ya no lo recibe
+  async function puQuita() { const L = puGet("caja-cuotas-env", []), Q = L.filter((y) => Date.now() - y.ts < 9e5 && !movs.some((m) => m.id === y.mov)); /* solo si lo deshizo al toque */ for (const y of Q) { PU.salen = PU.salen.filter((z) => z.id !== y.id); puSet("caja-puente-salen", PU.salen); await sb("DELETE", `/rest/v1/puente_pagos?id=eq.${y.id}&tomado=is.null`); puSet("caja-cuotas-ok", puGet("caja-cuotas-ok", []).filter((k) => k !== y.key)); } if (Q.length) puSet("caja-cuotas-env", L.filter((y) => !Q.includes(y))); }
+  const MESC = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  // cuotas de CrediCero por pagar, y pagos que anotaste allá y aún no están aquí
+  function puenteHtml() {
+    const hechas = puGet("caja-cuotas-ok", []), t = puDia(), L = puLista("credicero").filter((x) => x.f <= puDia(10) && x.m > 0 && curDe(x.mon) && !hechas.includes(x.id + x.f)).sort((a, b) => (a.f < b.f ? -1 : 1)).slice(0, 4);
+    const cu = L.map((x) => { const n = Math.round((new Date(x.f + "T12:00") - new Date(t + "T12:00")) / 864e5); return `<div class="h-fijo${n <= 0 ? " due" : ""}"><span class="d"><b>${+x.f.slice(8)}</b><small>${MESC[+x.f.slice(5, 7) - 1]}</small></span><span class="t"><b>${esc(x.t)}</b><small>${n < 0 ? "Venció" : n === 0 ? "Vence hoy" : n === 1 ? "Vence mañana" : `En ${n} días`} · ${esc(fmt(x.m, curDe(x.mon)))}</small></span><button class="go" type="button" data-cuota="${esc(x.id + "|" + x.f)}">Pagado</button></div>`; }).join("");
+    const pg = PU.pagos.filter((p) => p.datos && p.datos.m > 0 && curDe(p.datos.mon)).slice(0, 4).map((p) => `<div class="h-fijo"><span class="t"><b>${esc(p.datos.t || "Pago")}</b><small>Pagaste ${esc(fmt(p.datos.m, curDe(p.datos.mon)))} en CrediCero</small></span><button class="go" type="button" data-puno="${esc(p.id)}">No anotar</button><button class="go" type="button" data-pusi="${esc(p.id)}">Anotar</button></div>`).join("");
+    return (pg ? `<div class="h-card"><div class="h-head"><h3>¿Lo anoto en CAJA?</h3></div>${pg}</div>` : "") + (cu ? `<div class="h-card"><div class="h-head"><h3>Cuotas de CrediCero</h3><a class="h-link" href="/PAPOTAS/consejero/">Abrir</a></div>${cu}</div>` : "") + (!pushMine() && getSb() && pushOk() && Notification.permission !== "denied" && fijos.length + L.length && !puGet("caja-avisos-visto", 0) ? `<button class="avi" type="button" data-action="avisos">${svgI("avisos", 1.5)}<span>Activa los avisos y no se te pasa ningún pago</span>${FLE}</button>` : "");
+  }
+  let puElige = null;
+  function puSheet(tit, monto, cur, ok) {
+    const L = cuentas.filter((c) => c.moneda === cur); if (!L.length) return toast(`No tienes una cuenta en ${cur === "USD" ? "dólares" : "soles"}.`);
+    puElige = ok; if (L.length === 1) return puElige(L[0].id);
+    openSheetBody("¿De qué cuenta salió?", `<p class="sheet-note" style="font-size:15px;color:var(--ink);margin-top:0"><b>${esc(tit)}</b>, ${esc(fmt(monto, cur))}</p>${L.map((c) => `<button class="lib-row" type="button" data-pucta="${esc(c.id)}"><b>${esc(c.nombre)}</b></button>`).join("")}`);
+  }
+  const puMov = (cta, x, f) => { const t = puDia(); return handle(`Cuota ${x.t}`, null, { cmd: "mov", tipo: "out", monto: x.m, cur: curDe(x.mon), desc: x.t, cat: "Deudas", ids: [cta], ...(f && f < t ? { when: new Date(f + "T12:00").getTime() } : {}) }); };
+  async function puToca(t) {
+    if (t.dataset.pucta) { const f = puElige; puElige = null; closeSheet(); if (f) await f(t.dataset.pucta); return true; }
+    if (t.dataset.cuota) {
+      const [id, f] = [t.dataset.cuota.slice(0, -11), t.dataset.cuota.slice(-10)], x = puLista("credicero").find((y) => y.id === id && y.f === f); if (!x) return true;
+      puSheet(x.t, x.m, curDe(x.mon), async (cta) => {
+        const n = movs.length; await puMov(cta, x); if (movs.length <= n) return;
+        const eid = crypto.randomUUID(), mv = movs.reduce((a, b) => (!a || b.ts > a.ts ? b : a), null);
+        PU.salen.push({ id: eid, para: "credicero", datos: { d: x.d, k: x.k || "", mes: x.mes || "", v: x.f, m: x.m, f: puDia(), t: x.t } });
+        puSet("caja-cuotas-env", [...puGet("caja-cuotas-env", []), { id: eid, mov: mv.id, ts: Date.now(), key: x.id + x.f }].slice(-20)); puSet("caja-puente-salen", PU.salen);
+        puSet("caja-cuotas-ok", [...puGet("caja-cuotas-ok", []), x.id + x.f].slice(-60)); render(); const un = toastUndo; toast(`Pagaste ${x.t}. Tu deuda también baja en CrediCero.`, un && (async () => { await un(); await puQuita(); render(); })); puSync();
+      }); return true;
+    }
+    const pid = t.dataset.pusi || t.dataset.puno; if (!pid) return false;
+    const p = PU.pagos.find((y) => y.id === pid); if (!p) return true;
+    const toma = async () => { const r = await sb("PATCH", `/rest/v1/puente_pagos?id=eq.${pid}&tomado=is.null&select=id`, { tomado: new Date().toISOString() }, { Prefer: "return=representation" }); PU.pagos = PU.pagos.filter((y) => y.id !== pid); puSet("caja-puente", { uid: getSb().uid, otros: PU.otros, pagos: PU.pagos }); return Array.isArray(r) && r.length > 0; };
+    try {
+      if (t.dataset.puno) { await toma(); render(); return true; }
+      puSheet(p.datos.t || "Pago", p.datos.m, curDe(p.datos.mon), async (cta) => { try { if (await toma()) await puMov(cta, { t: p.datos.t || "Pago", m: p.datos.m, mon: p.datos.mon }, p.datos.f); else toast("Ya estaba anotado en otro equipo."); } catch (e) { toast("Necesito internet para anotarlo una sola vez."); } render(); });
+    } catch (e) { toast("No hay internet. Prueba cuando tengas señal."); }
+    return true;
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-pucta],[data-cuota],[data-pusi],[data-puno]"); if (t) { e.preventDefault(); e.stopPropagation(); puToca(t); } }, true);
+  function avisosSheet(nota) {
+    const on = pushMine(), P = AVP(), chk = (k, a, b) => `<label class="av-op"><input type="checkbox" data-avp="${k}" ${P[k] ? "checked" : ""}><span><b>${a}</b><small>${b}</small></span></label>`;
+    openSheetBody("Avisos", `<p class="sheet-note" style="font-size:15px;color:var(--ink);margin-top:0">${on ? "<b>Activos en este equipo.</b> Llegan aunque CAJA esté cerrada." : "Te aviso en tu celular aunque CAJA esté cerrada."}</p>${chk("fijos", "Pagos fijos", "A las 9:00 a. m. del día que tocan")}${chk("diario", "Anotar mis gastos", "A las 8:30 p. m., solo si no anotaste nada")}
+      <div class="opts row" style="margin-top:14px">${on ? `<button class="opt primary" type="button" id="avTest">Enviar una prueba</button><button class="opt" type="button" id="avOff">Apagar</button>` : `<button class="opt primary" type="button" id="avOn">Activar avisos</button>${getSb() ? "" : `<button class="opt" type="button" data-action="sincronizar">Entrar a mi cuenta</button>`}`}</div><p class="sheet-note" id="avMsg" role="status">${esc(nota || "")}</p>`);
+    puSet("caja-avisos-visto", 1);
+    document.querySelectorAll("[data-avp]").forEach((c) => { c.onchange = () => { puSet("caja-avisos-pref", { ...AVP(), [c.dataset.avp]: c.checked }); pushUp().catch(() => {}); }; });
+    if ($("avOn")) $("avOn").onclick = async () => { $("avMsg").textContent = "Activando…"; const mal = await pushOn(); if (mal) { if ($("avMsg")) $("avMsg").textContent = mal; return; } avisosSheet("Activados."); const m = await pushTest(); if ($("avMsg")) $("avMsg").textContent = m; render(); };
+    if ($("avTest")) $("avTest").onclick = async () => { $("avMsg").textContent = "Enviando…"; const m = await pushTest(); if ($("avMsg")) $("avMsg").textContent = m; };
+    if ($("avOff")) $("avOff").onclick = async () => { $("avMsg").textContent = "Apagando…"; await pushOff(); avisosSheet("Apagados en este equipo."); };
+  }
+
   // ---------- v30: Inicio, Movimientos, botón Registrar, presupuesto y deshacer ----------
+  ICONS.avisos = '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15z"/><path d="M10 21h4"/>';
   ICONS.home = '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>';
   ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>';
   ICONS.chat = '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>';
@@ -8507,7 +8635,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     totPinta($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${puenteHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
   }
   // arriba de todo: cuánto tienes en total y en cada cuenta
   function totPinta(el) {
