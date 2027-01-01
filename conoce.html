@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a11">
+<title>CAJA: controla tus ingresos y gastos desde el celular</title>
+<meta name="description" content="Anota lo que entra y lo que sale, lee vouchers de Yape, Plin y bancos, y mira cuánto te queda. En soles y dólares, también sin internet.">
+<meta property="og:title" content="CAJA: sabe cuánto te queda">
+<meta property="og:description" content="Ingresos, gastos, cuentas y vouchers en un solo lugar.">
+<meta property="og:image" content="https://josearg0311-sudo.github.io/caja/icon-512.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<style>
+@font-face { font-family: "Geist CAJA"; src: url("letra/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --fondo: #071a11; --panel: #0e261a; --linea: #24402f; --tinta: #f3f4ee; --suave: #a9b8ad; --oro: #dfc07f; --oro-t: #1d1505; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 17px/1.55 "Geist CAJA", system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--oro); }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; border-radius: 6px; }
+.c { width: min(1080px, 100% - 40px); margin-inline: auto; }
+.saltar { position: absolute; left: -999px; } .saltar:focus { left: 12px; top: 12px; background: var(--panel); padding: 10px 14px; z-index: 2; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+.marca { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 600; font-size: 20px; min-height: 44px; }
+.marca img { border-radius: 9px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-weight: 500; font-size: clamp(40px, 7vw, 68px); line-height: 1.03; letter-spacing: -.035em; text-wrap: balance; }
+h2 { font-weight: 500; font-size: clamp(28px, 4vw, 40px); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+h3 { font-weight: 550; font-size: 18px; }
+p { color: var(--suave); max-width: 58ch; }
+.b { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 28px; font-weight: 560; text-decoration: none; border: 1px solid var(--linea); color: var(--tinta); }
+.b.o { border: 0; color: var(--oro-t); background: linear-gradient(140deg, #f7e6b8, #d5b06a 50%, #b98f49); }
+.b.s { min-height: 44px; padding: 0 20px; }
+.fila { display: flex; flex-wrap: wrap; gap: 12px; }
+.tel { border-radius: 34px; border: 1px solid var(--linea); overflow: hidden; background: var(--panel); width: min(320px, 100%); }
+.uno { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; padding: 36px 0 90px; }
+.uno p { font-size: 20px; margin: 22px 0 30px; } .uno .nota { font-size: 15px; margin: 18px 0 0; }
+.uno .tel { justify-self: end; }
+.paso { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 72px 0; border-top: 1px solid var(--linea); }
+.paso:nth-child(even) .tel { order: -1; } .paso .tel { justify-self: center; }
+.paso p { margin-top: 16px; }
+.paso ul { margin: 20px 0 0; padding: 0; list-style: none; } .paso li { padding: 11px 0; border-top: 1px solid var(--linea); color: var(--suave); } .paso li b { color: var(--tinta); font-weight: 550; }
+.quien, .datos { padding: 72px 0; border-top: 1px solid var(--linea); }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 32px; } .tres p { margin-top: 8px; font-size: 16px; }
+.precio { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 24px; padding: 36px; margin-bottom: 72px; } .precio p { margin-top: 12px; }
+details { border-top: 1px solid var(--linea); } details:last-of-type { border-bottom: 1px solid var(--linea); }
+summary { cursor: pointer; padding: 18px 0; font-weight: 550; min-height: 44px; } details p { padding: 0 0 20px; }
+#preguntas { padding: 0 0 80px; } #preguntas h2 { margin-bottom: 26px; }
+footer { border-top: 1px solid var(--linea); padding: 28px 0 44px; } footer p { font-size: 15px; }
+@media (max-width: 800px) { .uno, .paso, .precio { grid-template-columns: 1fr; gap: 36px; } .uno { padding: 20px 0 60px; } .uno .tel, .paso .tel { justify-self: center; } .paso:nth-child(even) .tel { order: 0; } .tres { grid-template-columns: 1fr; gap: 24px; } .paso, .quien, .datos { padding: 56px 0; } .precio { padding: 26px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<div class="c">
+<header><a class="marca" href="conoce.html"><img src="icon-96.png" alt="" width="36" height="36">CAJA</a><a class="b s" href="./">Abrir CAJA</a></header>
+<main id="contenido">
+  <section class="uno">
+    <div>
+      <h1>Sabe cuánto te queda, no cuánto crees que te queda</h1>
+      <p>CAJA reúne tu Yape, tus bancos y tu efectivo. Anotas lo que entra y lo que sale en segundos, y te dice cuánto puedes gastar hoy.</p>
+      <div class="fila"><a class="b o" href="./?a=demo">Probar con datos de ejemplo</a><a class="b" href="./">Empezar con lo mío</a></div>
+      <p class="nota">Sin tarjeta y sin crear una cuenta. El ejemplo se borra con un toque.</p>
+    </div>
+    <div class="tel"><img src="conoce/inicio.webp" width="780" height="1688" alt="Inicio de CAJA con tres cuentas de ejemplo, el total y lo que se puede gastar hoy" fetchpriority="high"></div>
+  </section>
+  <div>
+  <section class="paso">
+    <div><h2>Anotar un gasto toma segundos</h2><p>Escribe el monto, elige la categoría y listo: el saldo cambia al momento.</p>
+      <ul><li><b>Con el teclado</b> o escribiendo «pagué 18 de menú».</li><li><b>Con una foto</b> del voucher de Yape, Plin o tu banco: CAJA lee el monto y tú lo confirmas.</li><li><b>Varios a la vez</b>, pegando una lista.</li></ul></div>
+    <div class="tel"><img loading="lazy" src="conoce/registrar.webp" width="780" height="1688" alt="Registro de un gasto de S/ 18.50"></div>
+  </section>
+  <section class="paso">
+    <div><h2>Encuentra cualquier pago</h2><p>Busca por texto, monto u operación, y filtra por mes, cuenta o categoría.</p>
+      <ul><li><b>Los vouchers</b> quedan guardados junto a su movimiento.</li><li><b>Estado de cuenta</b> en PDF, Excel o imagen, para guardarlo o mandarlo.</li></ul></div>
+    <div class="tel"><img loading="lazy" src="conoce/historial.webp" width="780" height="1688" alt="Historial con los movimientos de ejemplo agrupados por día"></div>
+  </section>
+  <section class="paso">
+    <div><h2>Entiende en qué se va el mes</h2><p>Lo que entró, lo que salió, tus categorías y cómo cerrarías el mes si sigues así.</p>
+      <ul><li><b>Presupuesto</b> del mes y topes por categoría.</li><li><b>Pagos fijos</b> como alquiler o luz, con recordatorio dentro de la app.</li></ul></div>
+    <div class="tel"><img loading="lazy" src="conoce/analisis.webp" width="780" height="1688" alt="Análisis del mes con el gasto por categoría"></div>
+  </section>
+  </div>
+  <section class="quien"><h2>Para cuentas de verdad, sin hojas de cálculo</h2>
+    <div class="tres"><div><h3>Trabajas por tu cuenta</h3><p>Separa lo que cobras de lo que gastas y mira qué te quedó.</p></div><div><h3>Llevas la casa</h3><p>Alquiler, servicios y mercado, con un tope para cada cosa.</p></div><div><h3>Tienes un negocio pequeño</h3><p>Un recuento aparte para el negocio, sin mezclarlo con lo personal.</p></div></div></section>
+  <section class="datos"><h2>Tus datos son tuyos</h2>
+    <div class="tres"><div><h3>Empiezan en tu equipo</h3><p>Lo que anotas no sale de tu celular hasta que tú decidas entrar con un correo para sincronizar.</p></div><div><h3>Solo tú los ves</h3><p>En la nube, cada cuenta accede únicamente a su propia información. CAJA no se conecta a tu banco ni te pide claves bancarias.</p></div><div><h3>Te los llevas cuando quieras</h3><p>Descarga una copia completa, un PDF o un Excel desde el menú.</p></div></div></section>
+  <!-- PRECIO: editar aquí cuando haya planes aprobados. Debe indicar importe, moneda, periodo, impuestos, renovación y cómo cancelar. -->
+  <section class="precio" id="precio"><div><h2>Hoy no tiene costo</h2><p>No hay planes a la venta, no pedimos tarjeta y no hay cobros automáticos.</p></div><a class="b o" href="./">Abrir CAJA</a></section>
+  <section id="preguntas"><h2>Preguntas frecuentes</h2>
+    <details><summary>¿Tengo que instalar algo?</summary><p>No. Se abre en el navegador. Si quieres, la instalas como app desde Menú → Instalar app.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Sí, después de abrirla una vez con conexión. Si sincronizas, lo que anotes sin señal se sube cuando vuelva.</p></details>
+    <details><summary>¿Cómo la uso en el celular y en la laptop?</summary><p>En Menú → Sincronizar equipos entra con el mismo correo y contraseña en los dos.</p></details>
+    <details><summary>¿La lectura de vouchers siempre acierta?</summary><p>No siempre: depende de la foto. Por eso te muestra lo que leyó y no registra nada hasta que lo confirmas.</p></details>
+    <details><summary>¿Puedo usar dólares?</summary><p>Sí. Cada cuenta está en soles o en dólares, y el total se convierte con el tipo de cambio.</p></details>
+    <details><summary>Olvidé mi contraseña. ¿Qué hago?</summary><p>En Menú → Sincronizar equipos escribe tu correo y toca «Olvidé mi contraseña». Te llegará un enlace para elegir otra.</p></details>
+    <details><summary>¿Cómo descargo mis datos?</summary><p>En Menú → Mi cuenta y plan, toca «Copia completa» o «PDF o Excel».</p></details>
+    <details><summary>¿Qué pasa si cierro sesión?</summary><p>Tus datos siguen en ese equipo y en la nube. Si otra persona entra con su correo en el mismo equipo, los suyos no se mezclan con los tuyos.</p></details>
+  </section>
+</main>
+<footer><p>Las pantallas son de la aplicación real con datos inventados. Yape, Plin y los bancos mencionados son marcas de sus dueños; CAJA no está afiliada a ellos.</p></footer>
+</div>
+</body>
+</html>

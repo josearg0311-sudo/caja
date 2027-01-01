@@ -2858,6 +2858,16 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue-l{height:4px!important;border-radius:2px!important;background:var(--sep)!important;margin:0 0 14px!important;overflow:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue-l i{display:block!important;height:100%!important;border-radius:2px!important;background:linear-gradient(90deg,#c79d50,#e9c987)!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue.mal .pue-l i{background:var(--red)!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:54px!important;margin:0 0 12px!important;padding:8px 16px!important;border:1px solid var(--bor)!important;border-radius:18px!important;background:var(--pan)!important;color:var(--ink)!important;font:480 15.5px/1.2 var(--font)!important;text-align:left!important;cursor:pointer!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v svg{color:var(--gold2)!important;width:22px!important;height:22px!important;flex:none!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v span{flex:1!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v b{font-weight:540!important;color:var(--muted)!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v[hidden]{display:none!important}
 /* fin v98 */
+/* primera vez, ejemplo, solo lectura */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp{padding:18px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp h3{margin:0 0 6px!important;font-size:17px!important;font-weight:500!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opts{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:14px 0 0!important;padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt{flex:0 1 auto!important;width:auto!important;min-height:46px!important;padding:0 20px!important;border-radius:24px!important;font-size:15px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt.primary{color:#1d1505!important;background:linear-gradient(140deg,#f7e6b8,#d5b06a 50%,#b98f49)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt:not(.primary){background:none!important;border:1px solid var(--hl2)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:14px 0 0!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN .opt{min-height:46px!important;padding:0 6px!important;text-align:center!important;display:grid!important;place-items:center!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN .opt[aria-pressed="true"]{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--gold)!important}
 </style>
 </head>
 <body>
@@ -2949,6 +2959,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     <div id="sheetBody"></div>
   </div>
 </div>
+<script src="licencia.js"></script>
 <script>
 (() => {
   // ---------- state ----------
@@ -4670,7 +4681,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Leer voucher", transferir: "Transferir", cuentas: "Cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF, Excel o imagen", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
-    avisos: "Avisos", tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
+    cuenta: "Mi cuenta y plan", avisos: "Avisos", tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
     varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp", minimo: "Aviso de saldo bajo",
   };
 
@@ -6294,6 +6305,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "voucher": return pickVouchers();
       case "fotos": return pickPhotos();
       case "instalar": return installSheet();
+      case "cuenta": return cuentaSheet();
       case "apariencia": return temaSheet();
       case "gasto": return cuentas.length || true ? startFlow("mov", { tipo: "out" }) : null;
       case "ingreso": return startFlow("mov", { tipo: "in" });
@@ -6301,7 +6313,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (cuentas.length < 2) { echo(ACTIONS[a]); return say(`Para transferir necesitas al menos dos cuentas.<div class="opts row"><button class="opt primary" type="button" data-action="nuevacuenta">Crear cuenta</button></div>`); }
         return startFlow("transferir");
       case "reportes": return startFlow("reporte");
-      case "nuevacuenta": return startFlow("cuenta");
+      case "nuevacuenta": return cuentas.length ? startFlow("cuenta") : primeraSheet();
       case "nuevorecuento": return startFlow("recuento");
       case "tc": return startFlow("tc");
       case "recuentos": return openSheet("libros");
@@ -6353,15 +6365,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "Menú";
-      const DESC = { avisos: "En tu celular, aunque la app esté cerrada", minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
+      const DESC = { cuenta: "Tu plan, tu correo y tus datos", avisos: "En tu celular, aunque la app esté cerrada", minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
         estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar o mandar", cuentas: "Crear, renombrar o eliminar", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", recuentos: "Libros separados (viaje, negocio…)",
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       // only what's useful: extras appear when they're in use (a 2nd account, dollars, goals, caps, more recuentos)
       const usd = cuentas.some((c) => c.moneda === "USD") || movs.some((m) => m.orig && m.orig.moneda === "USD");
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
-        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
+        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["cuenta", "avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 101${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 102${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -7137,6 +7149,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return o;
   }
   const notaDoc = (n) => { const d = { kind: "nota", ts: n.ts, texto: n.texto, fotos: n.fotos }; if (n.cuenta) d.cuenta = n.cuenta; return d; };
+  const EJEMPLO = "ejemplo";   // recuento con datos inventados (verEjemplo)
   const ajId = (id) => (id === "principal" ? "ajustes" : "ajustes-" + id);
   const ajDoc = (d) => { const o = { cuentas: d.cuentas, metas: d.metas, limites: d.limites, fijos: d.fijos || [] }; if (d.presupuesto > 0) o.presupuesto = d.presupuesto; if (d.deudas && d.deudas.length) o.deudas = d.deudas; return o; };
 
@@ -7203,6 +7216,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---------- Supabase: your own account (email + password). Each user only reads and writes their own row ----------
   // The publishable key below is public by design: the database only lets a signed-in user touch their own data.
   const SB_URL = "https://cuwrdlynglhyoidmawcb.supabase.co", SB_KEY = "sb_publishable_oi7snQPD1YRKYwihnx2DHw_9RfXulA2", SB_T = "caja_datos", SB_APP = "CAJA", SB_LS = "caja-supa";
+  const SB_VUELTA = "https://josearg0311-sudo.github.io/caja/";   // debe estar en Supabase → Auth → Redirect URLs
   const getSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
   const setSb = (s) => { try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
   const sbErr = (status, j, t) => { const e = new Error(String((j && (j.error_description || j.msg || j.message || j.error)) || t || "Supabase " + status)); e.status = status; e.code = (j && (j.error_code || j.code)) || ""; return e; };
@@ -7255,10 +7269,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (c === "weak_password" || /password/i.test(m) && /6|short|weak|least/i.test(m)) return "La contraseña debe tener al menos 6 caracteres.";
     if (st === 429 || /rate|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
     if (st === 401 || /refresh|jwt|session/i.test(m)) return "Tu sesión venció. Abre Sincronizar y vuelve a entrar con tu correo.";
+    if (st === 402) return "Tu plan no está activo. Lo que ya tenías sigue guardado en este equipo y se sube cuando lo actives.";
     if (st === 540 || st === 503 || /paused|inactive/i.test(m)) return "Tu proyecto de Supabase está en pausa. Reactívalo en supabase.com y vuelve a intentar.";
     return "Supabase respondió: " + (m || "error " + st);
   }
-  const sbShort = (e) => (!e.status ? "Sin conexión" : e.status === 401 ? "Vuelve a entrar" : "Error de Supabase");
+  const sbShort = (e) => (!e.status ? "Sin conexión" : e.status === 402 ? "Plan inactivo" : e.status === 401 ? "Vuelve a entrar" : "Error de Supabase");
   const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
   // ---------- sync outside claude.ai: JSONBin.io (the key stays only on this device) ----------
   const JB = "https://api.jsonbin.io/v3";
@@ -7399,7 +7414,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           }
           docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
         }
-      } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); setTimeout(flush, /solicitudes/.test(w) ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
+      } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 402 ? "Plan inactivo · guardado en este equipo" : e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); if (e.status === 402) render(); setTimeout(flush, /solicitudes/.test(w) || e.status === 402 ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
       finally { flushing = false; }
     }
     // several changes in a row (a voucher + its photo, an edit) go up together: fewer requests to JSONBin
@@ -7449,21 +7464,28 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note fc-stat" id="fcStat"></p>
         <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En tu otro equipo:</b> abre CAJA → Menú → Sincronizar y entra con el mismo correo y contraseña. Verás lo mismo en los dos.</p>
         <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
+        ${localStorage.getItem(apartado("desconocido")) ? `<p class="sheet-note">Este equipo tiene datos de una sesión anterior guardados aparte. <button type="button" class="linkish" id="sbJunta">Son míos: juntarlos con mi cuenta</button></p>` : ""}
         <p class="sheet-note" id="codeMsg"></p>`;
       paintFc();
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
+      if ($("sbJunta")) $("sbJunta").onclick = async () => {
+        if (!confirm("¿Juntar esos datos con la cuenta " + (ses.email || "") + "? Hazlo solo si son tuyos.")) return;
+        try { await store.replaceAll(juntar(localDocs(), sinEjemplo(docsDe(JSON.parse(localStorage.getItem(apartado("desconocido"))))))); localStorage.removeItem(apartado("desconocido")); closeSheet(); toast("Listo, tus datos están juntos"); } catch (e) { $("codeMsg").textContent = "No pude juntarlos. Siguen guardados aparte."; }
+      };
       // closing the session keeps everything you see on this device (also changes not uploaded yet)
       $("sbOut").onclick = async () => {
         if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
         if (!keepHere("caja-v5-antes-desconectar")) return;
+        try { localStorage.setItem(DUENO, JSON.stringify({ uid: ses.uid, email: ses.email || "" })); } catch (e) { return toast("No pude cerrar la sesión de forma segura. Libera espacio e inténtalo otra vez."); }
         await pushOff();
         sbAuth("logout", {}).catch(() => {});
-        setSb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload();
+        setSb(null); try { localStorage.removeItem("caja-sync-cache"); localStorage.removeItem("caja-licencia"); } catch (e) {} location.reload();
       };
       return;
     }
     b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus cuentas en la nube y tenlas iguales en el celular y la laptop. Entra con tu correo y una contraseña; en cada equipo se hace una sola vez.</p>
       ${jcfg ? `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Ahora usas JSONBin. Al entrar, <b>todo lo de este equipo pasa a Supabase</b> (se junta con lo que ya tengas ahí; no se borra nada).</p>` : ""}
+      ${getDueno() ? `<p class="sheet-note">Este equipo guarda datos de <b>${esc(tapado(getDueno().email) || "otra cuenta")}</b>. Si entras con otro correo no se mezclan: quedan aparte hasta que vuelva a entrar.</p>` : ""}
       <div class="sb-form"><input class="ed-in" id="sbMail" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" aria-label="Correo">
       <input class="ed-in" id="sbPass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña">
       <div class="opts row"><button class="opt primary" type="button" id="sbIn">Entrar</button><button class="opt" type="button" id="sbUp">Crear cuenta</button></div><button type="button" class="linkish" id="sbOlv" style="min-height:44px">Olvidé mi contraseña</button></div>
@@ -7477,7 +7499,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (pass.length < 6) { msg.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
       btn.disabled = true; btn.textContent = mode === "up" ? "Creando…" : "Entrando…";
       try {
-        const j = mode === "up" ? await sbAuth("signup", { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
+        const j = mode === "up" ? await sbAuth("signup?redirect_to=" + encodeURIComponent(SB_VUELTA), { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
         if (!j || !j.access_token) { msg.innerHTML = `Te mandé un correo a <b>${esc(email)}</b> para confirmar la cuenta. Ábrelo, toca el enlace y luego vuelve aquí y toca <b>Entrar</b>.`; return; }
         btn.textContent = "Subiendo tus datos…";
         await sbJoin(j, (t) => { msg.textContent = t; });
@@ -7491,10 +7513,46 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const email = $("sbMail").value.trim(), msg = $("codeMsg"), b = $("sbOlv");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Escribe arriba tu correo y vuelve a tocar «Olvidé mi contraseña»."; $("sbMail").focus(); return; }
       b.disabled = true; msg.textContent = "Enviando…";
-      try { await sbAuth("recover?redirect_to=" + encodeURIComponent("https://josearg0311-sudo.github.io/PAPOTAS/consejero/"), { email }); msg.innerHTML = `Si <b>${esc(email)}</b> tiene cuenta, te llegará un correo. Abre el enlace: se abre CrediCero y ahí eliges tu contraseña nueva. Sirve para CAJA, FOCO, CrediCero y Modo Bestia. Revisa también spam.`; }
+      try { await sbAuth("recover?redirect_to=" + encodeURIComponent(SB_VUELTA), { email }); msg.innerHTML = `Si <b>${esc(email)}</b> tiene cuenta, te llegará un correo. Abre el enlace: se abre CAJA y ahí eliges tu contraseña nueva. Si usas ese correo en FOCO, CrediCero o Modo Bestia, también cambia ahí. Revisa también spam.`; }
       catch (e) { msg.textContent = e.status === 429 ? "Ya pediste varios correos. Espera una hora y vuelve a intentarlo." : sbWhy(e); }
       finally { b.disabled = false; }
     };
+  }
+  // ---------- de quién son los datos que quedaron en este equipo ----------
+  // Al cerrar sesión los datos siguen aquí (a propósito). Por eso se anota su dueño: si después entra OTRA cuenta,
+  // no se juntan; se guardan aparte ("caja-v5-de-<uid>") y vuelven solos cuando entra su dueño.
+  const DUENO = "caja-dueno", apartado = (uid) => "caja-v5-de-" + uid;
+  const getDueno = () => { try { const d = JSON.parse(localStorage.getItem(DUENO) || "null"); return d && d.uid ? d : null; } catch (e) { return null; } };
+  const tapado = (m) => String(m || "").replace(/^(.)[^@]*(@.*)$/, "$1•••$2");
+  // un respaldo en formato local (caja-v5) → los documentos que guarda la nube
+  function docsDe(s5) {
+    const out = {}; if (!s5 || !s5.data) return out;
+    if (Array.isArray(s5.libros)) out.libros = { lista: s5.libros };
+    if (s5.tc) out.tc = s5.tc;
+    for (const [lid, d] of Object.entries(s5.data)) {
+      out[ajId(lid)] = ajDoc(d);
+      for (const x of [...(d.movs || []), ...(d.notas || [])]) { if (!x || !x.id) continue; const { id, ...doc } = x; if (lid !== "principal") doc.libro = lid; out[id] = doc; }
+    }
+    return out;
+  }
+  // suma a `docs` lo que le falta de `mine`; lo que ya estaba gana
+  function juntar(docs, mine) {
+    const next = { ...docs };
+    for (const [id, v] of Object.entries(mine)) {
+      if (!(id in next)) next[id] = v;
+      else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
+        const o = { ...next[id] };
+        for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
+        next[id] = o;
+      }
+    }
+    return next;
+  }
+  // los datos de ejemplo nunca suben a la nube
+  function sinEjemplo(docs) {
+    const o = {};
+    for (const [id, v] of Object.entries(docs)) if (id !== ajId(EJEMPLO) && !(v && v.libro === EJEMPLO)) o[id] = id === "libros" ? { lista: (v.lista || []).filter((l) => l.id !== EJEMPLO) } : v;
+    return o;
   }
   // a full copy of what this device shows, in the local format (used before leaving a synced mode)
   function keepHere(backupKey) {
@@ -7515,25 +7573,40 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       for (const k of fotoKeysInUse()) if (fotoBins[k] && !/^sb:/.test(fotoBins[k]) && !(await fotoGetRaw(k).catch(() => null))) await Promise.race([fcFetch(k), new Promise((ok) => setTimeout(ok, 8000))]);
     }
     if (!keepHere("caja-v5-antes-supabase")) throw new Error("No pude guardar una copia local antes de conectar.");
-    const mine = localDocs(), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
+    const uid = j.user && j.user.id; let due = getDueno();
+    // versiones anteriores no anotaban el dueño: si aquí ya hubo una sesión, se pregunta en vez de suponer
+    if (!due && localStorage.getItem("caja-v5-antes-desconectar") && Object.values(data).some((d) => d.movs.length || d.cuentas.length)
+      && !confirm("Este equipo ya tiene movimientos de una sesión anterior.\n\nAceptar: son míos, júntalos con mi cuenta.\nCancelar: son de otra persona, guárdalos aparte.")) due = { uid: "desconocido", email: "" };
+    const ajeno = !!due && due.uid !== uid;
+    if (ajeno) localStorage.setItem(apartado(due.uid), localStorage.getItem("caja-v5"));   // si no entra, lanza y no se conecta
+    let guardado = null; try { guardado = JSON.parse(localStorage.getItem(apartado(uid)) || "null"); } catch (e) {}
+    const mine = sinEjemplo({ ...(guardado ? docsDe(guardado) : {}), ...(ajeno ? {} : localDocs()) }), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
     const prevSes = getSb();
     sbKeep(j);
+    const PRE = "caja-pre-restore", preDe = (x) => PRE + "-de-" + x;
+    // ya entró: lo demás que quedó en el equipo también se queda con su dueño (copia previa a restaurar, conexión JSONBin)
+    const entro = () => { try {
+      if (ajeno) { const x = localStorage.getItem(PRE); if (x) localStorage.setItem(preDe(due.uid), x); localStorage.removeItem(PRE); }
+      const mio = localStorage.getItem(preDe(uid)); if (mio) { localStorage.setItem(PRE, mio); localStorage.removeItem(preDe(uid)); }
+      const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
+      localStorage.removeItem(DUENO); localStorage.removeItem(apartado(uid));
+    } catch (e) { if (ajeno) localStorage.removeItem(PRE); } };
     try {
       say("Subiendo tus datos…");
       for (let i = 0; i < 5; i++) {
         const s = await sbLatest();
-        if (!s.none && !hasMine) return;                     // nothing here yet: just use what the account has
-        const next = { ...s.docs };
-        for (const [id, v] of Object.entries(mine)) {
-          if (!(id in next)) next[id] = v;
-          else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
-            const o = { ...next[id] };
-            for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
-            next[id] = o;
-          }
+        if (!hasMine && (!s.none || ajeno)) { entro(); return; }   // nothing of this account here yet: just use what the account has
+        const next = juntar(s.docs, mine);
+        let subio = false;
+        try { subio = await sbPut(s, { app: SB_APP, w: rid(), docs: next }); }
+        catch (e) {
+          if (e.status !== 402) throw e;
+          // sin plan activo se puede entrar y ver todo; lo de este equipo queda en cola y sube cuando el plan se active
+          localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: "sb:" + uid, docs: s.docs, version: s.v, w: s.w, pending: Object.entries(next).filter(([id, v]) => JSON.stringify(s.docs[id]) !== JSON.stringify(v)).map(([id, v]) => ({ id, v, base: s.docs[id] || null })) }));
+          entro(); return;
         }
-        if (await sbPut(s, { app: SB_APP, w: rid(), docs: next })) {
-          const old = localStorage.getItem("caja-jsonbin"); if (old) { localStorage.setItem("caja-jsonbin-antes", old); setJb(null); }
+        if (subio) {
+          entro();
           try { localStorage.removeItem("caja-sync-cache"); } catch (e) {}
           return;
         }
@@ -7641,6 +7714,119 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
 
+  // ---------- licencia (licencia.js y docs/LICENCIA.md) ----------
+  // modo "off": CAJA todavía no cobra y todo funciona como siempre. Para vender: desplegar el servicio, poner url y claves, y cambiar a "on".
+  const LIC = { modo: "off", url: "", claves: [], ayuda: "conoce.html#preguntas" };
+  const esLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (esLocal) try { Object.assign(LIC, JSON.parse(sessionStorage.getItem("caja-lic-dev") || "{}")); } catch (e) {}   // pruebas; en la web publicada no se lee
+  const lic = window.CajaLicencia
+    ? window.CajaLicencia.crear({ ...LIC, host: location.hostname, almacen: localStorage, sesion: () => { const s = getSb(); return s ? { uid: s.uid, token: sbToken } : null; } })
+    : { modo: LIC.modo, on() {}, refrescar: async () => {}, puedeEscribir: () => LIC.modo === "off", ver: () => ({ modo: LIC.modo, listo: true, error: "red", estado: null, total: LIC.modo === "off" }), planes: async () => ({ planes: [] }) };
+  // sin plan activo: se ve, se busca y se exporta todo; no se agrega ni cambia nada
+  function conLicencia(s) {
+    const g = {};
+    for (const [k, f] of Object.entries(s)) g[k] = async (...a) => {
+      if (lic.puedeEscribir()) return f.apply(s, a);
+      if (k === "saveTc") return;                                    // el tipo de cambio se actualiza solo: que no moleste
+      if (!navigator.userActivation || navigator.userActivation.isActive) setTimeout(() => cuentaSheet("Para registrar o cambiar algo necesitas un plan activo. Tus datos siguen aquí."), 0);
+      throw Object.assign(new Error("tu plan no está activo"), { code: "licencia" });
+    };
+    return g;
+  }
+  lic.on(() => { if (store) render(); if ($("sheet").dataset.kind === "cuenta" && !$("sheet").hidden) cuentaPinta(); });
+  setTimeout(() => lic.refrescar(), 0);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lic.refrescar(); });
+  window.addEventListener("online", () => lic.refrescar());
+
+  // ---------- Mi cuenta y plan ----------
+  const EST = { trialing: ["Prueba gratis", "Tienes acceso completo durante la prueba."], active: ["Activo", "Tienes acceso completo."], past_due: ["Pago pendiente", "No pudimos cobrar la renovación. Actualiza tu medio de pago para no perder el acceso."],
+    canceled: ["Cancelado", "No se te cobrará otra vez."], expired: ["Vencido", "Puedes ver y descargar tus datos. Para registrar, activa un plan."], suspended: ["Suspendido", "Puedes ver y descargar tus datos. Escríbenos para revisarlo."], incomplete: ["Pago sin confirmar", "El pago aún no está confirmado, así que el plan todavía no se activa."] };
+  const fechaL = (s) => (s ? new Date(s * 1000).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }) : "");
+  let cuentaNota = "", planesVer = null;
+  function cuentaPinta() {
+    const v = lic.ver(), ses = getSb(), f = (k, x) => (x ? `<div class="tk-foot"><span>${esc(k)}</span><b>${esc(x)}</b></div>` : ""), b = (t, a, c = "") => `<button class="opt${c}" type="button" ${a}>${esc(t)}</button>`;
+    let plan;
+    if (v.modo === "off") plan = `<div class="tk">${f("Plan", "Acceso completo")}${f("Precio", "Sin costo")}</div><p class="sheet-note">Por ahora CAJA no cobra: no hay planes a la venta ni guardamos tarjetas.</p>`;
+    else if (!v.listo) plan = `<p class="sheet-note">Comprobando tu plan…</p>`;
+    else if (v.dueno) plan = `<div class="tk">${f("Plan", "Propietario")}${f("Vence", "No vence")}</div>`;
+    else if (v.estado) {
+      const [n, t] = EST[v.estado], fin = v.estado === "trialing" ? f("La prueba termina", fechaL(v.prueba_fin)) : v.estado === "past_due" ? f("Acceso hasta", fechaL(v.gracia_fin)) : f(v.cancela || v.estado === "canceled" ? "Acceso hasta" : ["expired", "suspended"].includes(v.estado) ? "Terminó" : "Se renueva", fechaL(v.periodo_fin));
+      plan = `<div class="tk">${f("Estado", n)}${f("Plan", v.periodo === "anual" ? "Anual" : v.periodo === "mensual" ? "Mensual" : "")}${fin}</div><p class="sheet-note">${esc(v.cancela && v.total ? "Cancelaste la renovación: no se te cobrará otra vez y conservas el acceso hasta esa fecha." : t)}</p>`;
+    } else plan = `<p class="sheet-note">${v.error === "sesion" ? "Entra con tu correo para ver o activar tu plan." : v.error ? "No pudimos comprobar tu plan. Revisa tu internet y vuelve a intentar." : "No tienes un plan activo."} Mientras tanto puedes ver y descargar todo lo tuyo.</p>${v.error && v.error !== "sesion" ? `<div class="opts row">${b("Volver a intentar", 'data-cta="otra"')}</div>` : ""}`;
+    const vivo = v.modo === "on" && !v.dueno && ["active", "trialing", "past_due"].includes(v.estado) && !v.cancela;
+    const ofrece = v.modo === "on" && v.listo && ses && !v.dueno && !vivo && planesVer && planesVer.length ? `<p class="sheet-h4">Elige tu plan</p>${planesVer.map((p) => `<button class="opt block" type="button" data-plan="${esc(p.id)}">${esc(p.periodo === "anual" ? "Anual" : "Mensual")} · ${esc((SYM[p.moneda] || p.moneda) + " " + num(p.importe))} ${p.periodo === "anual" ? "al año" : "al mes"}${p.prueba_dias ? `<small>${+p.prueba_dias} días de prueba. Después se cobra automáticamente.</small>` : "<small>Se renueva automáticamente. Cancelas cuando quieras.</small>"}</button>`).join("")}` : "";
+    $("sheetBody").innerHTML = `${cuentaNota ? `<p class="sheet-note" role="status"><b>${esc(cuentaNota)}</b></p>` : ""}<p class="sheet-h4">Tu plan</p>${plan}${ofrece}
+      ${vivo ? `<button class="opt block" type="button" data-cta="cancelar">Cancelar renovación</button>` : ""}
+      <p class="sheet-h4">Tu cuenta</p><p class="sheet-note">${ses ? `Entraste como <b>${esc(ses.email)}</b>.` : "No has entrado con ningún correo. Tus datos están solo en este equipo."}</p>
+      <div class="opts row">${b(ses ? "Sesión y equipos" : "Entrar o crear cuenta", 'data-action="sincronizar"', ses ? "" : " primary")}</div>
+      <p class="sheet-h4">Tus datos</p><p class="sheet-note">Descárgalos cuando quieras, tengas o no un plan. Cancelar no borra nada.</p>
+      <div class="opts row">${b("Copia completa", 'data-action="respaldo"')}${b("PDF o Excel", 'data-action="reportes"')}</div>
+      <p class="sheet-note" style="text-align:center"><a class="linkish" href="${esc(LIC.ayuda)}">Preguntas frecuentes y ayuda</a></p><p class="sheet-note" id="ctaMsg" role="status"></p>`;
+  }
+  function cuentaSheet(nota = "") {
+    clearTimeout(sheetT); cuentaNota = nota; $("sheetTitle").textContent = "Mi cuenta y plan"; $("sheet").dataset.kind = "cuenta"; cuentaPinta();
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    if (lic.modo === "on") { lic.refrescar(); if (!planesVer && getSb()) lic.planes().then((r) => { planesVer = Array.isArray(r.planes) ? r.planes : []; if ($("sheet").dataset.kind === "cuenta") cuentaPinta(); }).catch(() => {}); }
+  }
+  $("sheetBody").addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-cta], [data-plan]"); if (!t || $("sheet").dataset.kind !== "cuenta") return;
+    const dice = (x) => { const m = $("ctaMsg"); if (m) m.textContent = x; };
+    if (t.dataset.cta === "otra") { dice("Comprobando…"); return lic.refrescar(); }
+    t.disabled = true;
+    try {
+      if (t.dataset.plan) { const r = await lic.comprar(t.dataset.plan); const u = new URL(r.url); if (u.protocol !== "https:" || !/(^|\.)mercadopago\.com(\.[a-z]{2})?$/.test(u.hostname)) throw new Error("La dirección de pago no es válida."); location.href = u.href; }
+      else if (t.dataset.cta === "cancelar" && confirm("¿Cancelar la renovación? No se te cobrará otra vez. Conservas el acceso hasta el final del periodo y tus datos no se borran.")) { await lic.cancelar(); await lic.refrescar(); }
+    } catch (er) { dice(er.message || "No se pudo completar. Inténtalo otra vez."); }
+    finally { t.disabled = false; }
+  });
+
+  // ---------- primera vez: cuenta inicial, primer movimiento y datos de ejemplo ----------
+  const pasosNo = () => { try { return localStorage.getItem("caja-pasos") === "no"; } catch (e) { return true; } };
+  function primeraSheet() {
+    clearTimeout(sheetT); $("sheet").dataset.kind = "primera"; $("sheetTitle").textContent = "Tu primera cuenta";
+    $("sheetBody").innerHTML = `<p class="sheet-note">¿Dónde tienes tu dinero? Empieza con una; luego agregas las demás.</p>
+      <div class="opts" id="prN">${["Yape", "Efectivo", "BCP", "Interbank", "BBVA", "Plin"].map((n) => `<button class="opt" type="button" data-prn="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
+      <div class="sb-form"><label class="sheet-h4" for="prNom">Nombre</label><input class="ed-in" id="prNom" maxlength="30" autocomplete="off" placeholder="Otra: escribe el nombre">
+      <label class="sheet-h4" for="prSal">¿Cuánto tienes ahí ahora?</label><input class="ed-in" id="prSal" inputmode="decimal" autocomplete="off" placeholder="0.00">
+      <label class="sheet-h4" for="prMon">Moneda</label><select class="ed-in" id="prMon"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+      <p class="sheet-note" id="prMsg" role="status"></p><button class="opt primary block" type="button" id="prOk">Crear cuenta</button>`;
+    $("prN").onclick = (e) => { const b = e.target.closest("[data-prn]"); if (!b) return; $("prNom").value = b.dataset.prn; $("prN").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); buzz(6); };
+    $("prOk").onclick = async () => {
+      const n = cap($("prNom").value.trim()), t = $("prSal").value.trim(), m = t ? parseAmount(t) : 0;
+      if (!n) { $("prMsg").textContent = "Elige o escribe un nombre."; $("prNom").focus(); return; }
+      if (typeof m !== "number" || !isFinite(m) || m < 0) { $("prMsg").textContent = "Escribe solo el monto, por ejemplo 250 o 250.50."; $("prSal").focus(); return; }
+      $("prOk").disabled = true;
+      try { const c = { id: newId(), nombre: n, inicial: m, moneda: $("prMon").value === "USD" ? "USD" : "PEN" }; await store.save({ cuentas: [...cuentas, c] }); setSel(c.id); closeSheet(); coin("drop"); setVista("inicio", true); toast(`Cuenta ${n} creada`); }
+      catch (e) { if ($("prOk")) $("prOk").disabled = false; }
+    };
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
+  function pasosHtml() {
+    if (movs.length || activo === EJEMPLO || pasosNo()) return "";
+    return `<div class="pan pp"><h3>Registra tu primer movimiento</h3><p class="h-sub">Anota lo último que pagaste. CAJA le pone categoría y actualiza tu saldo.</p><div class="opts row"><button class="opt primary" type="button" data-tk="out">Anotar un gasto</button><button class="opt" type="button" data-pasos="no">Saltar</button></div></div>`;
+  }
+  // el ejemplo vive en su propio recuento: no toca lo tuyo y se borra de un toque
+  async function verEjemplo() {
+    if (libros.some((l) => l.id === EJEMPLO)) { setLibro(EJEMPLO); return setVista("inicio", true); }
+    try {
+      await store.saveLibros([...libros, { id: EJEMPLO, nombre: "Ejemplo" }]); setLibro(EJEMPLO);
+      await store.save({ cuentas: [{ id: "ej1", nombre: "Yape", inicial: 420, moneda: "PEN" }, { id: "ej2", nombre: "BCP", inicial: 1850, moneda: "PEN" }, { id: "ej3", nombre: "Efectivo", inicial: 160, moneda: "PEN" }], presupuesto: 2200 });
+      const D = [[0, "out", 14, "Menú", "Comida", "ej1"], [0, "out", 9.5, "Taxi", "Transporte", "ej1"], [1, "out", 68.4, "Mercado", "Mercado", "ej2"], [2, "in", 350, "Venta", "Ingreso", "ej1"], [2, "out", 22, "Farmacia", "Salud", "ej3"], [3, "out", 18, "Almuerzo", "Comida", "ej1"], [4, "out", 44.9, "Streaming", "Suscripciones", "ej2"], [5, "out", 35, "Pollería", "Comida", "ej3"], [6, "out", 12, "Pasajes", "Transporte", "ej3"], [8, "out", 89, "Recibo de luz", "Servicios", "ej2"], [10, "in", 2400, "Sueldo", "Ingreso", "ej2"], [11, "out", 650, "Alquiler", "Casa", "ej2"], [14, "out", 75, "Zapatillas", "Compras", "ej2"], [20, "out", 54, "Mercado", "Mercado", "ej2"], [27, "out", 30, "Cine", "Salidas", "ej1"], [38, "in", 2400, "Sueldo", "Ingreso", "ej2"], [39, "out", 650, "Alquiler", "Casa", "ej2"], [45, "out", 120, "Mercado", "Mercado", "ej2"], [68, "in", 2200, "Sueldo", "Ingreso", "ej2"], [70, "out", 650, "Alquiler", "Casa", "ej2"]];
+      for (const [d, tipo, monto, desc, cat, cuenta] of D) await store.add({ ts: Date.now() - d * 864e5 - 6e4, tipo, monto, orig: null, desc, cat, texto: `${desc} ${monto}`, cuenta });
+      setVista("inicio", true);
+    } catch (e) { if (e.code !== "licencia") toast("No pude preparar el ejemplo."); }
+  }
+  async function borrarEjemplo() { setLibro("principal"); await store.deleteLibro(EJEMPLO); setVista("inicio", true); toast("Ejemplo borrado"); }
+  const ejemploHtml = () => (activo === EJEMPLO ? `<div class="pan pp"><h3>Estás viendo datos de ejemplo</h3><p class="h-sub">Son inventados y están separados de los tuyos.</p><div class="opts row"><button class="opt primary" type="button" data-pasos="borrar">Borrar y empezar</button></div></div>` : "");
+  const soloLectura = () => { const v = lic.ver(); return v.total || !v.listo ? "" : `<div class="pan pp"><h3>Solo lectura</h3><p class="h-sub">${v.error && v.error !== "sesion" ? "No pudimos comprobar tu plan." : "Tu plan no está activo."} Puedes ver, buscar y descargar todo.</p><div class="opts row"><button class="opt primary" type="button" data-action="cuenta">Ver mi plan</button></div></div>`; };
+  $("home").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-pasos]"); if (!p) return;
+    if (p.dataset.pasos === "borrar") return borrarEjemplo(); if (p.dataset.pasos === "ver") return verEjemplo(); if (p.dataset.pasos === "crear") return primeraSheet();
+    try { localStorage.setItem("caja-pasos", "no"); } catch (er) {} render();
+  });
+
   async function connect() {
     let db = null, user = null;
     try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
@@ -7649,7 +7835,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const sbs = syncReady() ? getSb() : null;
     if (!db && sbs) { db = remoteDb({ bin: "sb:" + sbs.uid, sb: true }); uid = "sync"; }
     else if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
-    if (!db || !uid) { store = localStore(); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
+    if (!db || !uid) { store = conLicencia(localStore()); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
     const col = db.collection("data/users/" + uid);
     if (uid === "sync") fotoIdx = { set: (id, v) => col.doc(id).set(v), del: (id) => col.doc(id).delete() };
     const timer = setTimeout(() => setSync("err", "Sin conexión"), 10000);
@@ -7694,6 +7880,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async addNota(n) { const doc = notaDoc(n); if (activo !== "principal") doc.libro = activo; await col.doc(n.id).set(doc); },
       async removeNota(id) { await col.doc(id).delete(); },
     };
+    store = conLicencia(store);
   }
 
   // ---------- wire up ----------
@@ -7760,12 +7947,44 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       setTimeout(() => { try { $("pinIn").focus(); } catch (e) {} }, 300); };
     setTimeout(go, 500);
   })();
+  // enlaces de los correos de Supabase: contraseña nueva, correo confirmado o enlace vencido
+  (function correo() {
+    if (!/[#&](access_token|error_code)=/.test(location.hash)) return;
+    const h = new URLSearchParams(location.hash.slice(1)), tk = h.get("access_token") || "", tipo = h.get("type") || "", mal = h.get("error_code");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}   // el token no se queda en la barra ni en el historial
+    const go = () => { if (!store) return setTimeout(go, 300);
+      if (mal) { toast("Ese enlace venció o ya se usó. Pide uno nuevo."); return; }
+      if (tipo === "recovery") return claveSheet(tk);
+      // nunca se inicia sesión sola desde un enlace: así nadie te hace entrar en una cuenta ajena
+      if (!getSb()) { syncSheet(); const m = $("codeMsg"); if (m) m.textContent = "Correo confirmado. Ahora entra con tu contraseña."; } };
+    setTimeout(go, 500);
+  })();
+  function claveSheet(tk) {
+    clearTimeout(sheetT); $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Contraseña nueva";
+    $("sheetBody").innerHTML = `<div class="sb-form"><input class="ed-in" id="cvA" type="password" autocomplete="new-password" placeholder="Contraseña nueva (mínimo 8)" aria-label="Contraseña nueva"><input class="ed-in" id="cvB" type="password" autocomplete="new-password" placeholder="Repítela" aria-label="Repite la contraseña"><div class="opts row"><button class="opt primary" type="button" id="cvOk">Guardar contraseña</button></div></div><p class="sheet-note" id="codeMsg" aria-live="polite"></p>`;
+    $("cvOk").onclick = async () => {
+      const a = $("cvA").value, msg = $("codeMsg"), b = $("cvOk");
+      if (a.length < 8) { msg.textContent = "Usa al menos 8 caracteres."; return; }
+      if (a !== $("cvB").value) { msg.textContent = "Las dos contraseñas no son iguales."; return; }
+      b.disabled = true; msg.textContent = "Guardando…";
+      try {
+        let r; try { r = await fetch(SB_URL + "/auth/v1/user", { method: "PUT", headers: { apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ password: a }) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
+        const j = await r.json().catch(() => null); if (!r.ok) throw sbErr(r.status, j);
+        if (getSb()) { closeSheet(); return toast("Contraseña cambiada"); }
+        syncSheet(); if ($("sbMail")) $("sbMail").value = (j && j.email) || ""; if ($("codeMsg")) $("codeMsg").textContent = "Listo, contraseña cambiada. Entra con ella.";
+      } catch (e) { msg.textContent = e.code === "same_password" ? "Elige una contraseña distinta a la anterior." : e.status === 401 || e.status === 403 ? "El enlace venció. Pide uno nuevo desde «Olvidé mi contraseña»." : sbWhy(e); b.disabled = false; }
+    };
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
   // home-screen shortcuts (long-press the CAJA icon): ./?a=gasto · voucher · varias · movs
   (function shortcut() {
-    const a = (location.search.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;
+    const q0 = location.search, a = (q0.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
     const go = () => { if (!store) return setTimeout(go, 300); 
       if (a === "movs" || a === "inicio") return setVista(a, true);
+      if (a === "demo") return verEjemplo();
+      if (a === "plan") return cuentaSheet(/[?&]pago=/.test(q0) ? "Estamos confirmando tu pago con el banco. Tu plan se activa cuando llegue la confirmación." : "");
       if (["gasto", "ingreso", "voucher", "varias", "resumenwa"].includes(a)) runAction(a); };
     setTimeout(go, 400);
   })();
@@ -8228,6 +8447,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- v30: Inicio, Movimientos, botón Registrar, presupuesto y deshacer ----------
+  ICONS.cuenta = '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500a7 7 0 0 1 14 0"/>';
   ICONS.avisos = '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15z"/><path d="M10 21h4"/>';
   ICONS.home = '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>';
   ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>';
@@ -8292,6 +8512,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function syncLine() {
     const s = $("sync"), local = s.classList.contains("local"), err = s.classList.contains("err");
     if (local) return `<div class="h-sync warn wide"><i></i><span>Guardado solo en este equipo</span><button class="h-link" type="button" data-action="sincronizar">Respaldar</button></div>`;
+    if (err && /^Plan/.test(s.textContent)) return `<div class="h-sync warn wide"><i></i><span>${esc(syncInfo.err || "Tu plan no está activo.")}</span><button class="h-link" type="button" data-action="cuenta">Ver mi plan</button></div>`;
     if (err) return `<div class="h-sync warn wide"><i></i><span>Sin conexión: lo nuevo se guarda aquí y se sube al volver el internet.</span></div>`;
     const t = syncInfo.last;
     if (!t) return `<div class="h-sync wide"><i></i><span>Conectando con la nube…</span></div>`;
@@ -8554,7 +8775,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function renderHome() {
     const el = $("home");
     if (!cuentas.length) {
-      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-action="nuevacuenta">Empezar de cero</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button></div>` + ($("sync").classList.contains("local") ? "" : syncLine());
+      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-pasos="crear">Crear mi primera cuenta</button><button class="opt" type="button" data-pasos="ver">Ver con datos de ejemplo</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button><a class="linkish" href="conoce.html">Qué hace CAJA</a></div>` + soloLectura() + ($("sync").classList.contains("local") ? "" : syncLine());
       return;
     }
     const now = new Date();
@@ -8571,7 +8792,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     mazo($("hTar")); totLinea($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${avisaHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a">${soloLectura()}${ejemploHtml()}${pasosHtml()}<div class="pan">${puedesHtml()}${quick}</div>${avisaHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
   }
   // ---- Vouchers: todas tus fotos de pagos en un solo lugar ----
   const vou = { cta: "", n: 24 };
@@ -8603,6 +8824,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="mesc-t"><div><span><i class="in"></i>Entró</span><b class="mn">${esc(fmt(ing))}</b></div><div><span><i></i>Salió</span><b class="mn">${esc(fmt(gas))}</b></div></div>
       ${tot > 0 ? `<div class="mesc-l" aria-hidden="true"><i class="in" style="flex:${ing.toFixed(2)}"></i><i style="flex:${gas.toFixed(2)}"></i></div>` : ""}
       <div class="mesc-d" role="img" aria-label="Gasto de los últimos 7 días">${dias.map((x, i) => `<div class="${i === 6 ? "hoy" : ""}"><span><i style="height:${x.v ? Math.max(8, x.v / mx * 100).toFixed(1) : 0}%"></i></span><small>${i === 6 ? "Hoy" : "DLMMJVS"[x.d.getDay()]}</small></div>`).join("")}</div>
+      ${ing > 0 ? `<p class="mesc-p">${ing >= gas ? "De lo que entró te queda" : "Salió más de lo que entró:"} <b class="mn">${esc(fmt(Math.abs(ing - gas)))}</b></p>` : ""}
       <p class="mesc-p">Gastaste <b class="mn">${esc(fmt(sem))}</b> en 7 días</p></section>`;
   }
   const FLE = '<svg class="fle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
