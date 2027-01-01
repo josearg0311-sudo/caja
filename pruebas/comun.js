@@ -1,7 +1,8 @@
 // Servidor estático, Supabase falso y servicio de licencias falso. Todo con datos inventados; no sale a internet.
 const http = require("http"), fs = require("fs"), path = require("path"), { webcrypto: wc } = require("crypto"), { chromium } = require("playwright");
 const ROOT = path.join(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".gz": "application/gzip" };
-const servir = () => new Promise((ok) => { const s = http.createServer((q, a) => { let p = path.normalize(decodeURIComponent(q.url.split("?")[0])); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": T[path.extname(p)] || "application/octet-stream" }); a.end(d); }); }).listen(0, "127.0.0.1", () => ok({ s, u: `http://localhost:${s.address().port}/` })); });
+// cambios: { "/sw.js": (texto) => texto } simula una versión nueva publicada
+const servir = (cambios = {}) => new Promise((ok) => { const s = http.createServer((q, a) => { let p = path.normalize(decodeURIComponent(q.url.split("?")[0])); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": T[path.extname(p)] || "application/octet-stream" }); a.end(cambios[p] ? cambios[p](d.toString()) : d); }); }).listen(0, "127.0.0.1", () => ok({ s, u: `http://localhost:${s.address().port}/` })); });
 const b64 = (x) => Buffer.from(x).toString("base64url");
 async function llave(kid) { const k = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); const j = await wc.subtle.exportKey("jwk", k.publicKey); return { priv: k.privateKey, pub: { kid, x: j.x, y: j.y } }; }
 async function firmar(k, c, cab = {}) { const a = b64(JSON.stringify({ alg: "ES256", kid: k.pub.kid, ...cab })) + "." + b64(JSON.stringify(c)); return a + "." + b64(Buffer.from(await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.priv, Buffer.from(a)))); }
@@ -36,9 +37,9 @@ async function equipo(b, u, n, { lic, sw = "block", ancho = 390, alto = 844, esc
   p.on("pageerror", (e) => p.errores.push(e.message)); p.on("dialog", (d) => { p.dialogos.push(d.message()); p.acepta ? d.accept() : d.dismiss(); });
   if (hora) await p.clock.setFixedTime(new Date(hora));
   await p.goto(u); await p.waitForSelector("#home > *", { state: "attached" });
-  p.menu = async (a) => { await p.waitForTimeout(300); await p.click("#tabbar [data-action=mas]"); await p.click(`#sheet.open [data-action=${a}]`); await p.waitForTimeout(250); };
-  p.entra = async (e) => { await p.menu("sincronizar"); await p.fill("#sbMail", e); await p.fill("#sbPass", "clave-de-prueba"); await Promise.all([p.waitForNavigation(), p.click("#sbIn")]); await p.waitForTimeout(900); };
-  p.sale = async () => { await p.menu("sincronizar"); await Promise.all([p.waitForNavigation(), p.click("#sbOut")]); await p.waitForTimeout(500); };
+  p.menu = async (a) => { await p.waitForTimeout(300); await p.locator("#tabbar [data-action=mas]:visible, #plus:visible").first().click(); await p.click(`#sheet.open [data-action=${a}]`); await p.waitForTimeout(250); };
+  p.entra = async (e) => { await p.menu("sincronizar"); await p.fill("#sbMail", e); await p.fill("#sbPass", "clave-de-prueba"); await Promise.all([p.waitForEvent("load"), p.click("#sbIn")]); await p.waitForTimeout(900); };
+  p.sale = async () => { await p.menu("sincronizar"); await Promise.all([p.waitForEvent("load"), p.click("#sbOut")]); await p.waitForTimeout(500); };
   p.cuenta = async (n, m) => { await p.click("[data-pasos=crear]"); await p.click(`[data-prn="${n}"]`); await p.fill("#prSal", String(m)); await p.click("#prOk"); await p.waitForTimeout(400); };
   p.gasto = async (m, d) => { await p.click('#home .ac4 [data-tk="out"]'); for (const k of String(m)) await p.click(`[data-tkk="${k}"]`); await p.fill("#tkN", d); await p.click("#tkOk"); await p.click('[data-tks="Comida"]'); await p.waitForTimeout(400); };
   p.local = () => p.evaluate(() => localStorage.getItem("caja-v5") || "");

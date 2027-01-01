@@ -6313,7 +6313,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (cuentas.length < 2) { echo(ACTIONS[a]); return say(`Para transferir necesitas al menos dos cuentas.<div class="opts row"><button class="opt primary" type="button" data-action="nuevacuenta">Crear cuenta</button></div>`); }
         return startFlow("transferir");
       case "reportes": return startFlow("reporte");
-      case "nuevacuenta": return startFlow("cuenta");
+      case "nuevacuenta": return cuentas.length ? startFlow("cuenta") : primeraSheet();
       case "nuevorecuento": return startFlow("recuento");
       case "tc": return startFlow("tc");
       case "recuentos": return openSheet("libros");
@@ -7583,7 +7583,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const mine = sinEjemplo({ ...(guardado ? docsDe(guardado) : {}), ...(ajeno ? {} : localDocs()) }), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
     const prevSes = getSb();
     sbKeep(j);
-    const entro = () => { try { localStorage.removeItem(DUENO); localStorage.removeItem(apartado(uid)); } catch (e) {} };
+    const PRE = "caja-pre-restore", preDe = (x) => PRE + "-de-" + x;
+    // ya entró: lo demás que quedó en el equipo también se queda con su dueño (copia previa a restaurar, conexión JSONBin)
+    const entro = () => { try {
+      if (ajeno) { const x = localStorage.getItem(PRE); if (x) localStorage.setItem(preDe(due.uid), x); localStorage.removeItem(PRE); }
+      const mio = localStorage.getItem(preDe(uid)); if (mio) { localStorage.setItem(PRE, mio); localStorage.removeItem(preDe(uid)); }
+      const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
+      localStorage.removeItem(DUENO); localStorage.removeItem(apartado(uid));
+    } catch (e) { if (ajeno) localStorage.removeItem(PRE); } };
     try {
       say("Subiendo tus datos…");
       for (let i = 0; i < 5; i++) {
@@ -7600,7 +7607,6 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         }
         if (subio) {
           entro();
-          const old = localStorage.getItem("caja-jsonbin"); if (old) { localStorage.setItem("caja-jsonbin-antes", old); setJb(null); }
           try { localStorage.removeItem("caja-sync-cache"); } catch (e) {}
           return;
         }
@@ -8818,7 +8824,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="mesc-t"><div><span><i class="in"></i>Entró</span><b class="mn">${esc(fmt(ing))}</b></div><div><span><i></i>Salió</span><b class="mn">${esc(fmt(gas))}</b></div></div>
       ${tot > 0 ? `<div class="mesc-l" aria-hidden="true"><i class="in" style="flex:${ing.toFixed(2)}"></i><i style="flex:${gas.toFixed(2)}"></i></div>` : ""}
       <div class="mesc-d" role="img" aria-label="Gasto de los últimos 7 días">${dias.map((x, i) => `<div class="${i === 6 ? "hoy" : ""}"><span><i style="height:${x.v ? Math.max(8, x.v / mx * 100).toFixed(1) : 0}%"></i></span><small>${i === 6 ? "Hoy" : "DLMMJVS"[x.d.getDay()]}</small></div>`).join("")}</div>
-      ${tot > 0 ? `<p class="mesc-p">${ing >= gas ? "Este mes te queda" : "Este mes gastaste de más"} <b class="mn">${esc(fmt(Math.abs(ing - gas)))}</b></p>` : ""}
+      ${ing > 0 ? `<p class="mesc-p">${ing >= gas ? "De lo que entró te queda" : "Salió más de lo que entró:"} <b class="mn">${esc(fmt(Math.abs(ing - gas)))}</b></p>` : ""}
       <p class="mesc-p">Gastaste <b class="mn">${esc(fmt(sem))}</b> en 7 días</p></section>`;
   }
   const FLE = '<svg class="fle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';

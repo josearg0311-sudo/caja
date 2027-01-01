@@ -32,6 +32,14 @@ test("CAJA", { concurrency: 4 }, async (t) => {
     p.acepta = false; await p.entra("b@prueba.pe"); A.match(p.dialogos.join(), /sesión anterior/); A.ok(!JSON.stringify(n.filas).includes("de-antes"));
     p.acepta = true; await p.menu("sincronizar"); await p.click("#sbJunta"); await p.waitForTimeout(2200); A.ok(JSON.stringify(n.filas["uid-b@prueba.pe"]).includes("de-antes")); A.deepEqual(p.errores, []);
   });
+  caso("la copia previa a restaurar y JSONBin tampoco pasan a la otra cuenta", async () => {
+    const n = C.nube(), p = await C.equipo(b, u, n); await p.cuenta("Yape", 100); await p.entra("a@prueba.pe");
+    await p.evaluate(() => localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: { ajustes: { cuentas: [{ id: "c1", nombre: "COPIA-DE-A", inicial: 1, moneda: "PEN" }] } } })));
+    await p.sale(); await p.evaluate(() => localStorage.setItem("caja-jsonbin", JSON.stringify({ key: "k", hdr: "X-Master-Key", bin: "de-A" }))); await p.reload(); await p.waitForTimeout(400);
+    n.filas["uid-b@prueba.pe"] = { version: 1, datos: { docs: { ajustes: { cuentas: [{ id: "cb", nombre: "Plin", inicial: 7, moneda: "PEN" }] } } } }; await p.entra("b@prueba.pe");
+    A.equal(await p.evaluate(() => localStorage.getItem("caja-pre-restore")), null); A.equal(await p.evaluate(() => localStorage.getItem("caja-jsonbin")), null); A.match(await p.innerText("#home"), /Plin/);
+    await p.sale(); await p.entra("a@prueba.pe"); A.match(await p.evaluate(() => localStorage.getItem("caja-pre-restore") || ""), /COPIA-DE-A/, "vuelve con su dueño");
+  });
   caso("dos equipos a la vez: se conservan los dos movimientos", async () => {
     const n = C.nube(), p = await C.equipo(b, u, n); await p.cuenta("Yape", 100); await p.entra("a@prueba.pe"); const q = await C.equipo(b, u, n); await q.entra("a@prueba.pe");
     await Promise.all([p.gasto(1, "uno"), q.gasto(2, "dos")]); await p.waitForTimeout(3500); const f = JSON.stringify(n.filas["uid-a@prueba.pe"]); A.ok(f.includes('"uno"') && f.includes('"dos"'));
