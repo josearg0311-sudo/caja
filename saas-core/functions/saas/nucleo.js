@@ -1,5 +1,6 @@
 // Lógica del servicio de licencias. Sin dependencias: corre en Deno (index.ts) y en Node (pruebas).
 const enc = new TextEncoder(), b64 = (x) => btoa(String.fromCharCode(...(typeof x === "string" ? enc.encode(x) : new Uint8Array(x)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const TIPOS = ["subscription_preapproval", "subscription_authorized_payment", "payment"];
 const PRODUCTOS = ["caja", "foco", "rr", "comando", "gym"];
 export class Falla extends Error { constructor(status, mensaje) { super(mensaje); this.status = status; } }
 
@@ -8,12 +9,12 @@ export async function firmar(llave, claims) {
   const a = b64(JSON.stringify({ alg: "ES256", typ: "JWT", kid: llave.kid })) + "." + b64(JSON.stringify(claims));
   return a + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, enc.encode(a)));
 }
-// x-signature: "ts=…,v1=…" → HMAC-SHA256 de "id:…;request-id:…;ts:…;"
+// x-signature: "ts=…,v1=…" → HMAC-SHA256 de "id:…;request-id:…;ts:…;" (igual que el SDK oficial: request-id se omite si no llegó)
 export async function firmaMP(secreto, { xSignature, xRequestId, dataId }) {
   const p = Object.fromEntries(String(xSignature || "").split(",").map((x) => x.split("=").map((y) => y.trim())));
-  if (!secreto || !p.ts || !/^[0-9a-f]{64}$/.test(p.v1 || "") || !xRequestId || !dataId) return false;
+  if (!secreto || !/^\d+$/.test(p.ts || "") || !/^[0-9a-f]{64}$/.test(p.v1 || "") || !dataId) return false;
   const k = await crypto.subtle.importKey("raw", enc.encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-  return crypto.subtle.verify("HMAC", k, Uint8Array.from(p.v1.match(/../g), (h) => parseInt(h, 16)), enc.encode(`id:${String(dataId).toLowerCase()};request-id:${xRequestId};ts:${p.ts};`));
+  return crypto.subtle.verify("HMAC", k, Uint8Array.from(p.v1.match(/../g), (h) => parseInt(h, 16)), enc.encode(`id:${String(dataId).toLowerCase()};${xRequestId ? `request-id:${xRequestId};` : ""}ts:${p.ts};`));
 }
 
 // adaptador de pasarela: lo único que conoce Mercado Pago
@@ -39,13 +40,13 @@ export function mercadoPago({ token, fetch: f = fetch }) {
   };
 }
 
-// dep: { rpc(nombre, args), usuario(token) → {iss, sub, correo}, pasarela, llave, horas, secretoWebhook, retorno, registrar(codigo) }
+// dep: { rpc(nombre, args), usuario(token) → {iss, sub, correo, productos}, pasarela, llave, horas, secretoWebhook, retorno, registrar(codigo) }
 export function servicio(dep) {
   const ahora = () => Math.floor(Date.now() / 1000), P = dep.pasarela;
   const producto = (x) => { if (!PRODUCTOS.includes(x)) throw new Falla(400, "Producto desconocido"); return x; };
   const aplicarSus = (s) => dep.rpc("saas_aplicar_suscripcion", { p_proveedor: P.nombre, p_id: s.id, p_ref: s.ref, p_estado: s.estado, p_importe: s.importe, p_moneda: s.moneda, p_proxima: s.proxima });
   const aplicarPago = (y, sus) => dep.rpc("saas_aplicar_pago", { p_proveedor: P.nombre, p_id: y.id, p_suscripcion: sus, p_estado: y.estado, p_importe: y.importe, p_moneda: y.moneda, p_pagado: y.pagado, p_actualizado: y.actualizado });
-  const ERR = { P0403: [403, "Tu cuenta está suspendida."], P0404: [404, "Ese plan ya no está disponible."], P0409: [409, "Ya tienes un plan activo."], P0429: [429, "Demasiados intentos. Prueba en una hora."] };
+  const ERR = { P0403: [403, "Tu cuenta está suspendida."], P0404: [404, "Ese plan ya no está disponible."], P0409: [409, "Ya tienes un plan activo."], P0425: [409, "Ya hay una compra en curso. Espera unos segundos."], P0429: [429, "Demasiados intentos. Prueba en una hora."] };
 
   async function licencia(u, prod) {
     const l = (await dep.rpc("saas_licencia", { p_iss: u.iss, p_sub: u.sub, p_producto: prod })) || { estado: "incomplete", acceso: "lectura" };
@@ -55,18 +56,29 @@ export function servicio(dep) {
   }
   async function comprar(u, prod, plan) {
     if (!/^[0-9a-f-]{36}$/.test(plan || "")) throw new Falla(400, "Plan inválido");
+    if (!u.correo) throw new Falla(400, "Tu cuenta necesita un correo para comprar.");
+    // nunca dos suscripciones cobrables: se consulta cada una y se cierra antes de abrir otra
+    for (const a of await dep.rpc("saas_abiertas", { p_iss: u.iss, p_sub: u.sub, p_producto: prod })) {
+      if (!["incomplete", "expired", "suspended"].includes(a.estado)) continue;   // vigente: lo rechaza saas_iniciar
+      const x = await P.suscripcion(a.id);
+      if (a.estado === "incomplete" && x.estado === "authorized") { await aplicarSus(x); throw new Falla(409, "Ya autorizaste un pago y se está confirmando."); }
+      if (x.estado !== "cancelled") await P.cancelar(a.id);
+      await aplicarSus(await P.suscripcion(a.id));
+    }
     const s = await dep.rpc("saas_iniciar", { p_iss: u.iss, p_sub: u.sub, p_producto: prod, p_plan: plan });
     const r = await P.crear(s, { correo: u.correo, titulo: `${prod.toUpperCase()} · plan ${s.periodo}`, retorno: dep.retorno[prod] });
     await aplicarSus(r.suscripcion); return { url: r.url };
   }
   async function cancelar(u, prod) {
-    const id = await dep.rpc("saas_vigente", { p_iss: u.iss, p_sub: u.sub, p_producto: prod }); if (!id) throw new Falla(404, "No tienes una suscripción que cancelar.");
-    await P.cancelar(id); await aplicarSus(await P.suscripcion(id)); return { ok: true };
+    const l = await dep.rpc("saas_abiertas", { p_iss: u.iss, p_sub: u.sub, p_producto: prod }); if (!l.length) throw new Falla(404, "No tienes una suscripción que cancelar.");
+    for (const { id } of l) { await P.cancelar(id); await aplicarSus(await P.suscripcion(id)); }   // todas: que no quede ninguna cobrando
+    return { ok: true };
   }
   // El aviso solo dice "mira este recurso". Lo que vale es lo que responde la pasarela al consultarla.
-  async function aviso({ dataId, tipo, cuerpo, xSignature, xRequestId }) {
+  async function aviso({ dataId, tipo, xSignature, xRequestId }) {
     if (!(await firmaMP(dep.secretoWebhook, { xSignature, xRequestId, dataId }))) throw new Falla(401, "Firma inválida");
-    const ev = String(cuerpo?.id || xRequestId) + ":" + tipo + ":" + dataId;
+    if (!TIPOS.includes(tipo)) return { ok: true, ignorado: true };
+    const ev = [dataId, tipo, xSignature.match(/ts=\s*(\d+)/)[1], xRequestId || ""].join(":");   // solo datos firmados (el tipo, de una lista cerrada)
     if (!(await dep.rpc("saas_evento", { p_proveedor: P.nombre, p_id: ev, p_tipo: String(tipo).slice(0, 60) }))) return { ok: true, repetido: true };
     const fin = (e) => dep.rpc("saas_evento_fin", { p_proveedor: P.nombre, p_id: ev, p_estado: e });
     try {
@@ -85,10 +97,11 @@ export function servicio(dep) {
     const J = (st, b) => new Response(JSON.stringify(b), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
     try {
       const cuerpo = req.method === "POST" ? await req.json().catch(() => ({})) : {};
-      if (ruta === "POST /webhook") return J(200, await aviso({ dataId: u.searchParams.get("data.id"), tipo: u.searchParams.get("type") || cuerpo.type, cuerpo, xSignature: req.headers.get("x-signature"), xRequestId: req.headers.get("x-request-id") }));
+      if (ruta === "POST /webhook") return J(200, await aviso({ dataId: u.searchParams.get("data.id"), tipo: u.searchParams.get("type") || cuerpo.type, xSignature: req.headers.get("x-signature"), xRequestId: req.headers.get("x-request-id") }));
       if (!["GET /licencia", "GET /planes", "POST /checkout", "POST /cancelar"].includes(ruta)) throw new Falla(404, "No existe");
       const quien = await dep.usuario((req.headers.get("authorization") || "").replace(/^Bearer /i, "")); if (!quien) throw new Falla(401, "Vuelve a entrar.");
       const prod = producto(req.method === "GET" ? u.searchParams.get("producto") : cuerpo.producto);
+      if (!quien.productos.includes(prod)) throw new Falla(403, "Esa cuenta no corresponde a este producto.");
       if (ruta === "GET /licencia") return J(200, await licencia(quien, prod));
       if (ruta === "GET /planes") return J(200, { planes: await dep.rpc("saas_planes", { p_producto: prod }) });
       if (ruta === "POST /checkout") return J(200, await comprar(quien, prod, cuerpo.plan));
@@ -101,7 +114,7 @@ export function servicio(dep) {
   };
 }
 
-// valida el token contra su propio emisor; solo emisores de la lista
+// valida el token contra su propio emisor. emisores: [{ iss, apikey, productos }]; cada emisor solo sirve para sus productos
 export function validador(emisores, f = fetch) {
   return async (token) => {
     let iss; try { iss = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).iss; } catch { return null; }
@@ -109,6 +122,6 @@ export function validador(emisores, f = fetch) {
     const r = await f(e.iss + "/user", { headers: { Authorization: "Bearer " + token, apikey: e.apikey } });
     if (r.status >= 500) throw new Falla(503, "No pudimos comprobar tu sesión.");
     if (!r.ok) return null;
-    const j = await r.json(); return j.id ? { iss, sub: j.id, correo: j.email } : null;
+    const j = await r.json(); return j.id ? { iss, sub: j.id, correo: j.email, productos: e.productos || [] } : null;
   };
 }

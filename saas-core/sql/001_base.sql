@@ -80,15 +80,17 @@ declare c uuid; p saas.plans; s saas.subscriptions; prueba int; begin
   if not found then raise exception 'plan no disponible' using errcode = 'P0404'; end if;
   if exists (select 1 from saas.entitlements where account_id = c and product_key = p_producto and total and not cancela) then raise exception 'ya tiene un plan' using errcode = 'P0409'; end if;
   if (select count(*) from saas.subscriptions where account_id = c and creado > now() - interval '1 hour') >= 5 then raise exception 'demasiados intentos' using errcode = 'P0429'; end if;
+  -- otra compra de esta cuenta se está creando en este momento (doble toque, dos pestañas)
+  if exists (select 1 from saas.subscriptions where account_id = c and product_key = p_producto and external_id is null and creado > now() - interval '30 seconds') then raise exception 'compra en curso' using errcode = 'P0425'; end if;
   -- una sola prueba gratis por cuenta y producto
   prueba := case when exists (select 1 from saas.subscriptions where account_id = c and product_key = p_producto and prueba_fin is not null) then 0 else p.prueba_dias end;
   insert into saas.subscriptions (account_id, product_key, plan_id, periodo, moneda, importe, prueba_dias) values (c, p_producto, p.id, p.periodo, p.moneda, p.importe, prueba) returning * into s;
   return to_jsonb(s); end $$;
 
--- suscripción vigente del usuario, para cancelarla en la pasarela
-create function public.saas_vigente(p_iss text, p_sub text, p_producto text) returns text language sql stable security definer set search_path = '' as $$
-  select e.external_id from saas.app_identities i join saas.estado_suscripciones e on e.account_id = i.account_id
-  where i.issuer = p_iss and i.subject = p_sub and e.product_key = p_producto and e.estado_proveedor in ('authorized','paused') order by e.creado desc limit 1 $$;
+-- suscripciones que la pasarela todavía podría cobrar: se cierran antes de abrir otra y al cancelar
+create function public.saas_abiertas(p_iss text, p_sub text, p_producto text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', e.external_id, 'estado', e.estado) order by e.creado desc), '[]') from saas.app_identities i join saas.estado_suscripciones e on e.account_id = i.account_id
+  where i.issuer = p_iss and i.subject = p_sub and e.product_key = p_producto and e.external_id is not null and e.estado_proveedor <> 'cancelled' $$;
 
 create function public.saas_evento(p_proveedor text, p_id text, p_tipo text) returns boolean language plpgsql security definer set search_path = '' as $$
 declare e text; begin   -- true: hay que procesarlo
