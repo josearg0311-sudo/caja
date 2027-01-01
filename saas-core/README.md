@@ -1,0 +1,55 @@
+# saas-core: licencias y suscripciones (propuesta)
+
+**No está desplegado.** Nada de esto se aplicó en Supabase ni se probó con Mercado Pago real. Cuando existan más productos conviene moverlo a su propio repositorio; aquí sirve para revisar y probar el piloto CAJA.
+
+## Qué hay
+- `sql/001_base.sql`: esquema `saas` (productos, planes, cuentas, identidades, suscripciones, pagos, accesos, avisos, auditoría). Cerrado a la API.
+- `sql/002_caja_exige_plan.sql`: la nube de CAJA rechaza guardar sin plan (402). Se aplica al final.
+- `functions/saas`: `GET /licencia`, `GET /planes`, `POST /checkout`, `POST /cancelar`, `POST /webhook`.
+- `pruebas`: Postgres real, con Mercado Pago y Auth simulados.
+
+## Dónde instalarlo
+En el proyecto Supabase que comparten CAJA, FOCO y GYM, en su propio esquema. Así `caja_datos` puede comprobar el plan en la misma base. R&R, que usa otro proyecto, se suma agregando su emisor a `SAAS_EMISORES`; sus usuarios no se enlazan por correo.
+
+## Cómo decide
+El estado se calcula a partir de los pagos confirmados, no se va sumando. Por eso un aviso repetido o fuera de orden no regala ni quita tiempo. El aviso solo indica qué recurso consultar: vale lo que responde Mercado Pago, y el importe y la moneda deben ser los que aceptó el cliente.
+
+| Estado | Cuándo | Acceso |
+|---|---|---|
+| `incomplete` | sin pago confirmado | lectura |
+| `trialing` | prueba autorizada y vigente, una por cuenta y producto | total |
+| `active` | pago vigente | total |
+| `past_due` | venció y está en gracia (`products.gracia_dias`) | total |
+| `canceled` | canceló y aún tiene tiempo pagado | total |
+| `expired` | se acabó el tiempo o la gracia | lectura |
+| `suspended` | devolución o contracargo, o cuenta bloqueada | lectura |
+
+La gracia debe ser de al menos unos días: el cobro de la renovación no llega en el mismo instante en que vence el periodo.
+
+## Variables de la función (solo en secretos del backend)
+`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `LICENCIA_LLAVE_PRIVADA` (JWK P-256 con `kid`), `LICENCIA_HORAS` (72 si falta), `SAAS_EMISORES` (`[{"iss","apikey"}]`), `SAAS_ORIGENES` (`["https://…"]`), `SAAS_RETORNO` (`{"caja":"https://…/caja/?a=plan&pago=ok"}`). `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase.
+
+## Orden de encendido
+1. Proyecto Supabase de prueba y credenciales de prueba de Mercado Pago.
+2. `001_base.sql`; desplegar `saas` con `verify_jwt = false`; cargar secretos.
+3. Crear planes de prueba con `activo = true` y definir la gracia.
+4. Acceso del propietario, desde el editor SQL, con el id verificado de Auth (no el correo):
+   `select saas.dar_acceso_propietario('https://<proyecto>.supabase.co/auth/v1', '<uuid>', array['caja','foco','rr','comando','gym'], '<quién lo hace>');`
+5. En CAJA: `LIC.url`, `LIC.claves` (llave pública) y `LIC.modo = "on"`.
+6. Comprar, usar, cancelar, dejar vencer y volver a pagar.
+7. Repetir en producción y, al final, `002_caja_exige_plan.sql`.
+
+## Por comprobar en sandbox
+- **Firma de los avisos de suscripción.** Una página oficial de Mercado Pago dice que configurar webhooks desde el panel no está disponible para Suscripciones. Si esos avisos llegan sin `x-signature`, el servicio los rechaza con 401 y hay que resolverlo antes de vender.
+- Campos exactos de `authorized_payments` y de `free_trial` al crear sin plan asociado.
+- Que el plan anual (`frequency: 12`, `months`) se acepte en Perú.
+- Que `index.ts` arranque en Supabase: las pruebas corren `nucleo.js` en Node, no la función desplegada.
+
+## Falta
+Conciliación diaria con la pasarela, alertas, avisos por correo antes de renovar o terminar la prueba, historial de pagos en la app, borrado de cuenta, límite general de peticiones y roles de estudio para R&R.
+
+## Revertir
+Poner `LIC.modo = "off"`, aplicar `002_caja_exige_plan.down.sql` y, solo si no hubo ventas o ya se exportó el esquema, `001_base.down.sql`. No toca los datos de CAJA.
+
+## Pruebas
+`PGURL=postgres://…/base_vacia node --test saas-core/pruebas/saas.test.mjs` (crea roles y esquemas: usar una base desechable).
