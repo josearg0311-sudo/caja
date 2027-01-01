@@ -1,6 +1,6 @@
 // PGURL=postgres://…/base_vacia node --test saas-core/pruebas/saas.test.mjs     Mercado Pago y Auth simulados; Postgres real.
 import { test, before } from "node:test"; import A from "node:assert/strict"; import { execFileSync } from "node:child_process"; import { createHmac, webcrypto as wc, randomUUID } from "node:crypto"; import { createRequire } from "node:module";
-import { servicio, mercadoPago, validador, firmaMP } from "../functions/saas/nucleo.js";
+import { servicio, mercadoPago, validador, firmaMP } from "../functions/_shared/nucleo.js";
 const lic = createRequire(import.meta.url)("../../licencia.js"), D = new URL("..", import.meta.url).pathname, ISS = "https://auth.prueba/auth/v1", RR = "https://rr.prueba/auth/v1", SEC = "secreto-de-prueba";
 const psql = (q, ...x) => { try { return execFileSync("psql", [process.env.PGURL, "-XqtA", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", ...x, ...(q ? ["-c", q] : [])], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch (e) { throw Object.assign(new Error(e.stderr), { code: (/ERROR:\s+(\w{5}):/.exec(e.stderr) || [])[1] }); } };
 const lit = (v) => (v === null || v === undefined ? "null" : "'" + String(v).replace(/'/g, "''") + "'");

@@ -97,6 +97,7 @@ export function servicio(dep) {
     const J = (st, b) => new Response(JSON.stringify(b), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
     try {
       const cuerpo = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+      if (dep.rutas === "usuario" ? ruta === "POST /webhook" : dep.rutas === "webhook" && ruta !== "POST /webhook") throw new Falla(404, "No existe");
       if (ruta === "POST /webhook") return J(200, await aviso({ dataId: u.searchParams.get("data.id"), tipo: u.searchParams.get("type") || cuerpo.type, xSignature: req.headers.get("x-signature"), xRequestId: req.headers.get("x-request-id") }));
       if (!["GET /licencia", "GET /planes", "POST /checkout", "POST /cancelar"].includes(ruta)) throw new Falla(404, "No existe");
       const quien = await dep.usuario((req.headers.get("authorization") || "").replace(/^Bearer /i, "")); if (!quien) throw new Falla(401, "Vuelve a entrar.");
@@ -120,7 +121,7 @@ export function validador(emisores, f = fetch) {
     let iss; try { iss = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).iss; } catch { return null; }
     const e = emisores.find((x) => x.iss === iss); if (!e) return null;
     const r = await f(e.iss + "/user", { headers: { Authorization: "Bearer " + token, apikey: e.apikey } });
-    if (r.status >= 500) throw new Falla(503, "No pudimos comprobar tu sesión.");
+    if (r.status >= 500 || r.status === 429) throw new Falla(503, "No pudimos comprobar tu sesión.");
     if (!r.ok) return null;
     const j = await r.json(); return j.id ? { iss, sub: j.id, correo: j.email, productos: e.productos || [] } : null;
   };

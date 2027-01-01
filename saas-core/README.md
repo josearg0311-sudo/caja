@@ -5,13 +5,14 @@
 ## Qué hay
 - `sql/001_base.sql`: esquema `saas` (productos, planes, cuentas, identidades, suscripciones, pagos, accesos, avisos, auditoría). Cerrado a la API.
 - `sql/002_caja_exige_plan.sql`: la nube de CAJA rechaza guardar sin plan (402). Se aplica al final.
-- `functions/saas`: `GET /licencia`, `GET /planes`, `POST /checkout`, `POST /cancelar`, `POST /webhook`.
+- `functions/saas`: `GET /licencia`, `GET /planes`, `POST /checkout`, `POST /cancelar`. Con `verify_jwt = true`, y además el código valida el token contra Auth.
+- `functions/saas-webhook`: solo `POST /webhook`. Es la única con `verify_jwt = false` y exige la firma de Mercado Pago. El ajuste va por función en `config.toml`, nunca global.
 - `pruebas`: Postgres real, con Mercado Pago y Auth simulados.
 
 ## Dónde instalarlo
 En el proyecto Supabase que comparten CAJA, FOCO y GYM, en su propio esquema. Así `caja_datos` puede comprobar el plan en la misma base. R&R, que usa otro proyecto, se suma agregando su emisor a `SAAS_EMISORES` con `"productos":["rr"]`; sus usuarios no se enlazan por correo. Cada emisor solo sirve para sus productos: una sesión de R&R no abre ni compra CAJA, y al revés.
 
-La app de R&R todavía no consulta este servicio. Falta conectarla y definir cómo se suman los miembros del estudio a la cuenta que paga (la base ya admite varias identidades por cuenta).
+**R&R y `verify_jwt`:** Supabase rechaza en `saas` los tokens de otro proyecto. Para R&R hará falta una función de entrada propia que valide su token; no se debe apagar `verify_jwt` en `saas`. La app de R&R todavía no consulta este servicio. Falta también conectarla y definir cómo se suman los miembros del estudio a la cuenta que paga (la base ya admite varias identidades por cuenta).
 
 ## Cómo decide
 El estado se calcula a partir de los pagos confirmados, no se va sumando. Por eso un aviso repetido o fuera de orden no regala ni quita tiempo. El aviso solo indica qué recurso consultar: vale lo que responde Mercado Pago, y el importe y la moneda deben ser los que aceptó el cliente.
@@ -32,8 +33,8 @@ La gracia debe ser de al menos unos días: el cobro de la renovación no llega e
 `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `LICENCIA_LLAVE_PRIVADA` (JWK P-256 con `kid`), `LICENCIA_HORAS` (72 si falta), `SAAS_EMISORES` (`[{"iss","apikey","productos":["caja","foco","gym","comando"]},{"iss","apikey","productos":["rr"]}]`), `SAAS_ORIGENES` (`["https://…"]`), `SAAS_RETORNO` (`{"caja":"https://…/caja/?a=plan&pago=ok"}`). `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase.
 
 ## Orden de encendido
-1. Proyecto Supabase de prueba y credenciales de prueba de Mercado Pago.
-2. `001_base.sql`; desplegar `saas` con `verify_jwt = false`; cargar secretos.
+1. Proyecto Supabase de prueba. En Mercado Pago, dos cuentas de prueba del mismo país (vendedora y compradora) y el Access Token de la aplicación de la **vendedora de prueba**.
+2. `001_base.sql`; desplegar `saas` (`verify_jwt = true`) y `saas-webhook` (`verify_jwt = false`) con `config.toml`; cargar secretos.
 3. Crear planes de prueba con `activo = true` y definir la gracia.
 4. Acceso del propietario, desde el editor SQL, con el id verificado de Auth (no el correo):
    `select saas.dar_acceso_propietario('https://<proyecto>.supabase.co/auth/v1', '<uuid>', array['caja','foco','comando','gym'], '<quién lo hace>');`
