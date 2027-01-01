@@ -22,3 +22,27 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.14.1
       - run: npx playwright install --with-deps chromium
       - run: node --test --test-concurrency=2 pruebas/*.test.js
+  saas-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: saas
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGURL: postgres://postgres@127.0.0.1:5432/saas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock deno@2.9.10
+      - run: curl -sSfL https://github.com/PostgREST/postgrest/releases/download/v12.2.12/postgrest-v12.2.12-linux-static-x86-64.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+      - run: node --test saas-core/pruebas/saas.test.mjs
+      - run: POSTGREST="$RUNNER_TEMP/postgrest" DENO="$PWD/node_modules/.bin/deno" node --test saas-core/pruebas/http.test.mjs

@@ -1,0 +1,6 @@
+# Fragmento para supabase/config.toml del proyecto donde se despliegue.
+[functions.saas]
+verify_jwt = true
+
+[functions.saas-webhook]
+verify_jwt = false   # público, pero sin x-signature válida responde 401
