@@ -3,6 +3,7 @@
 Listo para copiar. Nada está publicado ni programado.
 
 - **[ENLACE]** es la dirección de la página. Cuando la publiques será `https://josearg0311-sudo.github.io/caja/presentacion/`. Agrega `#demo` para abrir directo en la demostración.
+- Los textos marcados con ✋ esperan tu aprobación: ver [TEXTOS-PENDIENTES.md](TEXTOS-PENDIENTES.md). No los uses todavía.
 - Los textos marcados con 🔒 hablan de inscribirse. Úsalos solo cuando las inscripciones estén abiertas (ver [PRIVACIDAD.md](PRIVACIDAD.md)).
 - No uses testimonios, número de usuarios ni resultados hasta tenerlos y contar con permiso de quien los dijo.
 
@@ -48,13 +49,13 @@ Listo para copiar. Nada está publicado ni programado.
 > Mira cómo funciona: [ENLACE]
 
 **4. Celular y computadora** · `piezas/facebook-4-equipos.jpg`
-> Anotas en el celular cuando pagas. Revisas el mes en la computadora, con calma.
+> Para anotar algo rápido, el celular. Para revisar el mes con calma, la computadora.
 >
-> CAJA funciona en los dos. Si entras con tu correo, ves lo mismo en ambos. Si no, tus datos se quedan en tu equipo.
+> CAJA funciona en los dos, con un diseño para cada pantalla. Lo que anotas se guarda en el equipo que usas.
 >
 > [ENLACE]
 
-**5. Sin claves del banco** · `piezas/facebook-5-claves.jpg`
+**5. Sin claves del banco** ✋ · `piezas/facebook-5-claves.jpg`
 > CAJA no te pide la clave de tu banco. Ni la de Yape. Ni tu DNI.
 >
 > No se conecta a tus cuentas y no puede mover tu dinero: tú anotas lo que entra y lo que sale.
@@ -83,7 +84,7 @@ Listo para copiar. Nada está publicado ni programado.
 > No siempre acierta: depende de la foto. Por eso nada se registra hasta que lo revisas.
 > #voucher #controldegastos #Perú
 
-**5** 🔒 · `piezas/instagram-5-beta.jpg`
+**5** 🔒 ✋ · `piezas/instagram-5-beta.jpg`
 > Buscamos a 10 personas para probar CAJA durante cuatro semanas y decirnos qué le falta.
 > Es gratis. No pedimos datos bancarios ni documento de identidad. Para opinar no tienes que mostrar tus movimientos.
 > Cómo participar: enlace en la biografía.
@@ -145,9 +146,9 @@ Son propuestas: no hay campañas creadas ni presupuesto definido. Meta no permit
 | B | La suma completa | Yape, banco y efectivo, juntos | Un solo total, en soles y dólares. Mira cómo funciona CAJA. | `instagram-2-total` | Más información → inicio |
 | C | Rapidez | Un gasto anotado en segundos | Con teclado, con un mensaje o con la foto de un voucher. | Video 3 | Más información → `#demo` |
 | D | Confianza | Sin claves del banco | CAJA no se conecta a cuentas bancarias ni pide claves. Cada persona anota sus propios movimientos. | `facebook-5-claves` | Más información → inicio |
-| E 🔒 | Beta | 10 cupos para probar CAJA | Programa beta gratuito de cuatro semanas. Sin pagos ni datos bancarios. | `instagram-5-beta` | Más información → `#beta` |
+| E 🔒 ✋ | Beta | 10 cupos para probar CAJA | Programa beta gratuito de cuatro semanas. Sin pagos ni datos bancarios. | `instagram-5-beta` | Más información → `#beta` |
 
-**Cómo probarlos.** Primero A contra B, con el mismo público y el mismo gasto, durante al menos cuatro días. Conserva la que consiga más visitas a la página por sol gastado. Decide el tope de gasto antes de empezar. Una campaña con pocos clics no permite elegir una ganadora.
+**Cómo probarlos.** Primero A contra B, con el mismo público y el mismo gasto, durante al menos cuatro días. Conserva la que consiga más clics en el enlace por sol gastado. Son los clics que muestra cada red: la página no cuenta visitas ni sabe quién usó la demostración. Decide el tope de gasto antes de empezar. Una campaña con pocos clics no permite elegir una ganadora.
 
 ## Mensajes para presentar CAJA
 
@@ -159,13 +160,13 @@ Escribe solo a personas que conoces o que te escribieron primero. Un mensaje, y 
 **A alguien con un negocio pequeño**
 > Hola, [nombre]. ¿Cómo llevas hoy lo que entra y lo que sale del negocio? Estoy preparando CAJA y quiero entender eso antes de lanzarla. No vendo nada todavía. Si te animas, te muestro la demostración en 10 minutos. No emite boletas ni reemplaza al contador: sirve para llevar tus entradas y salidas.
 
-**Respuesta a «¿cuánto cuesta?»**
+**Respuesta a «¿cuánto cuesta?»** ✋
 > Hoy no está a la venta y el programa beta es gratuito. Si más adelante hay planes, avisaré las condiciones antes de cobrar nada.
 
 **Respuesta a «¿es seguro?»**
-> CAJA no se conecta a tu banco ni te pide claves, así que no puede mover tu dinero. Lo que anotas se guarda en tu equipo. Solo si entras con tu correo para sincronizar se guarda también en la nube.
+> CAJA no se conecta a tu banco ni te pide claves, así que no puede mover tu dinero. Lo que anotas se guarda en tu equipo. La sincronización entre equipos es opcional y guarda una copia en la nube; todavía no la ofrezco porque falta su aviso de privacidad.
 
-**Invitación a la beta** 🔒
+**Invitación a la beta** 🔒 ✋
 > Hola, [nombre]. Busco a 10 personas para usar CAJA durante cuatro semanas y contarme qué les sirve y qué no. Es gratis, puedes dejarlo cuando quieras y no necesito ver tus movimientos. Aquí está cómo funciona y qué datos te pediría: [ENLACE]#beta
 
 **Recordatorio único**

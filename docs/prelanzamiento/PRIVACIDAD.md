@@ -6,7 +6,9 @@
 
 Para pedir un correo o un teléfono hace falta decir antes quién es el responsable, para qué se usará, dónde se guarda y cómo se ejercen los derechos. Esos datos solo los puedes dar tú. No los inventé.
 
-La página lo hace cumplir: el botón «Pedir acceso anticipado» aparece solo si se configuran **los dos** enlaces, el del formulario y el del aviso. Si falta uno, dice que las inscripciones no están abiertas.
+La página lo hace cumplir: el botón «Pedir acceso anticipado» aparece solo si se configuran **los dos** enlaces, el del formulario y el del aviso. Si falta uno, dice que las inscripciones no están abiertas y que falta el aviso.
+
+Por el mismo motivo, la página tampoco invita a sincronizar ni enlaza a la aplicación, donde se puede crear una cuenta. Cuando la aplicación tenga su aviso aprobado, esa invitación se puede volver a poner.
 
 ## Lo que falta que decidas
 

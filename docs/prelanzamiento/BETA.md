@@ -58,7 +58,7 @@ Pide cada tarea sin explicar cómo se hace. Si pasan 2 minutos sin avance, ayuda
 5. Encuentra el pago de la botica.
 6. Dime cuánto puedes gastar hoy y explícame de dónde sale ese número.
 7. Descarga un respaldo.
-8. Si usas computadora, abre ahí los mismos datos.
+8. Si usas computadora, abre ahí los mismos datos. Solo cuando esté aprobado el aviso de privacidad de la aplicación, porque requiere sincronizar.
 
 Anota para cada tarea: la logró sola, la logró con ayuda o no la logró, el tiempo y la frase textual que dijo al trabarse.
 
@@ -109,7 +109,7 @@ Diez personas muestran problemas y patrones. No alcanzan para calcular porcentaj
 **Bienvenida**
 > Hola, [nombre]. Gracias por probar CAJA. Tu código es [B00]. Esta semana crea tus cuentas, anota tres días y descarga un respaldo desde Menú → Respaldo. CAJA está en pruebas: no la uses como tu único registro. Si algo falla, cuéntame qué intentabas hacer. No me mandes capturas con tus montos.
 
-**Cierre**
+**Cierre** ✋ *(CAJA no tiene una función para borrar la cuenta: no lo envíes hasta decidir en [TEXTOS-PENDIENTES.md](TEXTOS-PENDIENTES.md))*
 > Hola, [nombre]. Terminó la beta. Gracias por tu tiempo. Tus datos en CAJA siguen siendo tuyos: puedes seguir usándola, descargarlos o pedir que borremos tu cuenta. Borraré tu contacto el [fecha], salvo que quieras que te avise del lanzamiento. ¿Sí o no?
 
 **A quien no entró**

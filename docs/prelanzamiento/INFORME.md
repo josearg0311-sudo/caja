@@ -24,6 +24,25 @@ Los botones principales son «Conocer CAJA» y «Probar demostración». Present
 
 **No guarda ni envía nada.** La página tiene bloqueada toda conexión de salida y el envío de formularios. Una prueba coloca datos en el almacenamiento de CAJA, usa la demostración completa y comprueba que no cambiaron.
 
+## Correcciones de la revisión
+
+Cada una tiene una prueba que fallaba con la versión anterior.
+
+| | Antes | Ahora |
+|---|---|---|
+| 1 | La página invitaba a entrar con el correo y enlazaba a la aplicación | Sin invitación ni enlace mientras falte el aviso de privacidad |
+| 2 | `1,500` se guardaba como S/ 1.50 | Son S/ 1,500.00. Un monto dudoso, como `1.500`, no se guarda y se pide aclararlo |
+| 3 | En el celular, «Probar demostración» mostraba la lista de pasos | La demostración completa queda a la vista, lista para usar |
+| 4 | «Con aviso el día que tocan» | Dice qué requiere un aviso: sincronización, permiso, navegador compatible e instalación en iPhone |
+| 5 | «2 menús de 15» anotaba S/ 2 | Si hay duda, pregunta y no anota. Si no se dijo la cuenta, avisa que usó Yape |
+| 6 | Cifras y botón partidos en pantallas angostas | Cada cifra en una línea, desde 320 px |
+| 7 | No se podía escribir el monto y Tab salía de la ventana | Se escribe, Enter guarda, Tab se queda y el foco vuelve a su lugar |
+| 8 | El paso seguía marcado tras deshacer | La marca depende de lo que está registrado |
+| 9 | Se elegía participantes antes de cerrar las inscripciones | Cierre el 20, elección el 21. El inicio exige la lista de la beta |
+| 10 | Comparaba anuncios por visitas | Los compara por clics |
+
+La interpretación de mensajes de la demostración es una versión simplificada, distinta de la que usa la aplicación.
+
 ## Comprobado
 
 | Prueba | Resultado |
@@ -32,9 +51,10 @@ Los botones principales son «Conocer CAJA» y «Probar demostración». Present
 | No toca datos de CAJA, no guarda y no envía | Pasa |
 | Inscripciones cerradas si falta el formulario o el aviso de privacidad | Pasa |
 | 360, 390, 768, 1280 y 1600 px: sin desborde, con imágenes completas | Pasa |
+| La aplicación real descarga el respaldo, el Excel y el PDF (con datos ficticios) | Pasa, a mano |
 | Accesibilidad automática (WCAG 2.1 A y AA) y uso con teclado | Pasa |
 
-Son 12 pruebas en `pruebas/presentacion.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
+Son 12 pruebas en `pruebas/presentacion.test.js` y 26 en `pruebas/presentacion-correcciones.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
 
 ## Lo que no cambia
 
@@ -44,6 +64,7 @@ Hay un cambio fuera de la página: el programa que publica el sitio ahora deja f
 
 ## Antes de publicar
 
+0. **Hay frases que esperan tu aprobación:** [TEXTOS-PENDIENTES.md](TEXTOS-PENDIENTES.md).
 1. **Habrá dos páginas de presentación, por decisión del propietario.** `conoce.html` (PR 1) se abre desde la aplicación. `presentacion/` es la de esta campaña: usa siempre esta en redes y anuncios. Si cambia una función o una condición, hay que actualizar las dos.
 2. **Este repositorio es público.** El contenido y el plan de la beta se pueden leer en GitHub desde que se subió la rama.
 3. **Inscripciones.** Siguen cerradas hasta que completes y apruebes [PRIVACIDAD.md](PRIVACIDAD.md).

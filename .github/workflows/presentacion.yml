@@ -2,7 +2,7 @@
 name: Página comercial
 on:
   pull_request:
-    paths: ["presentacion/**", "pruebas/presentacion.test.js", "letra/**", ".github/workflows/presentacion.yml"]
+    paths: ["presentacion/**", "pruebas/presentacion*.test.js", "docs/prelanzamiento/**", "letra/**", ".github/workflows/presentacion.yml"]
 permissions:
   contents: read
 jobs:
@@ -18,4 +18,4 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0 axe-core@4.14.1
       - run: npx playwright install --with-deps chromium
-      - run: node --test pruebas/presentacion.test.js
+      - run: node --test pruebas/presentacion.test.js pruebas/presentacion-correcciones.test.js
