@@ -21,7 +21,7 @@ test("CAJA", { concurrency: 4 }, async (t) => {
   });
   caso("dos cuentas en un equipo no se mezclan, y cada una recupera lo suyo", async () => {
     const n = C.nube(), p = await C.equipo(b, u, n); await p.cuenta("Yape", 100); await p.gasto(20, "cosa-de-A"); await p.entra("a@prueba.pe"); await p.sale();
-    A.ok((await p.local()).includes("cosa-de-A"), "al cerrar sesión los datos siguen en el equipo");
+    A.ok(!(await p.local()).includes("cosa-de-A")); A.ok((await p.evaluate(() => localStorage.getItem("caja-v5-de-uid-a@prueba.pe"))).includes("cosa-de-A"), "al cerrar sesión los datos siguen en el equipo, aparte");
     await p.entra("b@prueba.pe"); await p.waitForTimeout(1500);
     A.ok(!JSON.stringify(n.filas["uid-b@prueba.pe"] || {}).includes("cosa-de-A")); A.ok(!(await p.innerText("#home")).includes("cosa-de-A"));
     await p.cuenta("Plin", 7); await p.gasto(3, "cosa-de-B"); await p.waitForTimeout(1800); await p.sale(); await p.entra("a@prueba.pe"); await p.waitForTimeout(1500);
@@ -29,8 +29,8 @@ test("CAJA", { concurrency: 4 }, async (t) => {
   });
   caso("sesión de una versión anterior: pregunta, aparta y permite recuperar", async () => {
     const n = C.nube(), p = await C.equipo(b, u, n); await p.cuenta("Yape", 100); await p.gasto(20, "de-antes"); await p.evaluate(() => localStorage.setItem("caja-v5-antes-desconectar", "{}"));
-    p.acepta = false; await p.entra("b@prueba.pe"); A.match(p.dialogos.join(), /sesión anterior/); A.ok(!JSON.stringify(n.filas).includes("de-antes"));
-    p.acepta = true; await p.menu("sincronizar"); await p.click("#sbJunta"); await p.waitForTimeout(2200); A.ok(JSON.stringify(n.filas["uid-b@prueba.pe"]).includes("de-antes")); A.deepEqual(p.errores, []);
+    p.mio = false; await p.entra("b@prueba.pe"); A.match(p.pregunto, /1 movimiento y 1 cuenta/); A.ok(!JSON.stringify(n.filas).includes("de-antes"));
+    await p.menu("sincronizar"); await p.click("[data-sinc]"); await p.waitForTimeout(2200); A.ok(JSON.stringify(n.filas["uid-b@prueba.pe"]).includes("de-antes")); A.deepEqual(p.errores, []);
   });
   caso("la copia previa a restaurar y JSONBin tampoco pasan a la otra cuenta", async () => {
     const n = C.nube(), p = await C.equipo(b, u, n); await p.cuenta("Yape", 100); await p.entra("a@prueba.pe");

@@ -4930,7 +4930,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // chat notes keep exactly the same format, and older versions simply ignore these docs.
   // The local copy in IndexedDB "caja-fotos" is never changed: the cloud is a second copy.
   let fotoBins = {}, fotoIdx = null, fcFails = 0, fcScanned = false;
-  const fcOn = () => { if (!fotoIdx) return false; if (getSb()) return true; let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key); };
+  const fcOn = () => { if (!fotoIdx || sbProv) return false; if (getSb()) return true; let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key); };
   // in Supabase mode only copies already in Supabase count (an old JSONBin copy is uploaded again)
   const fcHas = (k) => !!fotoBins[k] && (!getSb() || /^sb:/.test(fotoBins[k]));
   const sbFotoPath = (key) => `${getSb().uid}/${String(key).replace(/[^\w.-]/g, "_")}.json`;
@@ -4979,6 +4979,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const fotoKeysInUse = () => { const ks = new Set(); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
   // photos this device has that aren't in the cloud yet (also the ones from before this version)
   async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
+  async function fcFaltan() { let n = 0; if (fcOn()) for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) n++; return n; }
   const fcState = { err: "" };
   function paintFc() { const el = $("fcStat"); if (el) fcStatText().then((t) => { el.textContent = t; }).catch(() => {}); }
   async function fcStatText() {
@@ -7192,6 +7193,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     } catch (e) {}
     loadActive();
     const persist = () => {
+      if (leeSb()) return sbCambio();      // en otra pestaña ya entró alguien: esta se pone al día sin escribir encima
       syncActive();
       const out = {};
       for (const [id, d] of Object.entries(data)) { out[id] = { ...ajDoc(d), movs: d.movs.map((m) => ({ id: m.id, ...movDoc(m) })) }; if (d.notas && d.notas.length) out[id].notas = d.notas.map((n) => ({ id: n.id, ...notaDoc(n) })); }
@@ -7213,6 +7215,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (ls && ls.length) libros = ls;
         data = d; loadActive(); persist(); render();
       },
+      async sumar(docs) { return this.replaceAll(juntar(localDocs(), docs)); },
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
@@ -7231,12 +7234,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // localStorage es común a todas las pestañas, pero cada una trabaja solo con la cuenta con la que se abrió (sbPag).
   // Si en otra pestaña se cambia de cuenta, aquí la sesión deja de valer al instante y la página se recarga.
   let sbPag = (leeSb() || {}).uid || "";
-  const getSb = () => { const s = leeSb(); return s && s.uid === sbPag ? s : null; };
+  let sbProv = null;      // mientras se entra, la sesión vive solo aquí: se guarda cuando los datos ya están a salvo
+  const getSb = () => { if (sbProv) return sbProv; const s = leeSb(); return s && s.uid === sbPag ? s : null; };
   const sbCambio = () => { if (((leeSb() || {}).uid || "") !== sbPag) location.reload(); };
   addEventListener("storage", (e) => { if (e.key === SB_LS || e.key === null) sbCambio(); });
   for (const ev of ["pageshow", "focus"]) addEventListener(ev, sbCambio);      // una pestaña congelada no recibe «storage»
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sbCambio(); });
-  const setSb = (s) => { sbPag = (s && s.uid) || ""; try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
+  const setSb = (s) => { if (sbProv && s) { sbProv = s; return; } sbPag = (s && s.uid) || ""; try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
   const sbErr = (status, j, t) => { const e = new Error(String((j && (j.error_description || j.msg || j.message || j.error)) || t || "Supabase " + status)); e.status = status; e.code = (j && (j.error_code || j.code)) || ""; return e; };
   async function sbAuth(path, body, tk) {
     let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", keepalive: !!tk, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(tk ? { Authorization: "Bearer " + tk } : {}) }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
@@ -7379,15 +7383,25 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return out;
   }
+  // aplica cambios pendientes sobre una copia de la nube. `viejos`: vienen de una sesión guardada aparte, así que no pisan una edición posterior
+  function conOps(docs, ops, viejos) {
+    const next = { ...docs };
+    for (const o of ops) {
+      if (o.del) delete next[o.id];
+      else if (viejos && o.v && o.v.kind === "mov" && ((next[o.id] || {}).ed || 0) > (o.v.ed || 0)) continue;
+      else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v;
+    }
+    return next;
+  }
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
     try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
-    const cache = () => { if (cfg.sb && !getSb()) return; try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) { if (pending.length && navigator.onLine === false) sinEspacio(); } };
+    syncInfo.pend = pending.length;
+    const cache = () => { if (cfg.sb && !getSb()) return sumaAparte(cfg.bin.slice(3), pending); try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) { if (pending.length && navigator.onLine === false) sinEspacio(); } };
     // another CAJA window saved: keep its unsent changes too (sending the same change twice is harmless)
-    window.addEventListener("storage", (e) => {
-      if (e.key !== "caja-sync-cache" || !e.newValue) return;
+    const recibe = (txt) => {
       try {
-        const c = JSON.parse(e.newValue); if (!c || c.bin !== cfg.bin) return;
+        const c = JSON.parse(txt); if (!c || c.bin !== cfg.bin) return;
         let changed = false;
         if ((c.version || 0) > version) {
           docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; changed = true;
@@ -7398,7 +7412,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         for (const o of Array.isArray(c.pending) ? c.pending : []) if (o && typeof o.id === "string" && !mine.has(o.id)) { pending.push(o); mine.add(o.id); changed = true; }
         if (changed) { syncInfo.pend = pending.length; emit(); if (pending.length) flush(); }
       } catch (er) {}
-    });
+    };
+    window.addEventListener("storage", (e) => { if (e.key === "caja-sync-cache" && e.newValue) recibe(e.newValue); });
+    // todo lo que esta sesión sabe, con lo que falta subir (también de otras pestañas): es lo que se guarda aparte al salir
+    syncInfo.foto = () => { recibe(localStorage.getItem("caja-sync-cache") || "null"); return { bin: cfg.bin, docs, version, w: wtag, pending: pending.slice() }; };
     const view = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
     // v53: only repaint when the data really changed (a sync that brings nothing new no longer makes the screen flash)
     let lastSig = null;
@@ -7418,8 +7435,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         while (pending.length) {
           const ops = pending.slice();
           const s = await latest();                       // read first, so changes from other devices are kept
-          const next = { ...s.docs };
-          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v; }
+          const next = conOps(s.docs, ops);
           const w = rid();
           if (cfg.sb) {
             // the database refuses a save based on an old copy: then read again and apply our changes on top
@@ -7483,32 +7499,38 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note fc-stat" id="fcStat"></p>
         <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En tu otro equipo:</b> abre CAJA → Menú → Sincronizar y entra con el mismo correo y contraseña. Verás lo mismo en los dos.</p>
         <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
-        ${localStorage.getItem(apartado("desconocido")) ? `<p class="sheet-note">Este equipo tiene datos de una sesión anterior guardados aparte. <button type="button" class="linkish" id="sbJunta">Son míos: juntarlos con mi cuenta</button></p>` : ""}
+        <p class="sheet-note">Al cerrar sesión la pantalla queda vacía y tus datos se guardan aparte en este equipo, <b>sin cifrar</b>, hasta que vuelvas a entrar. Para entrar necesitas internet.</p>
+        ${sinCuentaHtml()}
         <p class="sheet-note" id="codeMsg"></p>`;
       paintFc();
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
-      if ($("sbJunta")) $("sbJunta").onclick = async () => {
-        if (!confirm("¿Juntar esos datos con la cuenta " + (ses.email || "") + "? Hazlo solo si son tuyos.")) return;
-        try { await store.replaceAll(juntar(localDocs(), sinEjemplo(docsDe(JSON.parse(localStorage.getItem(apartado("desconocido"))))))); localStorage.removeItem(apartado("desconocido")); closeSheet(); toast("Listo, tus datos están juntos"); } catch (e) { $("codeMsg").textContent = "No pude juntarlos. Siguen guardados aparte."; }
-      };
-      // closing the session keeps everything you see on this device (also changes not uploaded yet)
+      sinCuentaOn(ses.email || "");
+      // al salir: lo de esta cuenta se guarda aparte (con lo que falta subir) y la pantalla queda vacía
       $("sbOut").onclick = async () => {
-        if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
+        const sin = syncInfo.pend || 0, fotos = await fcFaltan().catch(() => 0);
+        if (!confirm("¿Cerrar sesión en este equipo?\n\nLa pantalla queda vacía. Tus datos se guardan aparte y vuelven cuando entres con " + (ses.email || "tu correo") + ". Para entrar necesitas internet."
+          + (sin || fotos ? `\n\nTodavía sin subir: ${[sin && plural(sin, "cambio"), fotos && plural(fotos, "foto")].filter(Boolean).join(" y ")}. Están solo en este equipo y suben cuando vuelvas a entrar aquí.` : "")
+          + "\n\nLos datos guardados en este equipo no están cifrados: alguien con acceso a él y conocimientos técnicos podría leerlos.")) return;
         if (!getSb()) return location.reload();      // ya se cerró o se cambió en otra pestaña
-        if (!keepHere("caja-v5-antes-desconectar")) return;
-        try { localStorage.setItem(DUENO, JSON.stringify({ uid: ses.uid, email: ses.email || "" })); } catch (e) { return toast("No pude cerrar la sesión de forma segura. Libera espacio e inténtalo otra vez."); }
-        await pushOff();
+        $("sbOut").disabled = true; $("sbOut").textContent = "Cerrando…";
+        const hasta = (x, ms, si) => Promise.race([x, new Promise((ok) => setTimeout(() => ok(si), ms))]);
+        const sube = syncInfo.pend && navigator.onLine !== false ? hasta(syncInfo.now(), 1500) : null;      // un intento de subir lo pendiente, sin hacer esperar
+        await hasta(pushOff().catch(() => {}), 3000);
         // cierra solo esta sesión también en el servidor; sin conexión se cierra igual en este equipo
-        const tk = await Promise.race([sbToken().catch(() => ""), new Promise((ok) => setTimeout(() => ok(""), 1200))]);
+        const tk = await hasta(sbToken().catch(() => ""), 1200, ""); await sube;
         if (!getSb()) return location.reload();
+        try { apartaSesion(ses); } catch (e) { $("sbOut").disabled = false; $("sbOut").textContent = "Cerrar sesión"; return toast("No pude cerrar la sesión de forma segura. Libera espacio e inténtalo otra vez."); }
         if (tk) sbAuth("logout?scope=local", {}, tk).catch(() => {});
-        setSb(null); try { localStorage.removeItem("caja-sync-cache"); localStorage.removeItem("caja-licencia"); } catch (e) {} location.reload();
+        location.reload();
       };
       return;
     }
     b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus cuentas en la nube y tenlas iguales en el celular y la laptop. Entra con tu correo y una contraseña; en cada equipo se hace una sola vez.</p>
       ${jcfg ? `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Ahora usas JSONBin. Al entrar, <b>todo lo de este equipo pasa a Supabase</b> (se junta con lo que ya tengas ahí; no se borra nada).</p>` : ""}
-      ${getDueno() ? `<p class="sheet-note">Este equipo guarda datos de <b>${esc(tapado(getDueno().email) || "otra cuenta")}</b>. Si entras con otro correo no se mezclan: quedan aparte hasta que vuelva a entrar.</p>` : ""}
+      ${conDueno().length ? `<p class="sheet-note" id="sbAp">Este equipo guarda aparte los datos de <b>${conDueno().map((r) => esc(tapado(r.email) || "otra cuenta")).join(", ")}</b>, sin cifrar. Vuelven cuando entre con su correo; con otro correo no se ven ni se mezclan.</p>` : ""}
+      ${sinCuentaHtml()}
+      <p class="sheet-note"><b>Para entrar necesitas internet.</b></p>
+      <div id="sbDe" hidden></div>
       <div class="sb-form"><input class="ed-in" id="sbMail" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" aria-label="Correo">
       <input class="ed-in" id="sbPass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña">
       <div class="opts row"><button class="opt primary" type="button" id="sbIn">Entrar</button><button class="opt" type="button" id="sbUp">Crear cuenta</button></div><button type="button" class="linkish" id="sbOlv" style="min-height:44px">Olvidé mi contraseña</button></div>
@@ -7516,6 +7538,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <p class="sheet-note">Es la misma cuenta de FOCO, CrediCero y Modo Bestia: usa el mismo correo y contraseña. Tu contraseña no se guarda en este equipo.</p>
       <p class="sheet-note"><button type="button" class="linkish" id="jbView">${jcfg ? "Ver mi conexión JSONBin" : "Usar JSONBin (antiguo)"}</button></p>`;
     $("jbView").onclick = () => { window.__jbView = true; syncSheet(); };
+    sinCuentaOn("");
+    // en este equipo hay cosas anotadas sin cuenta: nada se asigna hasta que la persona elige
+    const deQuien = (res, email) => new Promise((ok) => {
+      const d = $("sbDe"), f = b.querySelector(".sb-form"); f.hidden = true; d.hidden = false; $("codeMsg").textContent = "";
+      d.innerHTML = `<h4 class="sheet-h4" id="sbDeT" tabindex="-1">¿De quién son estos datos?</h4><p class="sheet-note" style="font-size:14px;color:var(--ink)">En este equipo hay <b>${esc(res)}</b> que no pertenecen a ninguna cuenta.</p>
+        <div class="opts"><button class="opt" type="button" id="sbMios">Son míos: juntarlos con ${esc(email)}</button><button class="opt" type="button" id="sbAparte">No son míos o no sé: guardarlos aparte</button><button class="opt" type="button" id="sbNada">Cancelar y no entrar</button></div>
+        <p class="sheet-note">Si los guardas aparte no se borran: puedes recuperarlos aquí, en Sincronizar. Si los juntas, pasan a esa cuenta.</p>`;
+      const fin = (x) => { d.hidden = true; d.innerHTML = ""; f.hidden = false; ok(x); };
+      $("sbMios").onclick = () => fin("mios"); $("sbAparte").onclick = () => fin("aparte"); $("sbNada").onclick = () => fin(""); $("sbDeT").focus();
+    });
     const go = async (mode) => {
       const email = $("sbMail").value.trim(), pass = $("sbPass").value, msg = $("codeMsg"), btn = $(mode === "up" ? "sbUp" : "sbIn"), lbl = btn.textContent;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Escribe tu correo completo."; return; }
@@ -7524,10 +7556,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       try {
         const j = mode === "up" ? await sbAuth("signup?redirect_to=" + encodeURIComponent(SB_VUELTA), { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
         if (!j || !j.access_token) { msg.innerHTML = `Te mandé un correo a <b>${esc(email)}</b> para confirmar la cuenta. Ábrelo, toca el enlace y luego vuelve aquí y toca <b>Entrar</b>.`; return; }
-        btn.textContent = "Subiendo tus datos…";
-        await sbJoin(j, (t) => { msg.textContent = t; });
+        btn.textContent = "Entrando…";
+        if (!(await sbJoin(j, (t) => { msg.textContent = t; }, deQuien))) { sbAuth("logout?scope=local", {}, j.access_token).catch(() => {}); msg.textContent = "No entraste. Nada cambió en este equipo."; return; }
         location.reload();
-      } catch (e) { msg.textContent = sbWhy(e); }
+      } catch (e) { msg.textContent = e.propio ? e.message : e.name === "QuotaExceededError" ? "No hay espacio en este equipo para entrar. Nada cambió: libera espacio e inténtalo otra vez." : !e.status && e.message === "sin conexión" ? "Para entrar necesitas internet. Lo que está en este equipo sigue guardado; inténtalo cuando vuelva la conexión." : sbWhy(e); }
       finally { if (document.body.contains(btn)) { btn.disabled = false; if (/…$/.test(btn.textContent)) btn.textContent = lbl; } }
     };
     $("sbIn").onclick = () => go("in"); $("sbUp").onclick = () => go("up");
@@ -7542,11 +7574,61 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     };
   }
   // ---------- de quién son los datos que quedaron en este equipo ----------
-  // Al cerrar sesión los datos siguen aquí (a propósito). Por eso se anota su dueño: si después entra OTRA cuenta,
-  // no se juntan; se guardan aparte ("caja-v5-de-<uid>") y vuelven solos cuando entra su dueño.
-  const DUENO = "caja-dueno", apartado = (uid) => "caja-v5-de-" + uid;
+  // "caja-v5" es solo lo anotado sin cuenta. Lo de cada persona que sale se guarda aparte ("caja-v5-de-<uid>"), con lo que le
+  // faltaba subir, y vuelve cuando entra. Lo que nadie reconoció como suyo queda en "caja-v5-de-sin-…" y se recupera desde Sincronizar.
+  const DUENO = "caja-dueno", apartado = (uid) => "caja-v5-de-" + uid, VACIO = JSON.stringify({ libros: [{ id: "principal", nombre: "Personal" }], data: {}, tc: null });
   const getDueno = () => { try { const d = JSON.parse(localStorage.getItem(DUENO) || "null"); return d && d.uid ? d : null; } catch (e) { return null; } };
-  const tapado = (m) => String(m || "").replace(/^(.)[^@]*(@.*)$/, "$1•••$2");
+  const tapado = (m) => String(m || "").replace(/^(.)[^@]*(@.*)$/, "$1•••$2"), plural = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
+  const leeAparte = (id) => { try { const r = JSON.parse(localStorage.getItem(apartado(id)) || "null"); return r && typeof r === "object" ? r : null; } catch (e) { return null; } };
+  const aparteIds = () => Object.keys(localStorage).filter((k) => k.startsWith(apartado(""))).map((k) => k.slice(apartado("").length)), esSin = (id) => id === "desconocido" || id.startsWith("sin-");
+  const conDueno = () => aparteIds().filter((id) => !esSin(id)).map(leeAparte).filter(Boolean);
+  const sinCuenta = () => aparteIds().filter(esSin).map((id) => { const r = leeAparte(id); return r && { id, docs: sinEjemplo(r.docs || docsDe(r)), cuando: r.cuando }; }).filter(Boolean);
+  // ajustes sueltos del equipo que también dicen algo de la persona: se van y vuelven con ella
+  const SUELTOS = ["caja-pre-restore", "caja-sel", "caja-libro", "caja-min", "caja-tk", "caja-fijo-asked", "caja-bk-last", "caja-avisos-dia", "caja-avisos-sem", "caja-avisos-mes"];
+  const mueve = (a, b) => { const v = localStorage.getItem(a); if (v == null) return; localStorage.removeItem(a); try { localStorage.setItem(b, v); } catch (e) { localStorage.setItem(a, v); throw e; } };
+  const guardaSueltos = (id) => { const ya = []; try { for (const k of SUELTOS) { mueve(k, k + "-de-" + id); ya.push(k); } } catch (e) { for (const k of ya) mueve(k + "-de-" + id, k); throw e; } };
+  const traeSueltos = (id) => { for (const k of SUELTOS) if (k !== "caja-pre-restore" || ["null", null].includes(localStorage.getItem(k))) mueve(k + "-de-" + id, k); };
+  function apartaSesion(ses) {                         // lanza, sin cambiar nada, si el equipo no deja guardar
+    const sync = syncInfo.foto && syncInfo.foto(); if (!sync || sync.bin !== "sb:" + ses.uid) throw new Error("sin datos de la sesión");
+    const k = apartado(ses.uid), antes = localStorage.getItem(k);
+    localStorage.setItem(k, JSON.stringify({ email: ses.email || "", cuando: Date.now(), sync }));
+    try { guardaSueltos(ses.uid); localStorage.setItem("caja-v5", VACIO); } catch (e) { antes == null ? localStorage.removeItem(k) : localStorage.setItem(k, antes); throw e; }
+    setSb(null); for (const x of ["caja-sync-cache", "caja-licencia", DUENO]) localStorage.removeItem(x);
+  }
+  // un cambio hecho en una pestaña cuando la sesión ya se había cerrado: va con lo guardado de su dueño, nunca a otra cuenta
+  function sumaAparte(uid, ops) {
+    const r = leeAparte(uid); if (!r || !r.sync || !ops.length) return;
+    const nuevos = ops.filter((o) => !r.sync.pending.some((x) => same(x, o))); if (!nuevos.length) return;
+    r.sync.pending.push(...nuevos); try { localStorage.setItem(apartado(uid), JSON.stringify(r)); } catch (e) { sinEspacio(); }
+  }
+  // versiones anteriores dejaban los datos a la vista y solo anotaban su dueño
+  function apartaAnterior() {
+    const due = getDueno(); if (!due || localStorage.getItem(apartado(due.uid))) return;
+    try { const v = JSON.parse(localStorage.getItem("caja-v5") || "null"); if (v && v.data) localStorage.setItem(apartado(due.uid), JSON.stringify({ ...v, email: due.email, cuando: Date.now() })); guardaSueltos(due.uid); localStorage.setItem("caja-v5", VACIO); localStorage.removeItem(DUENO); } catch (e) {}
+  }
+  // "12 movimientos y 2 cuentas, del 3 al 20 dic"; vacío si no hay nada que asignar
+  function resumenDocs(docs) {
+    const vs = Object.values(docs).filter(Boolean), mv = vs.filter((v) => v.kind === "mov"), nt = vs.filter((v) => v.kind === "nota").length, aj = Object.entries(docs).filter(([id]) => /^ajustes/.test(id)).map(([, v]) => v || {});
+    const cta = (k) => aj.reduce((n, v) => n + (Array.isArray(v[k]) ? v[k].length : 0), 0), otros = [[cta("cuentas"), "cuenta"], [nt, "nota"], [cta("metas"), "meta"], [cta("deudas"), "deuda"], [cta("fijos"), "pago fijo"]].filter(([n]) => n).map(([n, x]) => (x === "pago fijo" ? `${n} pago${n === 1 ? "" : "s"} fijo${n === 1 ? "" : "s"}` : plural(n, x)));
+    if (!mv.length && !otros.length) return "";
+    const f = (t) => new Date(t).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }), ts = mv.map((v) => v.ts).sort((x, y) => x - y), L = [plural(mv.length, "movimiento"), ...otros];
+    return (L.length > 1 ? L.slice(0, -1).join(", ") + " y " + L[L.length - 1] : L[0]) + (ts.length ? (f(ts[0]) === f(ts[ts.length - 1]) ? ` (${f(ts[0])})` : ` (del ${f(ts[0])} al ${f(ts[ts.length - 1])})`) : "");
+  }
+  const sinCuentaHtml = () => sinCuenta().map((r) => `<p class="sheet-note">Guardado aparte, sin cuenta: <b>${esc(resumenDocs(r.docs) || "sin movimientos")}</b>. <button type="button" class="linkish" style="min-height:44px" data-sinc="${esc(r.id)}">Recuperar</button></p>`).join("");
+  function sinCuentaOn(email) {
+    $("sheetBody").querySelectorAll("[data-sinc]").forEach((x) => { x.onclick = async () => {
+      const id = x.dataset.sinc, r = sinCuenta().find((y) => y.id === id); if (!r) return syncSheet();
+      if (!confirm(email ? `¿Juntar ${resumenDocs(r.docs)} con la cuenta ${email}? Hazlo solo si son tuyos.` : `¿Volver a mostrar ${resumenDocs(r.docs)} en este equipo? Seguirán sin cuenta.`)) return;
+      x.disabled = true;
+      try {
+        await store.sumar(r.docs);
+        // la copia aparte solo se quita cuando se comprueba que todo quedó guardado en su nuevo lugar
+        const t = localStorage.getItem(getSb() ? "caja-sync-cache" : "caja-v5") || "";
+        if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => t.includes(JSON.stringify(k)))) throw new Error("no quedó todo");
+        localStorage.removeItem(apartado(id)); try { traeSueltos(id); } catch (e) {} closeSheet(); toast("Listo, datos recuperados");
+      } catch (e) { x.disabled = false; if (e.code !== "licencia" && $("codeMsg")) $("codeMsg").textContent = "No pude recuperarlos todos. Siguen guardados aparte."; }
+    }; });
+  }
   // un respaldo en formato local (caja-v5) → los documentos que guarda la nube
   function docsDe(s5) {
     const out = {}; if (!s5 || !s5.data) return out;
@@ -7559,9 +7641,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return out;
   }
   // suma a `docs` lo que le falta de `mine`; lo que ya estaba gana, salvo un movimiento editado después
+  const QUE = (v) => [v.tipo, v.monto, v.desc || "", v.cuenta || "", v.desde || "", v.hacia || ""];
   function juntar(docs, mine) {
     const next = { ...docs };
-    for (const [id, v] of Object.entries(mine)) {
+    for (let [id, v] of Object.entries(mine)) {
+      // los id antiguos eran solo la hora: si bajo el mismo id hay dos movimientos distintos, se quedan los dos
+      if (/^m\d+$/.test(id) && v && next[id] && !v.ed && !next[id].ed && !same(QUE(v), QUE(next[id]))) { id += `-j${Math.round(v.monto * 100)}${v.tipo}`; while (id in next && !same(QUE(v), QUE(next[id]))) id += "j"; }
       if (!(id in next) || (v && v.kind === "mov" && (v.ed || 0) > ((next[id] || {}).ed || 0))) next[id] = v;
       else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
         const o = { ...next[id] };
@@ -7588,54 +7673,50 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return true;
     } catch (e) { toast("No pude guardar una copia en este equipo. No cambié nada."); return false; }
   }
-  // first sign-in on a device: what this device has joins what the account already has (nothing is dropped)
-  async function sbJoin(j, say) {
+  // entrar: vuelve lo que esta cuenta tenía guardado aparte; lo anotado sin cuenta solo se junta si la persona dice que es suyo
+  async function sbJoin(j, say, deQuien) {
+    const uid = j.user && j.user.id, nuestros = () => { const d = sinEjemplo(localDocs()); return resumenDocs(d) ? d : null; }, mal = (t) => Object.assign(new Error(t), { propio: true });
+    let que = "";
+    if (nuestros()) { que = await deQuien(resumenDocs(nuestros()), (j.user && j.user.email) || "mi cuenta"); if (!que) return false; if (leeSb()) { location.reload(); return false; } }
     // photos that are only in JSONBin: bring them to this device first, so they go up to Supabase afterwards
     if (getJb() && fotoIdx) {
       say("Trayendo tus fotos de JSONBin…");
       for (const k of fotoKeysInUse()) if (fotoBins[k] && !/^sb:/.test(fotoBins[k]) && !(await fotoGetRaw(k).catch(() => null))) await Promise.race([fcFetch(k), new Promise((ok) => setTimeout(ok, 8000))]);
     }
-    if (!keepHere("caja-v5-antes-supabase")) throw new Error("No pude guardar una copia local antes de conectar.");
-    const uid = j.user && j.user.id; let due = getDueno();
-    // versiones anteriores no anotaban el dueño: si aquí ya hubo una sesión, se pregunta en vez de suponer
-    if (!due && localStorage.getItem("caja-v5-antes-desconectar") && Object.values(data).some((d) => d.movs.length || d.cuentas.length)
-      && !confirm("Este equipo ya tiene movimientos de una sesión anterior.\n\nAceptar: son míos, júntalos con mi cuenta.\nCancelar: son de otra persona, guárdalos aparte.")) due = { uid: "desconocido", email: "" };
-    const ajeno = !!due && due.uid !== uid;
-    if (ajeno) localStorage.setItem(apartado(due.uid), localStorage.getItem("caja-v5"));   // si no entra, lanza y no se conecta
-    let guardado = null; try { guardado = JSON.parse(localStorage.getItem(apartado(uid)) || "null"); } catch (e) {}
-    const mine = sinEjemplo({ ...(guardado ? docsDe(guardado) : {}), ...(ajeno ? {} : localDocs()) }), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
-    const prevSes = getSb();
-    sbKeep(j);
-    const PRE = "caja-pre-restore", preDe = (x) => PRE + "-de-" + x;
-    // ya entró: lo demás que quedó en el equipo también se queda con su dueño (copia previa a restaurar, conexión JSONBin)
-    const entro = () => { try {
-      if (ajeno) { const x = localStorage.getItem(PRE); if (x) localStorage.setItem(preDe(due.uid), x); localStorage.removeItem(PRE); }
-      const mio = localStorage.getItem(preDe(uid)); if (mio) { localStorage.setItem(PRE, mio); localStorage.removeItem(preDe(uid)); }
-      const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
-      localStorage.removeItem(DUENO); localStorage.removeItem(apartado(uid));
-    } catch (e) { if (ajeno) localStorage.removeItem(PRE); } };
+    const locales = nuestros(), mine = que === "mios" && locales ? locales : {}, sinId = que === "aparte" && locales ? "sin-" + Date.now().toString(36) : "";
+    if (locales && !keepHere("caja-v5-antes-supabase")) throw mal("No pude guardar una copia en este equipo antes de entrar. Libera espacio e inténtalo otra vez.");
+    if (sinId) try { localStorage.setItem(apartado(sinId), JSON.stringify({ docs: locales, cuando: Date.now() })); } catch (e) { throw mal("No hay espacio para guardar esos datos aparte. No entraste y nada cambió."); }
+    const mio = leeAparte(uid);
+    sbProv = {}; sbKeep(j);
+    const entro = () => {
+      const ses = sbProv; sbProv = null; setSb(ses); if (!getSb()) throw mal("Este equipo no dejó guardar la sesión. Libera espacio e inténtalo otra vez.");
+      localStorage.setItem("caja-v5", VACIO); if (mio) localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO);
+      try {
+        if (sinId) guardaSueltos(sinId); traeSueltos(uid);
+        const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
+      } catch (e) {}
+      return true;
+    };
     try {
-      say("Subiendo tus datos…");
+      say("Trayendo tus datos…");
       for (let i = 0; i < 5; i++) {
         const s = await sbLatest();
-        if (!hasMine && (!s.none || ajeno)) { entro(); return; }   // nothing of this account here yet: just use what the account has
-        const next = juntar(s.docs, mine);
+        let next = s.docs;
+        if (mio && mio.sync) next = conOps(next, mio.sync.pending || [], true); else if (mio) next = juntar(next, sinEjemplo(docsDe(mio)));
+        next = juntar(next, mine);
+        if (same(next, s.docs)) return entro();
         let subio = false;
         try { subio = await sbPut(s, { app: SB_APP, w: rid(), docs: next }); }
         catch (e) {
           if (e.status !== 402) throw e;
           // sin plan activo se puede entrar y ver todo; lo de este equipo queda en cola y sube cuando el plan se active
-          localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: "sb:" + uid, docs: s.docs, version: s.v, w: s.w, pending: Object.entries(next).filter(([id, v]) => JSON.stringify(s.docs[id]) !== JSON.stringify(v)).map(([id, v]) => ({ id, v, base: s.docs[id] || null })) }));
-          entro(); return;
+          localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: "sb:" + uid, docs: s.docs, version: s.v, w: s.w, pending: [...Object.entries(next).filter(([id, v]) => !same(s.docs[id], v)).map(([id, v]) => ({ id, v, base: s.docs[id] || null })), ...Object.keys(s.docs).filter((id) => !(id in next)).map((id) => ({ id, del: true }))] }));
+          return entro();
         }
-        if (subio) {
-          entro();
-          try { localStorage.removeItem("caja-sync-cache"); } catch (e) {}
-          return;
-        }
+        if (subio) { try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} return entro(); }
       }
-      throw new Error("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
-    } catch (e) { setSb(prevSes); throw e; }
+      throw mal("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
+    } catch (e) { sbProv = null; setSb(null); if (sinId) localStorage.removeItem(apartado(sinId)); throw e; }
   }
   function syncSheet() {
     clearTimeout(sheetT); $("plus").classList.remove("on");
@@ -7858,7 +7939,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const sbs = syncReady() ? getSb() : null;
     if (!db && sbs) { db = remoteDb({ bin: "sb:" + sbs.uid, sb: true }); uid = "sync"; }
     else if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
-    if (!db || !uid) { store = conLicencia(localStore()); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
+    if (!db || !uid) { if (!window.claude) apartaAnterior(); store = conLicencia(localStore()); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
     const col = db.collection("data/users/" + uid);
     if (uid === "sync") fotoIdx = { set: (id, v) => col.doc(id).set(v), del: (id) => col.doc(id).delete() };
     const timer = setTimeout(() => setSync("err", "Sin conexión"), 10000);
@@ -7888,6 +7969,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         for (const id of Object.keys(now)) if (!(id in docs)) await col.doc(id).delete();
         for (const [id, v] of Object.entries(docs)) if (/^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+|n[\w-]+)$/.test(id) && v && typeof v === "object") await col.doc(id).set(v);
       },
+      async sumar(docs) { const now = localDocs(); for (const [id, v] of Object.entries(juntar(now, docs))) if (!same(now[id], v)) await col.doc(id).set(v); },
       async saveTc(t) { tc = t; render(); await col.doc("tc").set(t); },
       async saveLibros(l) { libros = l; render(); await col.doc("libros").set({ lista: l }); },
       async deleteLibro(id) {
@@ -8798,7 +8880,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function renderHome() {
     const el = $("home");
     if (!cuentas.length) {
-      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-pasos="crear">Crear mi primera cuenta</button><button class="opt" type="button" data-pasos="ver">Ver con datos de ejemplo</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button><a class="linkish" href="conoce.html">Qué hace CAJA</a></div>` + soloLectura() + ($("sync").classList.contains("local") ? "" : syncLine());
+      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-pasos="crear">Crear mi primera cuenta</button>${!getSb() && !window.claude && conDueno().length ? `<p class="h-sub" id="hayAparte">La sesión está cerrada. Los datos de esa cuenta siguen guardados aparte en este equipo: entra con ella, con internet, para verlos.</p>` : ""}<button class="opt" type="button" data-pasos="ver">Ver con datos de ejemplo</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button><a class="linkish" href="conoce.html">Qué hace CAJA</a></div>` + soloLectura() + ($("sync").classList.contains("local") ? "" : syncLine());
       return;
     }
     const now = new Date();

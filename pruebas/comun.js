@@ -38,8 +38,10 @@ async function equipo(b, u, n, { lic, sw = "block", ancho = 390, alto = 844, esc
   if (hora) await p.clock.setFixedTime(new Date(hora));
   await p.goto(u); await p.waitForSelector("#home > *", { state: "attached" });
   p.menu = async (a) => { await p.waitForTimeout(300); await p.locator("#tabbar [data-action=mas]:visible, #plus:visible").first().click(); await p.click(`#sheet.open [data-action=${a}]`); await p.waitForTimeout(250); };
-  p.entra = async (e) => { await p.menu("sincronizar"); await p.fill("#sbMail", e); await p.fill("#sbPass", "clave-de-prueba"); await Promise.all([p.waitForEvent("load"), p.click("#sbIn")]); await p.waitForTimeout(900); };
-  p.sale = async () => { await p.menu("sincronizar"); await Promise.all([p.waitForEvent("load"), p.click("#sbOut")]); await p.waitForTimeout(500); };
+  p.entra = async (e) => { await p.menu("sincronizar"); await p.fill("#sbMail", e); await p.fill("#sbPass", "clave-de-prueba"); p.pregunto = ""; await p.click("#sbIn"); await p.responde(); await p.waitForTimeout(900); };
+  // si hay datos sin cuenta, CAJA pregunta: p.mio = true los junta, false los guarda aparte. Termina cuando la página vuelve a cargar con sesión
+  p.mio = true; p.responde = async () => { const fin = Date.now() + 15000; while (Date.now() < fin) { const e = await p.evaluate(() => { const t = document.getElementById("sbDeT"); if (t) return document.getElementById("sbDe").innerText; return localStorage.getItem("caja-supa") && !document.getElementById("sbIn") && document.querySelector("#home > *") ? "dentro" : ""; }).catch(() => ""); if (e === "dentro") return; if (e) { p.pregunto = e; await p.click(p.mio ? "#sbMios" : "#sbAparte"); } await p.waitForTimeout(80); } throw new Error("no entró: " + (await p.innerText("#codeMsg").catch(() => ""))); };
+  p.sale = async () => { await p.menu("sincronizar"); await Promise.all([p.waitForEvent("load", { timeout: 15000 }), p.click("#sbOut", { timeout: 9000 })]); await p.waitForTimeout(500); };
   p.cuenta = async (n, m) => { await p.click("[data-pasos=crear]"); await p.click(`[data-prn="${n}"]`); await p.fill("#prSal", String(m)); await p.click("#prOk"); await p.waitForTimeout(400); };
   p.gasto = async (m, d) => { await p.click('#home .ac4 [data-tk="out"]'); for (const k of String(m)) await p.click(`[data-tkk="${k}"]`); await p.fill("#tkN", d); await p.click("#tkOk"); await p.click('[data-tks="Comida"]'); await p.waitForTimeout(400); };
   p.local = () => p.evaluate(() => localStorage.getItem("caja-v5") || "");

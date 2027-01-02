@@ -8,6 +8,7 @@ const fila = (n, e) => JSON.stringify(n.filas["uid-" + e] || {}), veo = async (p
 const docs = (q, foto) => { const m = { kind: "mov", ts: 1798800000000, tipo: "out", monto: 7, desc: "mov" + q, cat: "Comida", cuenta: "c" + q, ...(foto ? { foto } : {}) }; return { cuentas: [{ id: "c" + q, nombre: "Cta" + q, inicial: 100, moneda: "PEN" }], movs: [{ id: "m1798800000000", ...m }] }; };
 const siembra = async (p, q, foto) => { await p.evaluate((d) => localStorage.setItem("caja-v5", JSON.stringify({ libros: [{ id: "principal", nombre: "Personal" }], data: { principal: { metas: [], limites: {}, fijos: [], ...d } } })), docs(q, foto)); await p.reload(); await p.waitForTimeout(500); };
 const enNube = (n, e, q) => { const { cuentas, movs: [{ id, ...m }] } = docs(q); n.filas["uid-" + e] = { version: 1, datos: { w: "x", docs: { ajustes: { cuentas }, [id]: m } } }; };
+const aparte = (p, e) => p.evaluate((k) => localStorage.getItem(k) || "", "caja-v5-de-uid-" + e);
 const espera = async (f) => { for (let i = 0; i < 40; i++) { if (await f()) return true; await new Promise((r) => setTimeout(r, 150)); } return false; };
 // quien está dentro ve lo suyo, no ve lo ajeno, y cada fila de la nube tiene solo lo de su dueño
 async function limpio(p, n, e) { const otro = e === ANA ? BETO : ANA; A.ok(await espera(async () => SUYO[e].test(await veo(p))), e + " ve lo suyo"); A.doesNotMatch(await veo(p), SUYO[otro]); A.doesNotMatch(fila(n, ANA), SUYO[BETO]); A.doesNotMatch(fila(n, BETO), SUYO[ANA]); }
@@ -20,18 +21,18 @@ test("aislamiento entre personas", { concurrency: 4 }, async (t) => {
   });
   caso("crear una cuenta nueva no hereda lo de la anterior", async () => {
     const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await limpio(p, n, ANA); await p.sale();
-    await p.menu("sincronizar"); await p.fill("#sbMail", BETO); await p.fill("#sbPass", "clave-de-prueba"); await Promise.all([p.waitForEvent("load"), p.click("#sbUp")]); await p.waitForTimeout(1200);
+    await p.menu("sincronizar"); await p.fill("#sbMail", BETO); await p.fill("#sbPass", "clave-de-prueba"); await p.click("#sbUp"); await p.responde(); await p.waitForTimeout(1200);
     A.doesNotMatch(await veo(p), SUYO[ANA]); A.doesNotMatch(fila(n, BETO), SUYO[ANA]); A.match(fila(n, ANA), /movAna/);
   });
   caso("salir sin conexión conserva lo pendiente, y solo sube con su dueño", async () => {
     const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await limpio(p, n, ANA);
-    n.cortada = true; await p.gasto(3, "movAna-sin-red"); await p.sale(); A.match(await p.local(), /movAna-sin-red/); A.doesNotMatch(fila(n, ANA), /sin-red/);
+    n.cortada = true; await p.gasto(3, "movAna-sin-red"); await p.sale(); A.doesNotMatch(await p.local(), /movAna/); A.match(await aparte(p, ANA), /movAna-sin-red/); A.doesNotMatch(fila(n, ANA), /sin-red/);
     n.cortada = false; enNube(n, BETO, "Beto"); await p.entra(BETO); await limpio(p, n, BETO); await p.sale(); await p.entra(ANA); A.ok(await espera(() => /movAna-sin-red/.test(fila(n, ANA)))); await limpio(p, n, ANA);
   });
   caso("si la otra persona no logra entrar, nada cambia en el equipo", async () => {
-    const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await p.sale(); const antes = await p.local();
+    const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await p.sale(); const antes = await p.local() + await aparte(p, ANA);
     n.cortada = true; await p.menu("sincronizar"); await p.fill("#sbMail", BETO); await p.fill("#sbPass", "clave-de-prueba"); await p.click("#sbIn"); await p.waitForTimeout(900);
-    A.equal(await p.local(), antes); A.equal(await p.evaluate(() => localStorage.getItem("caja-supa")), null);
+    A.equal(await p.local() + await aparte(p, ANA), antes); A.match(antes, /movAna/); A.match(await p.innerText("#codeMsg"), /necesitas internet/); A.equal(await p.evaluate(() => localStorage.getItem("caja-supa")), null);
   });
   caso("la foto de un voucher no sube a la cuenta de otra persona, y el service worker no guarda datos", async () => {
     const n = nube(), p = await C.equipo(b, u, n, { sw: "allow" }); await p.evaluate(() => navigator.serviceWorker.ready);
@@ -50,7 +51,8 @@ test("aislamiento entre personas", { concurrency: 4 }, async (t) => {
     const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await limpio(p, n, ANA); enNube(n, BETO, "Beto");
     const q = await otra(p, true); await p.bringToFront(); await p.sale(); await p.entra(BETO); await q.bringToFront(); A.match(await veo(q), SUYO[ANA], "sigue congelada con Ana"); await anota(q, "movAna-tarde"); await q.waitForTimeout(3000);
     A.doesNotMatch(fila(n, BETO), SUYO[ANA]); A.doesNotMatch(await veo(q), SUYO[BETO]); A.doesNotMatch(await q.evaluate(() => localStorage.getItem("caja-sync-cache") || ""), SUYO[ANA]);
-    await Promise.all([q.waitForEvent("load"), q.evaluate(() => { window.despierta = true; window.dispatchEvent(new Event("focus")); })]); await limpio(q, n, BETO);
+    await Promise.all([q.waitForEvent("load"), q.evaluate(() => { window.despierta = true; window.dispatchEvent(new Event("focus")); })]); await limpio(q, n, BETO); await q.close();
+    await p.bringToFront(); await p.sale(); await p.entra(ANA); A.ok(await espera(() => /movAna-tarde/.test(fila(n, ANA))), "lo anotado tarde vuelve con su dueña"); await limpio(p, n, ANA);
   });
   caso("lo pendiente sin conexión en la otra pestaña sube solo con su dueña", async () => {
     const n = nube(), p = await C.equipo(b, u, n); await siembra(p, "Ana"); await p.entra(ANA); await limpio(p, n, ANA); enNube(n, BETO, "Beto"); const q = await otra(p);

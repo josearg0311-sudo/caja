@@ -13,7 +13,7 @@ test("pantallas", { concurrency: 4 }, async (t) => {
       const p = await C.equipo(b, u, C.nube(), { ancho, alto }); await foto(p, n + "-0"); await p.cuenta("Yape", 100); await p.gasto(20, "pan"); await foto(p, n + "-1");
       for (const v of ["movs", "ana", "inicio"]) { await p.click(`#tabbar [data-vista="${v}"]`); await p.waitForTimeout(250); A.ok((await desborde(p)) <= 0, v); await foto(p, `${n}-${v}`); }
       await p.menu("cuenta"); await foto(p, n + "-cuenta"); const c = await p.locator("#sheet").boundingBox(); A.ok(c.x >= 0 && c.x + c.width <= ancho && c.y >= 0, "la hoja cabe"); await p.click("#sheetX"); await p.waitForTimeout(300);
-      await p.entra("a@prueba.pe"); A.match(await p.innerText("#home"), /pan/i); await p.sale(); A.match(await p.innerText("#home"), /pan/i); A.deepEqual(p.errores, []);
+      await p.entra("a@prueba.pe"); A.match(await p.innerText("#home"), /pan/i); await p.sale(); A.match(await p.innerText("#home"), /Bienvenido/); A.doesNotMatch(await p.innerText("#home"), /pan/i); A.ok((await desborde(p)) <= 0); A.deepEqual(p.errores, []);
     });
     caso(`conoce.html en ${n}`, async () => {
       const p = await b.newPage({ viewport: { width: ancho, height: alto } }); await p.goto(u + "conoce.html"); A.ok((await desborde(p)) <= 0);
