@@ -19,13 +19,18 @@ Por el mismo motivo, la página tampoco invita a sincronizar ni enlaza a la apli
 - [ ] Plazo de conservación. Propuesta: hasta 30 días después de terminar la beta.
 - [ ] Confirmar con la [Autoridad Nacional de Protección de Datos Personales](https://www.gob.pe/anpd) si corresponde inscribir el banco de datos, también cuando el responsable es una persona sin RUC.
 
+- [ ] Qué se hace con los contactos al vencer el plazo: quién lo hace, en qué herramienta y cómo se comprueba.
+- [ ] Cómo se atiende a quien pida ver, corregir o eliminar sus datos, retirar su consentimiento u oponerse a su uso.
+
+**Sobre el borrado.** El borrador no promete borrar nada, porque todavía no existe una función ni un procedimiento para hacerlo, ni en los contactos ni en las cuentas de CAJA. Quitar la promesa no quita la obligación: la ley reconoce a las personas el derecho de pedir la supresión de sus datos. Por eso hay que definir y probar ese procedimiento **antes** de recoger el primer contacto, y completar con él los textos entre corchetes.
+
 ## Aviso de privacidad (borrador)
 
 > **Cómo usamos tus datos en la beta de CAJA**
 >
 > **Responsable.** [NOMBRE COMPLETO], [DOMICILIO O CONTACTO].
 >
-> **Qué te pedimos.** Un nombre o apodo, un medio de contacto, tu modelo de celular y cómo llevas hoy tus gastos. No te pedimos documento de identidad, datos bancarios, ingresos ni deudas.
+> **Qué te pedimos.** Un nombre o apodo, un medio de contacto, tu modelo de celular y cómo llevas hoy tus gastos. Para la beta no te pedimos DNI, datos bancarios, ingresos ni deudas.
 >
 > **Para qué.** Para elegir a los participantes, ayudarte durante las pruebas y recibir tu opinión. Solo si lo aceptas aparte, también para avisarte del lanzamiento.
 >
@@ -33,9 +38,9 @@ Por el mismo motivo, la página tampoco invita a sincronizar ni enlaza a la apli
 >
 > **Dónde se guardan y quién los ve.** En [HERRAMIENTA], en [PAÍS]. Los ve únicamente [RESPONSABLE]. No los vendemos ni los compartimos con terceros para publicidad.
 >
-> **Por cuánto tiempo.** Hasta [PLAZO]. Después los borramos.
+> **Por cuánto tiempo.** Hasta [PLAZO]. Después, [QUÉ SE HACE CON LOS DATOS, QUIÉN Y CÓMO].
 >
-> **Tus derechos.** Puedes pedir ver, corregir o borrar tus datos, oponerte a su uso o retirar tu consentimiento en cualquier momento escribiendo a [CONTACTO]. Si consideras que no te atendimos bien, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.
+> **Tus derechos.** La Ley 29733 te reconoce derechos sobre tus datos personales. Para ejercerlos, escribe a [CONTACTO]. [PROCEDIMIENTO Y PLAZO DE RESPUESTA]. Si consideras que no te atendimos bien, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.
 >
 > Última actualización: [FECHA].
 

@@ -12,7 +12,7 @@ Sale del diseño actual de CAJA. No cambia la marca.
 | «Lectura automática perfecta», «100 % seguro» | No es cierto |
 | «Conectado a tu banco» | CAJA no se conecta |
 | «Miles de usuarios», opiniones, puntuaciones | No existen todavía |
-| «Gratis para siempre» | Habrá planes más adelante |
+| «Gratis para siempre», precios o planes futuros | Hoy no hay planes a la venta ni precios definidos |
 
 ## Colores y letra
 

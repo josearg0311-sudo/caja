@@ -8,15 +8,15 @@ Objetivo de la fase: conseguir interesados, validar el producto y preparar el la
 |---|---|
 | Página comercial y demostración | [`presentacion/`](../../presentacion/index.html) |
 | 5 publicaciones para Facebook, 5 para Instagram y 5 para TikTok, 3 guiones, 5 anuncios, descripción y mensajes | [CONTENIDO.md](CONTENIDO.md) |
-| Calendario de 30 días | [CALENDARIO.md](CALENDARIO.md) |
-| Beta gratuita para 10 personas, protocolo y encuestas | [BETA.md](BETA.md) |
+| Calendario de 30 días y cierre de la beta | [CALENDARIO.md](CALENDARIO.md) |
+| Beta gratuita de dos semanas para 10 personas, protocolo y encuestas | [BETA.md](BETA.md) |
 | Aviso de privacidad y consentimiento (borrador) | [PRIVACIDAD.md](PRIVACIDAD.md) |
 | Identidad, beneficios y guion de demostración en vivo | [MARCA.md](MARCA.md) |
 | 13 imágenes y 3 videos | [`piezas/`](piezas), [`videos/`](videos) |
 
 ## La página
 
-Los botones principales son «Conocer CAJA» y «Probar demostración». Presenta el problema, la demostración, las funciones, el uso en celular y computadora, la beta y nueve preguntas frecuentes.
+Los botones principales son «Conocer CAJA» y «Probar demostración». Presenta el problema, la demostración, las funciones, el uso en celular y computadora, la beta y diez preguntas frecuentes.
 
 ![Facebook 4](piezas/facebook-4-equipos.jpg)
 
@@ -43,6 +43,15 @@ Cada una tiene una prueba que fallaba con la versión anterior.
 
 La interpretación de mensajes de la demostración es una versión simplificada, distinta de la que usa la aplicación.
 
+## Decisiones del propietario
+
+Aprobadas y aplicadas en la página, el contenido y la beta. Detalle en [TEXTOS-PENDIENTES.md](TEXTOS-PENDIENTES.md).
+
+- La beta dura dos semanas (14 días).
+- Hoy no hay planes a la venta ni precios definidos.
+- Para probar la beta no se pide DNI.
+- Se puede dejar la beta y descargar un respaldo. No se ofrece borrar la cuenta, porque esa función no existe.
+
 ## Comprobado
 
 | Prueba | Resultado |
@@ -54,7 +63,7 @@ La interpretación de mensajes de la demostración es una versión simplificada,
 | La aplicación real descarga el respaldo, el Excel y el PDF (con datos ficticios) | Pasa, a mano |
 | Accesibilidad automática (WCAG 2.1 A y AA) y uso con teclado | Pasa |
 
-Son 12 pruebas en `pruebas/presentacion.test.js` y 26 en `pruebas/presentacion-correcciones.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
+Son 12 pruebas en `pruebas/presentacion.test.js` y 31 en `pruebas/presentacion-correcciones.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
 
 ## Lo que no cambia
 
@@ -64,10 +73,9 @@ Hay un cambio fuera de la página: el programa que publica el sitio ahora deja f
 
 ## Antes de publicar
 
-0. **Hay frases que esperan tu aprobación:** [TEXTOS-PENDIENTES.md](TEXTOS-PENDIENTES.md).
 1. **Habrá dos páginas de presentación, por decisión del propietario.** `conoce.html` (PR 1) se abre desde la aplicación. `presentacion/` es la de esta campaña: usa siempre esta en redes y anuncios. Si cambia una función o una condición, hay que actualizar las dos.
 2. **Este repositorio es público.** El contenido y el plan de la beta se pueden leer en GitHub desde que se subió la rama.
-3. **Inscripciones.** Siguen cerradas hasta que completes y apruebes [PRIVACIDAD.md](PRIVACIDAD.md).
+3. **Inscripciones.** Siguen cerradas hasta que completes y apruebes [PRIVACIDAD.md](PRIVACIDAD.md), con un procedimiento para atender pedidos sobre datos personales.
 4. **La aplicación también necesita su aviso de privacidad** antes de la beta, porque guarda en la nube los movimientos de quien sincroniza.
 5. **Dirección.** Funciona con la de GitHub Pages. Un dominio propio daría más confianza, pero no es indispensable para empezar.
 6. **RUC.** No se usa en esta fase porque no se cobra. Antes de vender, consulta con un contador qué corresponde.

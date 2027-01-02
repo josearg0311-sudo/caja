@@ -73,10 +73,32 @@ test("8. deshacer también actualiza la marca del paso", async () => {
 });
 
 test("9. el calendario coincide con el protocolo de la beta", () => {
-  const c = doc("CALENDARIO.md"), dia = (re) => { const l = c.split("\n").filter((x) => /^\| \d+ \|/.test(x) && re.test(x)); A.equal(l.length, 1, String(re)); return +/\d+/.exec(l[0])[0]; }, dias = [...c.matchAll(/^\| (\d+) \|/gm)].map((x) => +x[1]); A.deepEqual(dias, Array.from({ length: 30 }, (_, i) => i + 1));
-  const ab = dia(/Abrir inscripciones/), ci = dia(/Cerrar inscripciones/), el = dia(/Elegir hasta 10/), em = dia(/Empieza la beta/), s1 = dia(/Cierre de la semana 1/), en = dia(/Enviar la encuesta/), re = dia(/Recordatorio único/); A.ok(ab < ci && ci < el && el < em, [ab, ci, el, em].join()); A.equal(s1 - em + 1, 7); A.ok(en <= re && en >= em); A.equal(+/hasta el día (\d+)/.exec(c)[1], em + 27);
+  const c = doc("CALENDARIO.md"), dia = (re) => { const l = c.split("\n").filter((x) => /^\| \d+ \|/.test(x) && re.test(x)); A.equal(l.length, 1, String(re)); return +/\d+/.exec(l[0])[0]; }, dias = [...c.matchAll(/^\| (\d+) \|/gm)].map((x) => +x[1]); A.deepEqual(dias, Array.from({ length: 37 }, (_, i) => i + 1));
+  const ab = dia(/Abrir inscripciones/), ci = dia(/Cerrar inscripciones/), el = dia(/Elegir hasta 10/), em = dia(/Empieza la beta/), s1 = dia(/Cierre de la semana 1/), en = dia(/Enviar la encuesta 1/), re = dia(/Recordatorio único/); A.ok(ab < ci && ci < el && el < em, [ab, ci, el, em].join()); A.equal(s1 - em + 1, 7); A.ok(en <= re && en >= em); const fin = dia(/Termina la beta/); A.equal(fin - em + 1, 14); A.ok(dia(/Enviar el cierre y la encuesta final/) === fin && dia(/Decisión sobre la beta/) > dia(/Un solo aviso/)); A.equal(dia(/Empieza la semana 2/), em + 7); A.equal(dia(/Empiezan los cuatro días sin tareas/), em + 10); A.match(c, new RegExp(`del día ${em} al día ${fin}`));
   const lin = (n) => c.split("\n").find((x) => x.startsWith(`| ${n} |`)); A.match(lin(em), /BETA\.md#antes-de-empezar/); A.match(doc("BETA.md"), /^## Antes de empezar$/m);
 });
 test("10. los anuncios se comparan por clics, que es lo único que se registra", () => {
   const c = doc("CONTENIDO.md"), t = c.slice(c.indexOf("**Cómo probarlos.**")).split("\n\n")[0]; A.doesNotMatch(t, /consiga más visitas/i); A.match(t, /más clics/i); A.match(t, /no (cuenta|mide) visitas/i); A.match(doc("CALENDARIO.md"), /no cuenta visitas/);
+});
+
+// Decisiones del propietario: se revisan en la página y en todos los documentos
+const PRECIO = "Hoy no hay planes a la venta y el programa beta es gratuito. Todavía no hay precios definidos.", DOCS = ["BETA.md", "CALENDARIO.md", "CONTENIDO.md", "INFORME.md", "MARCA.md", "PRIVACIDAD.md", "TEXTOS-PENDIENTES.md", "fuente/piezas.js"];
+const pagina = () => fs.readFileSync(path.join(R, "presentacion/index.html"), "utf8"), todo = () => [["index.html", pagina()], ...DOCS.map((n) => [n, doc(n)])], sin = (re) => { for (const [n, t] of todo()) A.equal(re.exec(t)?.[0], undefined, n); };
+test("decisión 1: la beta dura dos semanas en todos los textos", () => {
+  sin(/cuatro semanas|cuarta semana|semana [34]\b|28 días|día 4\d/i); for (const t of [pagina(), doc("BETA.md"), doc("CONTENIDO.md"), doc("fuente/piezas.js")]) A.match(t, /dos semanas/i);
+  const f = [...doc("BETA.md").matchAll(/^\| (\d+) a (\d+)\. /gm)].map((x) => [+x[1], +x[2]]); A.equal(f[0][0], 1); A.equal(f.at(-1)[1], 14); f.slice(1).forEach((x, i) => A.equal(x[0], f[i][1] + 1));
+});
+test("decisión 2: el precio se responde igual y solo describe el presente", () => {
+  A.ok(pagina().includes(PRECIO) && doc("CONTENIDO.md").includes(PRECIO) && doc("TEXTOS-PENDIENTES.md").includes(PRECIO)); sin(/antes de cobrar|lo anunciaremos|avisaré las condiciones|habrá planes|si más adelante hay planes/i);
+});
+test("decisión 3: el DNI se menciona solo para la beta", () => {
+  A.match(pagina(), /Para probar la beta<\/b> no te pedimos DNI/); A.match(doc("CONTENIDO.md"), /para probar la beta no te pedimos tu DNI/); sin(/ni tu DNI|no se pide nunca|te pide esos datos|no te pediremos/i);
+});
+test("decisión 4: se ofrece descargar un respaldo y nunca borrar", () => {
+  A.match(pagina(), /cuando quieras y descargar un respaldo de tus datos/); A.match(doc("BETA.md"), /Puedes seguir usando CAJA o descargar tus datos/);
+  sin(/borremos|borraré|borramos|borro tu|se borra al|llevarte tus datos|✋/i); A.doesNotMatch(pagina() + doc("CONTENIDO.md") + doc("BETA.md"), /borrar|elimin/i);
+});
+test("los enlaces entre documentos llevan a archivos y secciones que existen", () => {
+  const ancla = (t) => [...t.matchAll(/^#+ (.+)$/gm)].map((x) => x[1].toLowerCase().replace(/[^\p{L}\p{N} -]/gu, "").replace(/ /g, "-"));
+  for (const n of DOCS.filter((x) => x.endsWith(".md"))) for (const [, a, h] of doc(n).matchAll(/\]\((?!https?:)([^)#]*)(?:#([^)]+))?\)/g)) { const f = path.join(R, "docs/prelanzamiento", a || n); A.ok(fs.existsSync(f), n + " → " + a); if (h) A.ok(ancla(fs.readFileSync(f, "utf8")).includes(h), n + " → #" + h); }
 });

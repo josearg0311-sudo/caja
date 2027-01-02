@@ -1,45 +1,22 @@
-# Textos que esperan aprobación
+# Textos comerciales: decisiones aprobadas
 
-Las frases actuales **no se cambiaron**. Elige una opción por cada una; «mantener» también es una opción.
+**No queda ninguna frase pendiente.** El propietario decidió las cuatro el 2 de enero de 2027. El archivo conserva su nombre para no romper enlaces.
 
-## 1. «Cuatro semanas» de beta
+| | Decisión | Texto aprobado |
+|---|---|---|
+| 1. Duración de la beta | C. Aprobada | Dos semanas (14 días) |
+| 2. Precios | A. Aprobada | «Hoy no hay planes a la venta y el programa beta es gratuito. Todavía no hay precios definidos.» |
+| 3. DNI | A. Aprobada | «Para probar la beta no te pedimos DNI.» |
+| 4. Datos | A. Aprobada | «Puedes dejarlo cuando quieras y descargar un respaldo de tus datos.» |
 
-**Dónde:** página (sección beta), Instagram 5, anuncio E, invitación, [BETA.md](BETA.md) y [CALENDARIO.md](CALENDARIO.md).
-**Qué compromete:** tu disponibilidad para ayudar durante 28 días.
+## Cómo aplicarlas
 
-| | Propuesta |
-|---|---|
-| A (recomendada) | «Usarías CAJA durante cuatro semanas.» Mantener: el protocolo necesita ese tiempo para saber si la siguen usando. |
-| B | «Usarías CAJA durante unas semanas.» No fija plazo, pero la persona no sabe cuánto se le pide. |
-| C | «Usarías CAJA durante dos semanas.» Obliga a rehacer el protocolo, las encuestas y el calendario. |
+1. **Duración.** Está en la página, Instagram 5 (texto e imagen), el anuncio E, la invitación, [BETA.md](BETA.md) y [CALENDARIO.md](CALENDARIO.md). Si cambia, hay que cambiarla en todos.
+2. **Precios.** Describe solo el presente. No agregues fechas, montos ni avisos sobre planes futuros.
+3. **DNI.** Habla solo de la beta. No lo conviertas en una promesa para el futuro.
+4. **Datos.** No ofrezcas borrar la cuenta. El cierre de la beta dice «Puedes seguir usando CAJA o descargar tus datos».
 
-## 2. «Lo anunciaremos antes de cobrar nada»
-
-**Dónde:** página (pregunta «¿Cuánto cuesta?») y respuesta a «¿cuánto cuesta?». Frase completa: «Si más adelante hay planes de pago, lo anunciaremos con sus condiciones antes de cobrar nada».
-**Qué compromete:** avisar antes de cualquier cobro.
-
-| | Propuesta |
-|---|---|
-| A (recomendada) | «Hoy no hay planes a la venta y el programa beta es gratuito. Todavía no hay precios definidos.» Solo describe el presente. |
-| B | Mantener la frase actual. Es justa con las personas, pero obliga a cumplirla. |
-| C | «…Si más adelante hay planes de pago, tú decidirás si contratas uno.» Obliga a que no haya cobros automáticos. |
-
-## 3. «Ni tu DNI»
-
-**Dónde:** Facebook 5. La página dice, solo sobre la beta: «No te pediremos datos bancarios, claves ni documentos de identidad».
-**Qué compromete:** tal como está, no tiene límite de tiempo. Si más adelante vendes, un comprobante de pago podría requerir un documento; consúltalo con un contador.
-
-| | Propuesta |
-|---|---|
-| A (recomendada) | «CAJA no te pide la clave de tu banco. Ni la de Yape. Y para probarla no te pedimos tu DNI.» |
-| B | «CAJA no te pide la clave de tu banco. Ni la de Yape.» |
-| C | Mantener la frase actual. |
-
-## 4. «Puedes llevarte tus datos y pedir que borremos tu cuenta»
-
-**Dónde:** son dos frases. La página dice «Puedes dejarlo cuando quieras y llevarte tus datos». El mensaje de cierre de la beta dice «puedes seguir usándola, descargarlos o pedir que borremos tu cuenta».
-
-**Qué existe de verdad**
+## Qué existe de verdad
 
 | Función | Estado |
 |---|---|
@@ -48,10 +25,4 @@ Las frases actuales **no se cambiaron**. Elige una opción por cada una; «mante
 | Borrar la cuenta desde la aplicación | **No existe** |
 | Borrar la cuenta a pedido | **No hay procedimiento ni medio de contacto definidos** |
 
-| | Propuesta |
-|---|---|
-| A (recomendada) | Página: «Puedes dejarlo cuando quieras y descargar un respaldo de tus datos.» Cierre: «Puedes seguir usándola o descargar tus datos.» Sin mencionar el borrado. |
-| B | Agregar el borrado a pedido, **después** de definir quién lo hace, por qué medio, en qué plazo, y de probarlo. |
-| C | Mantener las frases actuales. No la recomiendo: la segunda ofrece algo que no está preparado. |
-
-El aviso de privacidad ([borrador](PRIVACIDAD.md)) también promete borrar los datos a pedido. Antes de aprobarlo hace falta ese mismo procedimiento.
+El procedimiento para atender pedidos sobre datos personales sigue abierto en [PRIVACIDAD.md](PRIVACIDAD.md). Las inscripciones no se abren sin él.
