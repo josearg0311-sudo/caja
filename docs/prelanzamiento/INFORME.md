@@ -44,7 +44,7 @@ Hay un cambio fuera de la página: el programa que publica el sitio ahora deja f
 
 ## Antes de publicar
 
-1. **Hay dos páginas de presentación.** El PR 1 trae `conoce.html` y este trae `presentacion/`. Recomiendo conservar esta y hacer que la otra dirección lleve aquí.
+1. **Habrá dos páginas de presentación, por decisión del propietario.** `conoce.html` (PR 1) se abre desde la aplicación. `presentacion/` es la de esta campaña: usa siempre esta en redes y anuncios. Si cambia una función o una condición, hay que actualizar las dos.
 2. **Este repositorio es público.** El contenido y el plan de la beta se pueden leer en GitHub desde que se subió la rama.
 3. **Inscripciones.** Siguen cerradas hasta que completes y apruebes [PRIVACIDAD.md](PRIVACIDAD.md).
 4. **La aplicación también necesita su aviso de privacidad** antes de la beta, porque guarda en la nube los movimientos de quien sincroniza.
@@ -55,7 +55,6 @@ Hay un cambio fuera de la página: el programa que publica el sitio ahora deja f
 ## Orden recomendado
 
 1. Revisar la página y los textos.
-2. Decidir qué hacer con `conoce.html`.
-3. Publicar y comprobarla en tu celular.
-4. Empezar el [calendario](CALENDARIO.md).
-5. Aprobar el aviso de privacidad antes del día 14.
+2. Publicar y comprobarla en tu celular.
+3. Empezar el [calendario](CALENDARIO.md).
+4. Aprobar el aviso de privacidad antes del día 14.
