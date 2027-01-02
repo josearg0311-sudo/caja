@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Política de seguridad: cada permiso está explicado en docs/CSP.md. Si cambias el código de este archivo: node pruebas/csp.js -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vWkxaK6GpvXfP8J4EY7ohP7yMV/vIxGZnGMC/znP5P0=' 'sha256-+kfwdhOruUwyZUwfqAQn+LuKdMdMHb76pepwR9oSs98=' 'sha256-beVpytVMPeAxRSyj6npt4gF6eVVr6vE6vQ9h09EIczY='; worker-src 'self' blob:; connect-src 'self' data: blob: https://cuwrdlynglhyoidmawcb.supabase.co https://api.jsonbin.io https://open.er-api.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
@@ -2858,6 +2860,16 @@ html[data-theme="light"] .tar-f,html[data-theme="light"] .tar-a{box-shadow:0 8px
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue-l{height:4px!important;border-radius:2px!important;background:var(--sep)!important;margin:0 0 14px!important;overflow:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue-l i{display:block!important;height:100%!important;border-radius:2px!important;background:linear-gradient(90deg,#c79d50,#e9c987)!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .pue.mal .pue-l i{background:var(--red)!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:54px!important;margin:0 0 12px!important;padding:8px 16px!important;border:1px solid var(--bor)!important;border-radius:18px!important;background:var(--pan)!important;color:var(--ink)!important;font:480 15.5px/1.2 var(--font)!important;text-align:left!important;cursor:pointer!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v svg{color:var(--gold2)!important;width:22px!important;height:22px!important;flex:none!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v span{flex:1!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v b{font-weight:540!important;color:var(--muted)!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mis-v[hidden]{display:none!important}
 /* fin v98 */
+/* primera vez, ejemplo, solo lectura */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp{padding:18px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp h3{margin:0 0 6px!important;font-size:17px!important;font-weight:500!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opts{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:14px 0 0!important;padding:0!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt{flex:0 1 auto!important;width:auto!important;min-height:46px!important;padding:0 20px!important;border-radius:24px!important;font-size:15px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt.primary{color:#1d1505!important;background:linear-gradient(140deg,#f7e6b8,#d5b06a 50%,#b98f49)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .pan.pp .opt:not(.primary){background:none!important;border:1px solid var(--hl2)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:14px 0 0!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN .opt{min-height:46px!important;padding:0 6px!important;text-align:center!important;display:grid!important;place-items:center!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) #prN .opt[aria-pressed="true"]{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--gold)!important}
 </style>
 </head>
 <body>
@@ -2949,6 +2961,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     <div id="sheetBody"></div>
   </div>
 </div>
+<script src="licencia.js"></script>
 <script>
 (() => {
   // ---------- state ----------
@@ -3408,15 +3421,21 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   // ---------- numbers ----------
   // running-balance ledger: built once, reused until the data changes (fast even with thousands of movements)
   let ledger = null;
-  function ledgerKey() {
-    let h = movs.length * 7 + cuentas.length;
-    for (const m of movs) h = (h * 31 + (m.ts % 1e7) + Math.round(m.monto * 100) + (m.tipo === "out" ? 1 : m.tipo === "in" ? 2 : 3)) | 0;
-    for (const c of cuentas) h = (h * 17 + Math.round((c.inicial || 0) * 100) + c.id.length) | 0;
-    return activo + "|" + h + "|" + cuentas.map((c) => c.id).join(",");
+  // todo lo que interviene en un saldo, tal cual y en orden: si algo cambia (también solo la cuenta), se vuelve a calcular
+  function ledgerVals() {
+    const v = [activo, cuentas.length]; for (const c of cuentas) v.push(c.id, c.inicial);
+    for (const m of movs) v.push(m.ts, m.tipo, m.monto, m.montoDest, m.cuenta, m.desde, m.hacia);
+    return v;
+  }
+  function ledgerVigente(v) {
+    if (v.length !== 2 + cuentas.length * 2 + movs.length * 7 || v[0] !== activo || v[1] !== cuentas.length) return false;
+    let k = 2; for (const c of cuentas) if (c.id !== v[k++] || c.inicial !== v[k++]) return false;
+    for (const m of movs) if (m.ts !== v[k++] || m.tipo !== v[k++] || m.monto !== v[k++] || m.montoDest !== v[k++] || m.cuenta !== v[k++] || m.desde !== v[k++] || m.hacia !== v[k++]) return false;
+    return true;
   }
   function getLedger() {
-    const key = ledgerKey();
-    if (ledger && ledger.key === key) return ledger;
+    if (ledger && ledgerVigente(ledger.vals)) return ledger;
+    const vals = ledgerVals();
     const start = {}; for (const c of cuentas) start[c.id] = c.inicial || 0;
     const sorted = [...movs].sort((x, y) => x.ts - y.ts), ts = new Float64Array(sorted.length), snaps = new Array(sorted.length);
     let b = { ...start };
@@ -3426,7 +3445,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       else if (m.cuenta in b) b[m.cuenta] += m.tipo === "in" ? m.monto : -m.monto;
       ts[i] = m.ts; snaps[i] = b;
     });
-    return (ledger = { key, start, ts, snaps });
+    return (ledger = { vals, start, ts, snaps });
   }
   function balances(upTo) {
     const L = getLedger(), n = L.ts.length;
@@ -3669,9 +3688,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const m = pool[0];
     if (!m) return say(r.word ? `No encontré <b>${esc(r.word)}</b> en ${id ? esc(accName(id)) : "tus cuentas"}. Toca el movimiento en el chat y elige <b>Editar</b>.` : "No encontré un movimiento para corregir.");
     if (Math.abs(m.monto - r.monto) < 0.005) return say(`<b>${esc(m.desc || m.cat)}</b> ya está en ${esc(fmt(m.monto, accCur(m.cuenta)))}.`);
-    const next = { ...m, monto: Math.round(r.monto * 100) / 100 }; delete next.id; if (m.orig) next.orig = null;
-    // the new version is saved first, then the old one goes
-    const nid = await store.add(next); await store.remove(m.id); buzz(12);
+    const next = { ...m, monto: Math.round(r.monto * 100) / 100 }; if (m.orig) next.orig = null;
+    // mismo id: si se corrige en dos equipos a la vez sigue siendo un solo movimiento
+    const nid = m.id; await store.put(next); buzz(12);
     say(`Corregido ✏️ <b>${esc(m.desc || m.cat)}</b>: <s>${esc(fmt(m.monto, accCur(m.cuenta)))}</s> → <b>${esc(fmt(next.monto, accCur(m.cuenta)))}</b>. ${esc(accName(m.cuenta))} queda en <b>${esc(fmt(balances()[m.cuenta] || 0, accCur(m.cuenta)))}</b>.` + (nid ? `<div class="opts row"><button class="opt" type="button" data-editmov="${esc(nid)}">No era ese, revisar</button></div>` : ""));
   }
 
@@ -4001,11 +4020,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- exports (PDF / Excel) ----------
   const LIBS = {
-    excel: [["lib/exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"]],
-    pdf: [["lib/jspdf.umd.min.js", "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"], ["lib/jspdf.plugin.autotable.min.js", "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"]],
+    excel: ["lib/exceljs.min.js"],
+    pdf: ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js"],
   };
   const loaded = {};
+  // solo librerías que vienen con CAJA: nunca se descarga ni se ejecuta código de otro sitio
+  const faltaLib = (q) => new Error(navigator.onLine === false ? `${q} todavía no está guardado en este equipo y no hay internet` : `${q} no está disponible en este momento. Recarga CAJA e inténtalo otra vez`);
   function loadScript(src) {
+    if (!/^lib\/[\w./-]+\.js$/.test(src) || src.includes("..")) return Promise.reject(new Error("Librería no permitida"));
     if (!loaded[src]) loaded[src] = new Promise((ok, ko) => {
       const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; ko(new Error("No pude cargar la librería")); };
       document.head.append(s);
@@ -4013,11 +4035,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return loaded[src];
   }
   const loadLibs = async (k) => {
-    for (const alts of LIBS[k]) {
-      let err = null;
-      for (const u of alts) { try { await loadScript(u); err = null; break; } catch (e) { err = e; } }
-      if (err) throw new Error("No pude cargar la librería" + (navigator.onLine === false ? " y no hay internet" : ""));
-    }
+    for (const u of LIBS[k]) try { await loadScript(u); } catch (e) { throw faltaLib(k === "pdf" ? "El creador de PDF" : "El creador de Excel"); }
     if (k === "pdf" && !(window.jspdf && window.jspdf.jsPDF)) throw new Error("La librería de PDF no respondió");
     if (k === "excel" && !window.ExcelJS) throw new Error("La librería de Excel no respondió");
   };
@@ -4066,7 +4084,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const catRows = Object.entries(cats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: out ? x.v / out : 0, tope: per.month ? limites[k] || null : null }));
     const first = rows.length ? rows[0].fecha : null, last = rows.length ? rows[rows.length - 1].fecha : null;
     const days = per.month ? Math.max(1, Math.min(new Date().getTime(), per.to - 1) - per.from) / 864e5 : first ? Math.max(1, (last - first) / 864e5 + 1) : 1;
-    return { per, libro: (libro(activo) || {}).nombre || "Recuento", id, cuenta: c.nombre, cur, open, close: bal, inn, out, trIn, trOut, rows, catRows,
+    return { per, libro: (libro(activo) || {}).nombre || "Recuento", id, cuenta: c.nombre, cur, open, close: bal, saldo: balances(per.to - 1)[id] || 0, inn, out, trIn, trOut, rows, catRows,
       months: Object.values(months).sort((a, b) => a.k.localeCompare(b.k)), avgDay: out / Math.max(1, Math.ceil(days)), biggest: rows.filter((r) => r.tipo === "Gasto").sort((a, b) => b.sale - a.sale)[0] || null };
   }
   const fechaLarga = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -4083,7 +4101,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // "de dónde vino": the category, or the source itself when the category is just "Ingreso"
     for (const r of R.rows) if (r.tipo === "Ingreso") { const gen = !r.cat || /^(ingreso|ingresos|otros)$/i.test(r.cat), k = gen ? (r.desc || "Otros") : r.cat; (incats[k] = incats[k] || { v: 0, n: 0, byDesc: gen && !!r.desc && !r.nota }); incats[k].v += r.entra; incats[k].n++; }
     const inRows = Object.entries(incats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: R.inn ? x.v / R.inn : 0, byDesc: x.byDesc }));
-    const ok = Math.abs(R.open + entra - sale - R.close) < 0.005;
+    const ok = Math.abs(R.open + entra - sale - R.close) < 0.005 && Math.abs(R.close - R.saldo) < 0.005;
     const label = (r) => r.tipo === "Ingreso" ? "Ingreso" : r.tipo === "Gasto" ? "Gasto" : r.entra ? "Transf. recibida" : "Transf. enviada";
     const dk = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, days = [], dmap = {};
     for (const r of R.rows) { const k = dk(r.fecha); let d = dmap[k]; if (!d) { d = dmap[k] = { d: r.fecha, rows: [], inn: 0, out: 0 }; days.push(d); } d.rows.push(r); d.inn += r.entra; d.out += r.sale; }
@@ -4670,7 +4688,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Leer voucher", transferir: "Transferir", cuentas: "Cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF, Excel o imagen", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
-    avisos: "Avisos", tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
+    cuenta: "Mi cuenta y plan", avisos: "Avisos", tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
     varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp", minimo: "Aviso de saldo bajo",
   };
 
@@ -4900,7 +4918,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function fotoForget(key) { for (const w of ["thumb", "full"]) { const u = fotoUrls.get(key + "|" + w); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); fotoUrls.delete(key + "|" + w); } }
   // the same key may be shared by two movements (a copy): only delete the photo when nobody uses it
   const fotoUsers = (key) => Object.values({ ...data, [activo]: { movs, notas } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length + (d.notas || []).filter((x) => x.fotos.includes(key)).length, 0);
-  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
+  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0 || aparteUsa(key)) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
   function hydrateFotos(root = document) {
     root.querySelectorAll("img[data-fimg]:not([src])").forEach(async (img) => {
       const k = img.dataset.fimg, u = await fotoUrl(k).catch(() => null);
@@ -4919,7 +4937,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // chat notes keep exactly the same format, and older versions simply ignore these docs.
   // The local copy in IndexedDB "caja-fotos" is never changed: the cloud is a second copy.
   let fotoBins = {}, fotoIdx = null, fcFails = 0, fcScanned = false;
-  const fcOn = () => { if (!fotoIdx) return false; if (getSb()) return true; let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key); };
+  const fcOn = () => { if (!fotoIdx || sbProv) return false; if (getSb()) return true; let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key); };
   // in Supabase mode only copies already in Supabase count (an old JSONBin copy is uploaded again)
   const fcHas = (k) => !!fotoBins[k] && (!getSb() || /^sb:/.test(fotoBins[k]));
   const sbFotoPath = (key) => `${getSb().uid}/${String(key).replace(/[^\w.-]/g, "_")}.json`;
@@ -4968,6 +4986,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const fotoKeysInUse = () => { const ks = new Set(); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
   // photos this device has that aren't in the cloud yet (also the ones from before this version)
   async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
+  async function fcFaltan() { let n = 0; if (fcOn()) for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) n++; return n; }
   const fcState = { err: "" };
   function paintFc() { const el = $("fcStat"); if (el) fcStatText().then((t) => { el.textContent = t; }).catch(() => {}); }
   async function fcStatText() {
@@ -5041,38 +5060,33 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, ocr, w: full.canvas.width, h: full.canvas.height };
   }
 
-  // Tesseract.js, Spanish. Files are tried from this site first (lib/ocr, offline after the first time) and, if the
-  // site was published without that folder or a file fails, from the public CDN. Nothing but the library is
-  // downloaded: the photo never leaves the phone.
+  // Tesseract.js en español, solo desde lib/ocr (queda guardado para usarlo sin internet). La foto nunca sale del equipo.
   let ocrW = null, ocrIdle = null, ocrProg = null;
   const absUrl = (p) => new URL(p, location.href).href;
-  const OCR_SRC = [
-    () => ({ lib: "lib/ocr/tesseract.min.js", workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr") }),
-    () => ({ lib: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js", corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/", langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa/4.0.0_best_int" }),
-  ];
   const withTimeout = (pr, ms, msg) => Promise.race([pr, new Promise((_, ko) => setTimeout(() => ko(new Error(msg)), ms))]);
   let ocrLastErr = "";
+  const ocrPartes = async () => { const hay = (u) => fetch("lib/ocr/" + u, { cache: "force-cache" }).then((r) => { if (r.body) r.body.cancel().catch(() => {}); return r.ok && !/text\/html/.test(r.headers.get("content-type") || ""); }, () => false); return (await Promise.all(["tesseract.min.js", "worker.min.js", "spa.traineddata.gz"].map(hay))).every(Boolean) && ((await hay("tesseract-core-simd-lstm.wasm.js")) || (await hay("tesseract-core-lstm.wasm.js"))); };
   async function ocrWorker() {
     clearTimeout(ocrIdle);
     if (ocrW) return ocrW;
     ocrW = (async () => {
-      let lastErr = null;
-      for (const src of OCR_SRC) {
-        const o = src();
-        try {
-          if (!window.Tesseract) await loadScript(o.lib);
-          if (!window.Tesseract || !Tesseract.createWorker) throw new Error("la librería no cargó");
-          const w = await withTimeout(Tesseract.createWorker("spa", 1, {
-            workerPath: o.workerPath, corePath: o.corePath, langPath: o.langPath, gzip: true,
-            cacheMethod: "none",        // the service worker keeps the files; a half-saved copy can never get stuck
-            logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
-            errorHandler: (e) => { ocrLastErr = String(e && e.message || e); },
-          }), 120000, "tardó demasiado en prepararse");
-          await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
-          return w;
-        } catch (e) { lastErr = e; ocrLastErr = String(e && e.message || e); }
-      }
-      throw lastErr || new Error("no disponible");
+      let w = null, mal; const roto = new Promise((_, ko) => { mal = ko; }); roto.catch(() => {});
+      // si falta una parte, Tesseract puede quedarse esperando: a los 6 s se comprueba que estén todas
+      const t = setTimeout(async () => { if (!(await ocrPartes())) mal(faltaLib("El lector de vouchers")); }, 6000);
+      try {
+        if (!window.Tesseract) await loadScript("lib/ocr/tesseract.min.js");
+        if (!window.Tesseract || !Tesseract.createWorker) throw new Error("la librería no cargó");
+        const crea = Tesseract.createWorker("spa", 1, {
+          workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr"), gzip: true,
+          cacheMethod: "none",        // the service worker keeps the files; a half-saved copy can never get stuck
+          logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
+          errorHandler: (e) => { ocrLastErr = String(e && e.message || e); mal(new Error(ocrLastErr)); },
+        });
+        w = await withTimeout(Promise.race([crea, roto]), 120000, "tardó demasiado en prepararse");
+        await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
+        return w;
+      } catch (e) { ocrLastErr = String(e && e.message || e); throw (await ocrPartes()) ? e : faltaLib("El lector de vouchers"); }
+      finally { clearTimeout(t); }
     })();
     ocrW.catch(() => { ocrW = null; });
     return ocrW;
@@ -5383,11 +5397,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   const VKEYS = ["clase", "monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
   const merge = (p, p2) => { if (p2.alts) p.alts = [...(p.alts || []), ...p2.alts]; for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
-  async function readVoucher(canvas, onProg) {
-    ocrProg = onProg;
+  // hay un solo lector: las lecturas van de una en una, y la de un voucher ya cerrado se abandona
+  let ocrTurno = Promise.resolve();
+  async function readVoucher(canvas, onProg, vivo = () => true) {
+    const antes = ocrTurno; let suelta; ocrTurno = new Promise((ok) => { suelta = ok; }); await antes;
+    const sigue = () => { if (!vivo()) throw new Error("lectura cancelada"); };
     try {
+      sigue(); ocrProg = onProg;
       const T0 = performance.now(), w = await ocrWorker(), T1 = performance.now(); let passes = 0, text = "", c1, r, F;
-      const pasa = async (c, psm) => { passes++; if (psm) await w.setParameters({ tessedit_pageseg_mode: psm }); try { return await withTimeout(w.recognize(c), 90000, "la lectura tardó demasiado"); } finally { if (psm) await w.setParameters({ tessedit_pageseg_mode: "3" }); } };
+      const pasa = async (c, psm) => { sigue(); passes++; if (psm) await w.setParameters({ tessedit_pageseg_mode: psm }); try { return await withTimeout(w.recognize(c), 90000, "la lectura tardó demasiado"); } finally { if (psm) await w.setParameters({ tessedit_pageseg_mode: "3" }); } };
       const vale = (x) => { let n = 0; for (const f of lineasDe(x.data)) for (const q of f.ws) if (q.confidence > 65 && /[\p{L}\d]{3}/u.test(q.text)) n += q.text.length; return n; };
       // 1. straighten: level the lines, and turn it if the photo is on its side or upside down
       let ang = 0; try { ang = inclinacion(canvas); } catch (e) {}
@@ -5465,7 +5483,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const al = p.firme ? [] : [...alts, ...(p.alts || [])];
       p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
       p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes, ang: Math.round(ang * 10) / 10, conf: r.data.confidence, otra }; return p;
-    } finally { ocrProg = null; ocrRelease(); }
+    } finally { ocrProg = null; suelta(); if (ocrW) ocrRelease(); }
   }
   // quick look used by "Enviar al chat": is this photo a payment receipt?
   const ocrPeek = new WeakMap();
@@ -5503,10 +5521,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return "";
   }
   async function pdfToImage(f) {
-    if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"));
-    const lib = window.pdfjsLib; if (!lib) throw new Error("no pude abrir el PDF");
+    const falta = () => faltaLib("El lector de PDF");
+    if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => { throw falta(); });
+    const lib = window.pdfjsLib; if (!lib) throw falta();
     lib.GlobalWorkerOptions.workerSrc = absUrl("lib/pdf/pdf.worker.min.js");
-    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    let doc; try { doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; }      // CVE-2024-4367: un PDF preparado no puede ejecutar código
+    catch (e) { throw /worker|import/i.test(String(e && e.message)) ? falta() : e; }
     const page = await doc.getPage(1);
     const tc = await page.getTextContent();
     // rebuild lines from the PDF's own text (exact, no OCR needed)
@@ -5538,7 +5558,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           catch (e) { say(`“${esc(f.name || "La foto")}” está en formato HEIC y este navegador no lo abre. Toma una <b>captura de pantalla</b> del voucher y compártela, o en la cámara elige formato JPG.`); }
         }
         else if (!/^text\/|json/i.test(f.type || "")) say(`“${esc(f.name || "Ese archivo")}” no es una foto ni un PDF. Comparte la imagen o la captura del voucher.`);
-      } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); }
+      } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); if (vista !== "chat") toast(`No pude abrir ese archivo. ${e.message || ""}`); }
     }
     return out;
   }
@@ -5564,6 +5584,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     vQueue.push(...imgs.slice(0, room)); vTotal = vBusy ? vTotal + Math.min(room, imgs.length) : vQueue.length; if (!vBusy) vDone = 0;
     buzz(10); void from;
     if (!vBusy) nextVoucher();
+  }
+  // un voucher abierto se suelta una sola vez, se cierre como se cierre: X, fuera, Escape, «atrás», Cancelar o Registrar
+  let vCierra = null;
+  function abreVoucher(limpia) {
+    const f = () => { limpia(); if (!vQueue.length) vTotal = vDone = 0; setTimeout(nextVoucher, 260); };
+    vCierra = f; return () => { if (vCierra === f) closeSheet(); };      // si ya se cerró, no toca el que esté abierto ahora
   }
   async function nextVoucher() {
     const f = vQueue.shift();
@@ -5598,7 +5624,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- captura con varios movimientos: se eligen y se registran de una vez ----------
-  function listaSheet(ph, p, finish, single) {
+  function listaSheet(ph, p, single) {
     let L = p.lista.map((x) => ({ ...x, desc: cap(x.quien || (x.tipo === "in" ? "Ingreso" : "Gasto")).slice(0, 60) }));
     // the list is newest first on every app: without a time, keep that order inside the day
     L.forEach((x, i) => { x.ts = Math.min(x.fecha || Date.now(), Date.now()) - (x.fecha && new Date(x.fecha).getHours() + ':' + new Date(x.fecha).getMinutes() !== '12:0' ? 0 : i * 1000); x.sinF = !x.fecha; });
@@ -5612,7 +5638,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="vl-l" id="vlL"></div><p class="sheet-note" id="vlS" aria-live="polite"></p>
       <div class="opts row"><button class="opt" type="button" id="vlNo">Cancelar</button><button class="opt primary" type="button" id="vlGo">Registrar</button></div>
       <button type="button" class="linkish v-chat" id="vlUno">Es un solo voucher: llenarlo a mano</button></div>`;
-    const cta = () => $("vlCta").value || (cuentas[0] || {}).id;
+    const finish = abreVoucher(() => URL.revokeObjectURL(u)), vlCta = $("vlCta"), cta = () => vlCta.value || (cuentas[0] || {}).id;
     const suma = () => {
       const S = L.filter((x) => x.on && x.monto > 0), t = (k) => S.filter((x) => x.tipo === k).reduce((n, x) => n + (inSoles(x.monto, x.cur) || 0), 0), du = S.filter((x) => x.dm || x.duda || x.sinF).length;
       $("vlS").innerHTML = `${S.length} marcado${S.length === 1 ? "" : "s"}: salen <b>${esc(fmt(t("out")))}</b>, entran <b>${esc(fmt(t("in")))}</b>.${du ? ` Revisa ${du === 1 ? "el que tiene" : `los ${du} que tienen`} aviso.` : ""}`;
@@ -5628,7 +5654,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("vlL").oninput = (e) => { const d = e.target.dataset; if (d.vlm != null) { const x = L[+d.vlm]; x.monto = Math.round(parseFloat(String(e.target.value).replace(",", ".")) * 100) / 100 || 0; x.dm = false; e.target.classList.remove("need"); suma(); } if (d.vld != null) L[+d.vld].desc = e.target.value; };
     $("vlL").onclick = (e) => { const b = e.target.closest("[data-vls]"); if (!b) return; const x = L[+b.dataset.vls]; x.tipo = x.tipo === "in" ? "out" : "in"; x.duda = false; buzz(8); marca(); pinta(); };
     $("vlPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `captura-${Date.now()}.jpg`, true);
-    $("vlNo").onclick = () => { URL.revokeObjectURL(u); finish(); };
+    $("vlNo").onclick = finish;
     $("vlUno").onclick = () => { URL.revokeObjectURL(u); single(); };
     $("vlGo").onclick = async () => {
       const b = $("vlGo"); if (b.disabled) return; b.disabled = true; b.textContent = "Guardando…";
@@ -5639,7 +5665,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const desc = cap(x.desc.trim()) || (x.tipo === "in" ? "Ingreso" : "Gasto"), c0 = catOf(desc, x.tipo), cat = x.tipo === "in" ? "Ingreso" : c0 === "Ingreso" ? "Otros" : c0;
         try { ids.push(await store.add({ ts: x.ts, tipo: x.tipo, monto, orig, desc, cat, texto: `🧾 ${desc} · ${fmt(x.monto, x.cur)}`, cuenta: id })); } catch (e) { mal++; }
       }
-      URL.revokeObjectURL(u); finish(); buzz(15); const ok = ids.filter(Boolean);
+      finish(); buzz(15); const ok = ids.filter(Boolean);
       if (ok.length) { toast(`Registré ${ok.length} movimiento${ok.length === 1 ? "" : "s"}`, async () => { for (const k of ok) await store.remove(k); }); say(`Registré <b>${ok.length}</b> movimiento${ok.length === 1 ? "" : "s"} de tu captura. ${esc(accName(id))} queda en <b>${esc(fmt(balances()[id] || 0, ac))}</b>.${mal ? ` No pude con ${mal}: revisa el tipo de cambio.` : ""}`); }
       else say("No registré nada. Si la captura está en otra moneda, pon primero el tipo de cambio.");
     };
@@ -5710,8 +5736,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("vCuenta").addEventListener("change", () => { upd(); });
     $("vPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `voucher-${Date.now()}.jpg`, true);
     autoCat(); upd();
-    const finish = () => { done = true; URL.revokeObjectURL(thumbUrl); closeSheet(); setTimeout(nextVoucher, 260); };
-    $("vSkip").onclick = () => { if (!vQueue.length) { vQueue = []; } finish();  };
+    const finish = abreVoucher(() => { done = true; URL.revokeObjectURL(thumbUrl); });
+    $("vSkip").onclick = finish;
     // shared something that isn't a receipt (a photo for the group): keep it in the chat, no movement
     $("vChat").onclick = async () => {
       const b = $("vChat"); if (b.disabled) return; b.disabled = true;
@@ -5720,13 +5746,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) });
         await store.addNota({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: "", fotos: [key], ...(acc(sel) ? { cuenta: sel } : {}) });
         buzz(12); finish();
-      } catch (e) { b.disabled = false; $("vMsg").textContent = "No se pudo enviar. Intenta de nuevo."; }
+      } catch (e) { b.disabled = false; vMsg.textContent = "No se pudo enviar. Intenta de nuevo."; }
     };
     // read it
     const prog = (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; };
-    (pre ? pre.then((r) => r || readVoucher(ph.ocr, prog)) : readVoucher(ph.ocr, prog))
+    (pre ? pre.then((r) => r || readVoucher(ph.ocr, prog, () => !done)) : readVoucher(ph.ocr, prog, () => !done))
       .then((r) => {
-        if (done || !$("vRead")) return; if (r.lista && r.lista.length > 1) { done = true; URL.revokeObjectURL(thumbUrl); return listaSheet(ph, r, () => { closeSheet(); setTimeout(nextVoucher, 260); }, () => reviewSheet(ph, name, Promise.resolve({ ...r, lista: null, monto: null, quien: "", op: "", fecha: null }))); }
+        if (done || !$("vRead")) return; if (r.lista && r.lista.length > 1) { done = true; URL.revokeObjectURL(thumbUrl); return listaSheet(ph, r, () => reviewSheet(ph, name, Promise.resolve({ ...r, lista: null, monto: null, quien: "", op: "", fecha: null }))); }
         p = r;
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
         $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>${p.dudoso ? "⚠ No estoy seguro del monto: <b>confírmalo con la foto</b> antes de registrar." : `${p.fecha ? "" : p.clase === "recibo" ? "Es un recibo: puse la fecha de hoy. " : "No vi la fecha: puse hoy. "}Revisa antes de registrar.`}</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
@@ -5751,11 +5777,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (p.op && !$("vOp").value) { $("vOp").value = p.op; mark("vOp", 1); }
         autoCat(); upd();
       })
-      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
+      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
     $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
     if ($("vWa")) $("vWa").addEventListener("change", () => { try { localStorage.setItem("caja-wa-fwd", $("vWa").checked ? "1" : "0"); } catch (e) {} upd(); });
-    $("vSave").onclick = async () => {
-      if (!cuentas.length) await ensureDefault();
+    const bSave = $("vSave"), vMsg = $("vMsg"), falla = (x) => { bSave.disabled = false; bSave.textContent = "Registrar"; vMsg.textContent = x; if (done) toast("El voucher que cerraste no se registró. Súbelo otra vez."); };
+    bSave.onclick = async () => {
+      if (!cuentas.length) { bSave.disabled = true; try { await ensureDefault(); } finally { bSave.disabled = false; } if (done) return falla(""); }
       const monto = Math.round(parseFloat(String($("vMonto").value).replace(",", ".")) * 100) / 100, cur = $("vCur").value, cuenta = $("vCuenta").value || (cuentas[0] || {}).id;
       if (!(monto > 0)) { $("vMsg").textContent = "Escribe el monto."; $("vMonto").focus(); return; }
       if (!acc(cuenta)) { $("vMsg").textContent = "Elige una cuenta."; return; }
@@ -5771,12 +5798,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       $("vSave").disabled = true; $("vSave").textContent = "Guardando…";
       const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try { await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) }); }
-      catch (e) { $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No pude guardar la foto en este equipo (¿memoria llena?). Libera espacio e intenta de nuevo."; return; }
+      catch (e) { return falla("No pude guardar la foto en este equipo (¿memoria llena?). Libera espacio e intenta de nuevo."); }
       const texto = `🧾 ${p.banco || "Voucher"}: ${desc} · ${fmt(monto, cur)}${op ? " · Op. " + op : ""}`;
       const mov = { ts, tipo: t, monto: amount, orig, desc, cat, texto, cuenta, op, foto: key };
       let vid = null; const bpv = budgetPct();
       try { vid = await store.add(mov); }
-      catch (e) { await dropFoto(key).catch(() => {}); $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No se pudo registrar. Intenta de nuevo."; return; }
+      catch (e) { await dropFoto(key).catch(() => {}); return falla("No se pudo registrar. Intenta de nuevo."); }
       buzz(15); finish();
       if (sel !== cuenta) { filterCat = null; setSel(cuenta); }
       const after = (balances()[cuenta] || 0);
@@ -6294,6 +6321,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "voucher": return pickVouchers();
       case "fotos": return pickPhotos();
       case "instalar": return installSheet();
+      case "cuenta": return cuentaSheet();
       case "apariencia": return temaSheet();
       case "gasto": return cuentas.length || true ? startFlow("mov", { tipo: "out" }) : null;
       case "ingreso": return startFlow("mov", { tipo: "in" });
@@ -6301,7 +6329,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (cuentas.length < 2) { echo(ACTIONS[a]); return say(`Para transferir necesitas al menos dos cuentas.<div class="opts row"><button class="opt primary" type="button" data-action="nuevacuenta">Crear cuenta</button></div>`); }
         return startFlow("transferir");
       case "reportes": return startFlow("reporte");
-      case "nuevacuenta": return startFlow("cuenta");
+      case "nuevacuenta": return cuentas.length ? startFlow("cuenta") : primeraSheet();
       case "nuevorecuento": return startFlow("recuento");
       case "tc": return startFlow("tc");
       case "recuentos": return openSheet("libros");
@@ -6353,15 +6381,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "Menú";
-      const DESC = { avisos: "En tu celular, aunque la app esté cerrada", minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
+      const DESC = { cuenta: "Tu plan, tu correo y tus datos", avisos: "En tu celular, aunque la app esté cerrada", minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
         estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar o mandar", cuentas: "Crear, renombrar o eliminar", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", recuentos: "Libros separados (viaje, negocio…)",
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       // only what's useful: extras appear when they're in use (a 2nd account, dollars, goals, caps, more recuentos)
       const usd = cuentas.some((c) => c.moneda === "USD") || movs.some((m) => m.orig && m.orig.moneda === "USD");
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
-        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
+        ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["cuenta", "avisos", "apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 101${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 102${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -6376,6 +6404,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function closeSheet() {
     if ($("sheet").hidden) return;
+    const suelta = vCierra; vCierra = null; if (suelta) suelta();
     $("sheet").classList.remove("open"); $("scrim").classList.remove("open"); $("plus").classList.remove("on"); dropCompose();
     clearTimeout(sheetT); sheetT = setTimeout(() => { $("sheet").hidden = true; $("scrim").hidden = true; }, 220);
   }
@@ -6634,6 +6663,38 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- backup: download everything / restore from a file ----------
+  // revisa un respaldo completo antes de tocar nada: { docs, n, fotos, avisos } o lanza con el motivo
+  function revisaRespaldo(txt) {
+    const mal = (t) => { throw Object.assign(new Error(t), { propio: true }); }, num = (x) => typeof x === "number" && Number.isFinite(x), obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+    let j; txt = txt.replace(/^\uFEFF/, "").trim(); if (!txt) mal("El archivo está vacío.");
+    try { j = JSON.parse(txt); } catch (e) { mal(/^\{\s*"app"\s*:\s*"CAJA"/.test(txt) ? "El respaldo está dañado o incompleto: no se puede leer entero." : "Ese archivo no es un respaldo de CAJA."); }
+    if (!obj(j) || j.app !== "CAJA") mal("Ese archivo no es un respaldo de CAJA."); if (!obj(j.docs)) mal("El respaldo está dañado: no trae datos.");
+    if (j.version != null && j.version !== 1) mal("El respaldo es de una versión de CAJA que esta no conoce. Actualiza CAJA e inténtalo otra vez.");
+    const malos = [], docs = {}, avisos = [], ctas = new Map(); let n = 0, otros = 0;
+    const ts = (v) => num(v.ts) && v.ts >= 0 && v.ts < 4102444800000, id = (x) => typeof x === "string" && !!x, lista = (v, k, ok) => v[k] == null || (Array.isArray(v[k]) && v[k].every((x) => obj(x) && id(x.id) && ok(x)) && new Set(v[k].map((x) => x.id)).size === v[k].length);
+    for (const [k, v] of Object.entries(j.docs)) {
+      let ok = obj(v);
+      if (ok && k === "tc") ok = num(v.valor) && v.valor > 0;
+      else if (ok && k === "libros") ok = Array.isArray(v.lista) && v.lista.every((x) => obj(x) && id(x.id));
+      else if (ok && /^ajustes(-[\w-]+)?$/.test(k)) {
+        ok = lista(v, "cuentas", (c) => c.inicial == null || num(c.inicial)) && lista(v, "metas", (x) => num(x.objetivo)) && lista(v, "fijos", (x) => num(x.monto)) && lista(v, "deudas", (x) => num(x.monto)) && (v.limites == null || (obj(v.limites) && Object.values(v.limites).every(num))) && (v.presupuesto == null || num(v.presupuesto)) && (v.inicial == null || num(v.inicial));
+        if (ok) { ctas.set(k === "ajustes" ? "principal" : k.slice(8), new Set((v.cuentas || []).map((c) => c.id))); otros += ["cuentas", "metas", "fijos", "deudas"].reduce((s, x) => s + (v[x] || []).length, 0) + (v.presupuesto > 0) + Object.keys(v.limites || {}).length + (v.inicial != null); }
+      } else if (ok && /^m[\w-]+$/.test(k)) { ok = v.kind === "mov" && ["in", "out", "tr"].includes(v.tipo) && num(v.monto) && v.monto >= 0 && ts(v) && (v.tipo === "tr" ? id(v.desde) && id(v.hacia) && (v.montoDest == null || num(v.montoDest)) : v.cuenta == null || id(v.cuenta)) && (v.libro == null || id(v.libro)); n++; }
+      else if (ok && /^n[\w-]+$/.test(k)) { ok = v.kind === "nota" && ts(v) && (v.fotos == null || Array.isArray(v.fotos)) && (v.libro == null || id(v.libro)); otros++; }
+      else if (ok && /^x[\w-]+$/.test(k) && v.kind === "fotobin") continue;      // índice de fotos: se arma solo
+      else ok = false;
+      if (ok) docs[k] = v; else malos.push(k);
+    }
+    if (malos.length) mal(`El respaldo está dañado: ${malos.length} ${malos.length === 1 ? "dato no es válido" : "datos no son válidos"} (${malos.slice(0, 3).map((x) => x.slice(0, 30)).join(", ")}${malos.length > 3 ? "…" : ""}).`);
+    if (!n && !otros) mal("El respaldo está vacío: no tiene cuentas ni movimientos.");
+    const ls = new Set(["principal", ...((docs.libros || {}).lista || []).map((x) => x.id)]), ms = Object.values(docs).filter((v) => v.kind === "mov"), de = (v) => v.libro || "principal";
+    if (ms.some((v) => !ls.has(de(v)))) mal("El respaldo está dañado: tiene movimientos de un recuento que no aparece en el archivo.");
+    const sin = ms.filter((v) => { const c = ctas.get(de(v)) || new Set(); return (v.tipo === "tr" ? [v.desde, v.hacia] : [v.cuenta || "general"]).some((x) => x !== "general" && !c.has(x)); }).length;
+    if (sin) avisos.push(`${sin} ${sin === 1 ? "movimiento es" : "movimientos son"} de cuentas que no están en el respaldo y no ${sin === 1 ? "contará" : "contarán"} en los saldos.`);
+    const fs = obj(j.fotos) ? Object.entries(j.fotos) : [], fotos = Object.fromEntries(fs.filter(([k, v]) => /^[\w-]{1,80}$/.test(k) && obj(v) && typeof v.full === "string" && /^data:image\//.test(v.full))), nf = Object.keys(fotos).length;
+    if (fs.length > nf) avisos.push(`${fs.length - nf} ${fs.length - nf === 1 ? "foto está dañada y no se restaurará" : "fotos están dañadas y no se restaurarán"}.`);
+    const f = new Date(j.fecha); return { docs, n, nf, fotos: nf ? fotos : null, avisos, fecha: j.fecha && !isNaN(f) ? "del " + f.toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }) : "sin fecha" };
+  }
   const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
   // every voucher/album photo the data points to, as data: URLs (full + thumb), so a backup brings the photos too
   async function backupFotos(docs) {
@@ -6723,32 +6784,35 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       try { await store.replaceAll(pr.docs); localStorage.setItem("caja-pre-restore", "null"); closeSheet(); say("Listo, volviste a tus datos de antes de restaurar."); }
       catch (e) { $("bkMsg").textContent = "No se pudo volver atrás (" + ((e && e.message) || "error") + ")."; }
     };
-    let pendingDocs = null;
     const bkLoad = async (f) => {
-      try {
-        const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim());   // any file type: Android often labels .json as unknown
-        if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
-        pendingDocs = j.docs; const pf = j.fotos && typeof j.fotos === "object" ? j.fotos : null;
-        const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length, nf = pf ? Object.keys(pf).length : 0;
-        $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos${nf ? ` y ${nf} fotos` : ""}. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
-        $("bkGo").onclick = async () => {
-          $("bkGo").textContent = "Restaurando…";
-          try {
-            try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: localDocs() })); } catch (e) {}
-            await store.replaceAll(pendingDocs);
-            const got = pf ? await restoreFotos(pf).catch(() => 0) : 0;
-            if (got) { fotoUrls.clear(); fotoMiss.clear(); render(); }
-            closeSheet(); say((got ? `Restauré tu respaldo y ${got} foto${got === 1 ? "" : "s"} de vouchers. ✅` : "Restauré tu respaldo. ✅") + "\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
-          } catch (e) { $("bkGo").textContent = "Reemplazar mis datos con este respaldo"; $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
-        };
-      } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
+      let R; $("bkMsg").textContent = "Revisando el archivo…";
+      try { R = revisaRespaldo(await f.text()); }      // any file type: Android often labels .json as unknown
+      catch (e) { $("bkMsg").innerHTML = `<b>No se restauró nada.</b> ${esc(e.propio ? e.message : "No pude leer el archivo.")} Tus datos siguen como estaban.`; return; }
+      const nf = R.nf, hoy = localDocs(), nh = Object.values(hoy).filter((v) => v && v.kind === "mov").length;
+      $("bkMsg").innerHTML = `Respaldo ${esc(R.fecha)} con ${R.n} movimientos${nf ? ` y ${nf} fotos` : ""}. Ahora tienes ${nh}.${R.avisos.map((x) => `<br><b>Ojo:</b> ${esc(x)}`).join("")} <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
+      $("bkGo").onclick = async () => {
+        const b = $("bkGo"); if (b.disabled) return; b.disabled = true; b.textContent = "Restaurando…";
+        const ses = getSb(), local = localStorage.getItem("caja-v5"), antes = localDocs(), previa = localStorage.getItem("caja-pre-restore");
+        try {
+          await store.permiso();
+          // primero la copia de ahora: sin ella no se reemplaza nada
+          if (!same(Object.keys(antes).sort(), Object.keys(R.docs).sort()) || !igual(antes, R.docs)) try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: antes })); } catch (e) { throw new Error("no hay espacio para guardar antes una copia de tus datos"); }
+          await store.replaceAll(R.docs);
+          if (!ses && !window.claude) { const t = localStorage.getItem("caja-v5") || ""; if (!Object.keys(R.docs).filter((k) => /^m/.test(k)).every((k) => t.includes(JSON.stringify(k)))) { if (local != null) localStorage.setItem("caja-v5", local); await store.replaceAll(antes); throw new Error("no hay espacio en este equipo"); } }
+          if (!ses && !window.claude) try { localStorage.setItem("caja-restaurado", JSON.stringify(Object.keys(R.docs).filter((k) => /^m/.test(k)))); } catch (e) {}
+          const got = R.fotos ? await restoreFotos(R.fotos).catch(() => 0) : 0;
+          if (got) { fotoUrls.clear(); fotoMiss.clear(); render(); }
+          closeSheet(); say((got ? `Restauré tu respaldo y ${got} foto${got === 1 ? "" : "s"} de vouchers. ✅` : "Restauré tu respaldo. ✅") + "\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
+        } catch (e) { try { previa == null ? localStorage.removeItem("caja-pre-restore") : localStorage.setItem("caja-pre-restore", previa); } catch (er) {} b.disabled = false; b.textContent = "Reemplazar mis datos con este respaldo"; if (e.code !== "licencia") $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
+      };
     };
     $("bkFile").onchange = () => { const f = $("bkFile").files[0]; if (f) bkLoad(f); };
     if (preFile) bkLoad(preFile);
   }
   // a CAJA backup (.json) dropped on the window, attached with the clip or picked anywhere: go straight to Restaurar
   const maybeBackup = (f) => f && (/json|text\/plain|octet-stream/i.test(f.type || "") || /\.(json|txt)$/i.test(f.name || "") || !f.type) && f.size < 30e6 && !/^image\/|pdf/i.test(f.type || "");
-  async function isBackup(f) { try { const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim()); return !!(j && j.app === "CAJA" && j.docs); } catch (e) { return false; } }
+  // también uno dañado: así se explica el error en vez de leerlo como una lista de gastos
+  async function isBackup(f) { try { const t = (await f.text()).replace(/^\uFEFF/, "").trim(); if (/^\{\s*"app"\s*:\s*"CAJA"/.test(t)) return true; const j = JSON.parse(t); return !!(j && j.app === "CAJA" && j.docs); } catch (e) { return false; } }
   async function tryBackup(fs) {
     for (const f of [...fs]) if (maybeBackup(f) && await isBackup(f)) { closeSheet(); backupSheet(f); return true; }
     // a WhatsApp chat export or any .txt list → several movements at once
@@ -6834,7 +6898,6 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const [yy, mm, dd] = f.split("-").map(Number), nd = new Date(m.ts); nd.setFullYear(yy, mm - 1, dd);
       let ts = Math.min(nd.getTime(), Date.now()); while (ts !== m.ts && movs.some((x) => x.ts === ts)) ts += 1;
       const next = { ...m, ts, monto, op: $("edOp").value.trim().replace(/\s+/g, "") };
-      delete next.id;
       const dupOp = findOp(next.op, m.id);
       if (dupOp && $("edSave").dataset.okdup !== "1") { $("edSave").dataset.okdup = "1"; $("edMsg").textContent = `Ese N° de operación ya está en “${dupOp.desc || "otro movimiento"}”. Toca otra vez para guardar igual.`; return; }
       if (isTr) { if (m.montoDest != null && m.monto) next.montoDest = Math.round(m.montoDest * (monto / m.monto) * 100) / 100; }
@@ -6845,8 +6908,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (m.orig && (cuenta !== m.cuenta || monto !== m.monto)) next.orig = null;
       }
       $("edSave").textContent = "Guardando…";
-      // the new version is saved first: if the connection drops in between, nothing is lost (at worst a copy remains)
-      await store.add(next); await store.remove(m.id); closeSheet(); buzz(15);
+      // mismo id: un solo cambio, sin copia intermedia, y editado en dos equipos a la vez no se duplica
+      await store.put(next); closeSheet(); buzz(15);
       say(`Movimiento actualizado: <b>${esc(next.desc || "Transferencia")}</b> ${esc(fmt(next.tipo === "out" ? -monto : monto, accCur(next.cuenta || next.desde)))} · ${esc(new Date(ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}. Los saldos se recalcularon.`);
     };
   }
@@ -6855,7 +6918,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     chatLimit = 50; sel = id; try { localStorage.setItem("caja-sel", id); } catch (e) {} render(); }
   // short label on narrow phones so the header never fights with its buttons
   const syncShort = (kind, text) => kind === "local" ? (/sincronizar/.test(text) ? "Sincronizar" : "Este equipo") : /Guardando/.test(text) ? "Guardando…" : /Sin internet|Sin conexión/.test(text) ? "Sin conexión" : /permiso/.test(text) ? "Revisar llave" : kind === "on" ? "Sincronizado" : text;
-  function setSync(kind, text) { const s = $("sync"); s.className = "sync " + kind; s.textContent = text; s.dataset.short = syncShort(kind, text); s.title = text; }
+  function setSync(kind, text) {
+    if (text === "Sincronizado") try { const x = getSb(); if (x && localStorage.getItem(apartado(x.uid))) { text = "Revisar cambios"; kind = "err"; } } catch (e) {}      // "err": en el celular la etiqueta solo se ve si hay algo que atender
+    const s = $("sync"); s.className = "sync " + kind; s.textContent = text; s.dataset.short = syncShort(kind, text); s.title = text; }
   function setLibro(id) {
     syncActive(); activo = id; loadActive(); sel = "all"; chatLimit = 50; ephemeral = []; pendingText = null; flow = null;
     try { localStorage.setItem("caja-libro", id); } catch (e) {}
@@ -7107,7 +7172,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       desde: v.desde ? String(v.desde) : undefined, hacia: v.hacia ? String(v.hacia) : undefined,
       montoDest: typeof v.montoDest === "number" ? v.montoDest : null,
       op: typeof v.op === "string" || typeof v.op === "number" ? String(v.op).trim().slice(0, 40) : "",
-      foto: typeof v.foto === "string" && v.foto.length < 3e6 ? v.foto : "" };
+      foto: typeof v.foto === "string" && v.foto.length < 3e6 ? v.foto : "", ...(v.ed > 0 ? { ed: +v.ed } : {}) };
   }
   const readTc = (v) => (v && typeof v.valor === "number" ? { valor: v.valor, fecha: String(v.fecha || ""), fuente: String(v.fuente || "") } : null);
   const readLibros = (v) => (v && Array.isArray(v.lista) ? v.lista.filter((x) => x && typeof x.id === "string").map((x) => ({ id: x.id, nombre: String(x.nombre || "Recuento") })) : []);
@@ -7121,10 +7186,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (m.tipo === "tr") { d.desde = m.desde; d.hacia = m.hacia; if (m.montoDest != null) d.montoDest = m.montoDest; } else d.cuenta = m.cuenta;
     if (m.op) d.op = m.op;
     if (m.foto) d.foto = m.foto;
+    if (m.ed) d.ed = m.ed;                // cuándo se editó: al juntar dos copias del mismo movimiento gana la última edición
     return d;
   }
-  // two movements must never share an id (the id comes from the timestamp)
-  const freeTs = (ts) => { const all = new Set(); for (const d of Object.values(data)) for (const m of d.movs || []) all.add(m.id); for (const m of movs) all.add(m.id); while (all.has("m" + ts)) ts++; return ts; };
+  // dos movimientos nunca comparten id, tampoco si se anotan a la misma hora en dos equipos: el id lleva una parte al azar.
+  // Un voucher con N° de operación usa ese número: leído en dos equipos sigue siendo un solo movimiento.
+  const azar = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => (b % 32).toString(32)).join("");
+  function nuevoMov(m) {
+    const ids = new Set(), horas = new Set(); for (const d of [...Object.values(data), { movs }]) for (const x of d.movs || []) { ids.add(x.id); horas.add(x.ts); }
+    if (m.id && !ids.has(m.id)) return { ...m };                                 // deshacer un borrado: vuelve el mismo
+    const op = m.op && `m${m.ts}-op-${[m.op, m.tipo, Math.round(m.monto * 100), m.cuenta].join("-").replace(/[^\w-]/g, "")}`;
+    let ts = m.ts; while (horas.has(ts) || ids.has("m" + ts)) ts++;              // en este equipo se conserva el orden en que se anotaron
+    return { ...m, ts, id: op && !ids.has(op) ? op : `m${ts}-${azar()}` };
+  }
   function apply(a) { cuentas = a.cuentas; metas = a.metas; limites = a.limites; fijos = a.fijos || []; presupuesto = a.presupuesto > 0 ? a.presupuesto : 0; deudas = a.deudas || []; }
   const emptyBook = () => ({ cuentas: [], metas: [], limites: {}, fijos: [], movs: [], notas: [], presupuesto: 0, deudas: [] });
   function readNota(id, v) {
@@ -7137,10 +7211,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return o;
   }
   const notaDoc = (n) => { const d = { kind: "nota", ts: n.ts, texto: n.texto, fotos: n.fotos }; if (n.cuenta) d.cuenta = n.cuenta; return d; };
+  const EJEMPLO = "ejemplo";   // recuento con datos inventados (verEjemplo)
   const ajId = (id) => (id === "principal" ? "ajustes" : "ajustes-" + id);
   const ajDoc = (d) => { const o = { cuentas: d.cuentas, metas: d.metas, limites: d.limites, fijos: d.fijos || [] }; if (d.presupuesto > 0) o.presupuesto = d.presupuesto; if (d.deudas && d.deudas.length) o.deudas = d.deudas; return o; };
 
   // ---------- storage ----------
+  // el equipo no dejó guardar: decirlo, porque lo que se ve en pantalla se perdería al cerrar (sale después del aviso de «registrado»)
+  const sinEspacio = () => setTimeout(() => toast("Este equipo se quedó sin espacio y lo último no se guardó. Libera espacio y descarga un respaldo antes de cerrar CAJA."), 700);
   function localStore() {
     const KEY = "caja-v5";
     // CAJA open twice (PWA + a browser tab, or a share that opened a 2nd window): when the other one saves,
@@ -7169,10 +7246,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     } catch (e) {}
     loadActive();
     const persist = () => {
+      if (leeSb()) return sbCambio();      // en otra pestaña ya entró alguien: esta se pone al día sin escribir encima
       syncActive();
       const out = {};
       for (const [id, d] of Object.entries(data)) { out[id] = { ...ajDoc(d), movs: d.movs.map((m) => ({ id: m.id, ...movDoc(m) })) }; if (d.notas && d.notas.length) out[id].notas = d.notas.map((n) => ({ id: n.id, ...notaDoc(n) })); }
-      try { localStorage.setItem(KEY, JSON.stringify({ libros, data: out, tc })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ libros, data: out, tc })); } catch (e) { sinEspacio(); }
     };
     setSync("local", "Solo este equipo");
     return {
@@ -7190,12 +7268,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (ls && ls.length) libros = ls;
         data = d; loadActive(); persist(); render();
       },
+      async permiso() {},
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
-      async add(m) { m = { ...m, ts: freeTs(m.ts) }; movs.push({ ...m, id: "m" + m.ts }); persist(); render(); return "m" + m.ts; },
+      async add(m) { m = nuevoMov(m); movs.push(m); persist(); render(); return m.id; },
       async remove(id) { movs = movs.filter((m) => m.id !== id); persist(); render(); },
-      async put(m) { movs = movs.map((x) => (x.id === m.id ? { ...m } : x)); persist(); render(); },
+      async put(m) { movs = movs.map((x) => (x.id === m.id ? { ...m, ed: Date.now() } : x)); persist(); render(); },
       async addNota(n) { notas.push(n); persist(); render(); },
       async removeNota(id) { notas = notas.filter((n) => n.id !== id); persist(); render(); },
     };
@@ -7203,11 +7282,21 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---------- Supabase: your own account (email + password). Each user only reads and writes their own row ----------
   // The publishable key below is public by design: the database only lets a signed-in user touch their own data.
   const SB_URL = "https://cuwrdlynglhyoidmawcb.supabase.co", SB_KEY = "sb_publishable_oi7snQPD1YRKYwihnx2DHw_9RfXulA2", SB_T = "caja_datos", SB_APP = "CAJA", SB_LS = "caja-supa";
-  const getSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
-  const setSb = (s) => { try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
+  const SB_VUELTA = "https://josearg0311-sudo.github.io/caja/";   // debe estar en Supabase → Auth → Redirect URLs
+  const leeSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
+  // localStorage es común a todas las pestañas, pero cada una trabaja solo con la cuenta con la que se abrió (sbPag).
+  // Si en otra pestaña se cambia de cuenta, aquí la sesión deja de valer al instante y la página se recarga.
+  let sbPag = (leeSb() || {}).uid || "";
+  let sbProv = null;      // mientras se entra, la sesión vive solo aquí: se guarda cuando los datos ya están a salvo
+  const getSb = () => { if (sbProv) return sbProv; const s = leeSb(); return s && s.uid === sbPag ? s : null; };
+  const sbCambio = () => { if (((leeSb() || {}).uid || "") !== sbPag) location.reload(); };
+  addEventListener("storage", (e) => { if (e.key === SB_LS || e.key === null) sbCambio(); });
+  for (const ev of ["pageshow", "focus"]) addEventListener(ev, sbCambio);      // una pestaña congelada no recibe «storage»
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sbCambio(); });
+  const setSb = (s) => { if (sbProv && s) { sbProv = s; return; } sbPag = (s && s.uid) || ""; try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
   const sbErr = (status, j, t) => { const e = new Error(String((j && (j.error_description || j.msg || j.message || j.error)) || t || "Supabase " + status)); e.status = status; e.code = (j && (j.error_code || j.code)) || ""; return e; };
-  async function sbAuth(path, body) {
-    let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
+  async function sbAuth(path, body, tk) {
+    let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", keepalive: !!tk, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(tk ? { Authorization: "Bearer " + tk } : {}) }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
     if (!r.ok) throw sbErr(r.status, j, t);
     return j;
@@ -7218,7 +7307,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const s = getSb(); if (!s) throw sbErr(401, { message: "sesión cerrada" });
     if (s.access && Date.now() < s.exp - 90000) return s.access;
     if (!sbRef) sbRef = sbAuth("token?grant_type=refresh_token", { refresh_token: s.refresh })
-      .then((j) => sbKeep(j, s), (e) => { const o = getSb(); if (o && o.refresh !== s.refresh && Date.now() < o.exp - 90000) return o; throw e.status ? Object.assign(e, { status: e.status === 400 ? 401 : e.status }) : e; })
+      .then((j) => { if (!getSb()) throw sbErr(401, { message: "sesión cerrada" }); return sbKeep(j, s); }, (e) => { const o = getSb(); if (o && o.refresh !== s.refresh && Date.now() < o.exp - 90000) return o; throw e.status ? Object.assign(e, { status: e.status === 400 ? 401 : e.status }) : e; })
       .finally(() => { sbRef = null; });
     return (await sbRef).access;
   }
@@ -7233,13 +7322,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   // the whole record lives in one row: {app, w, docs} + version (the database only accepts version + 1)
   async function sbLatest() {
-    const rows = await sb("GET", `/rest/v1/${SB_T}?select=datos,version&user_id=eq.${getSb().uid}`);
+    const ses = getSb(); if (!ses) throw sbErr(401, { message: "sesión cerrada" });
+    const rows = await sb("GET", `/rest/v1/${SB_T}?select=datos,version&user_id=eq.${ses.uid}`);
     const row = Array.isArray(rows) && rows[0];
     if (!row) return { docs: {}, v: 0, w: "", none: true };
     return { docs: (row.datos && row.datos.docs) || {}, v: +row.version || 0, w: (row.datos && row.datos.w) || "" };
   }
   async function sbPut(prev, rec) {                 // true: saved · false: another device saved first (read again, retry)
-    const uidS = getSb().uid;
+    const uidS = (getSb() || {}).uid; if (!uidS) throw sbErr(401, { message: "sesión cerrada" });
     try {
       if (prev.none) { await sb("POST", `/rest/v1/${SB_T}`, { user_id: uidS, datos: rec, version: 1 }, { Prefer: "return=minimal" }); return true; }
       const rows = await sb("PATCH", `/rest/v1/${SB_T}?user_id=eq.${uidS}&version=eq.${prev.v}&select=version`, { datos: rec, version: prev.v + 1 }, { Prefer: "return=representation" });
@@ -7255,10 +7345,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (c === "weak_password" || /password/i.test(m) && /6|short|weak|least/i.test(m)) return "La contraseña debe tener al menos 6 caracteres.";
     if (st === 429 || /rate|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
     if (st === 401 || /refresh|jwt|session/i.test(m)) return "Tu sesión venció. Abre Sincronizar y vuelve a entrar con tu correo.";
+    if (st === 402) return "Tu plan no está activo. Lo que ya tenías sigue guardado en este equipo y se sube cuando lo actives.";
     if (st === 540 || st === 503 || /paused|inactive/i.test(m)) return "Tu proyecto de Supabase está en pausa. Reactívalo en supabase.com y vuelve a intentar.";
     return "Supabase respondió: " + (m || "error " + st);
   }
-  const sbShort = (e) => (!e.status ? "Sin conexión" : e.status === 401 ? "Vuelve a entrar" : "Error de Supabase");
+  const sbShort = (e) => (!e.status ? "Sin conexión" : e.status === 402 ? "Plan inactivo" : e.status === 401 ? "Vuelve a entrar" : "Error de Supabase");
   const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
   // ---------- sync outside claude.ai: JSONBin.io (the key stays only on this device) ----------
   const JB = "https://api.jsonbin.io/v3";
@@ -7345,15 +7436,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return out;
   }
+  // aplica cambios pendientes sobre una copia de la nube
+  function conOps(docs, ops) {
+    const next = { ...docs };
+    for (const o of ops) {
+      if (o.del) delete next[o.id];
+      else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v;
+    }
+    return next;
+  }
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
     try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
-    const cache = () => { try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) {} };
+    syncInfo.pend = pending.length;
+    const cache = () => { if (cfg.sb && !getSb()) return sumaAparte(cfg.bin.slice(3), pending); try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) { if (pending.length && navigator.onLine === false) sinEspacio(); } };
     // another CAJA window saved: keep its unsent changes too (sending the same change twice is harmless)
-    window.addEventListener("storage", (e) => {
-      if (e.key !== "caja-sync-cache" || !e.newValue) return;
+    const recibe = (txt) => {
       try {
-        const c = JSON.parse(e.newValue); if (!c || c.bin !== cfg.bin) return;
+        const c = JSON.parse(txt); if (!c || c.bin !== cfg.bin) return;
         let changed = false;
         if ((c.version || 0) > version) {
           docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; changed = true;
@@ -7364,7 +7464,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         for (const o of Array.isArray(c.pending) ? c.pending : []) if (o && typeof o.id === "string" && !mine.has(o.id)) { pending.push(o); mine.add(o.id); changed = true; }
         if (changed) { syncInfo.pend = pending.length; emit(); if (pending.length) flush(); }
       } catch (er) {}
-    });
+    };
+    window.addEventListener("storage", (e) => { if (e.key === "caja-sync-cache" && e.newValue) recibe(e.newValue); });
+    // todo lo que esta sesión sabe, con lo que falta subir (también de otras pestañas): es lo que se guarda aparte al salir
+    syncInfo.foto = () => { recibe(localStorage.getItem("caja-sync-cache") || "null"); return { bin: cfg.bin, docs, version, w: wtag, pending: pending.slice() }; };
     const view = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
     // v53: only repaint when the data really changed (a sync that brings nothing new no longer makes the screen flash)
     let lastSig = null;
@@ -7384,12 +7487,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         while (pending.length) {
           const ops = pending.slice();
           const s = await latest();                       // read first, so changes from other devices are kept
-          const next = { ...s.docs };
-          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v; }
+          // tres versiones por cambio (la que se vio, la de este equipo y la de la cuenta): lo que choca no se sube, se aparta y se pregunta
+          const R = cfg.sb ? recupera(s.docs, { sync: { bin: cfg.bin, docs, pending: ops } }, {}, true) : { docs: conOps(s.docs, ops), dudas: [] }, next = R.docs;
           const w = rid();
           if (cfg.sb) {
             // the database refuses a save based on an old copy: then read again and apply our changes on top
-            if (!(await sbPut(s, { app: SB_APP, w, docs: next }))) { const c = await latest(); docs = c.docs; version = c.v; wtag = c.w; continue; }
+            if (!same(next, s.docs) && !(await sbPut(s, { app: SB_APP, w, docs: next }))) { const c = await latest(); docs = c.docs; version = c.v; wtag = c.w; continue; }
           } else {
             await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "CAJA", v: s.v + 1, w, docs: next });
             // check our write is the one that stayed; if another device wrote over it, apply our changes again on top
@@ -7397,14 +7500,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
             const chk = await latest();
             if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
           }
-          docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
+          if (R.dudas.length) guardaDudas(cfg.bin.slice(3), R.resto.sync);      // queda apartado antes de salir de la cola; si no cabe, sigue en la cola
+          const igualN = cfg.sb && same(next, s.docs);
+          docs = next; version = igualN ? s.v : s.v + 1; wtag = igualN ? s.w : w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
+          if (R.dudas.length) setTimeout(() => { const a = document.activeElement; if ($("sheet").hidden && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) recuperaAparte(); else toast("Otro equipo cambió lo mismo. Toca «Revisar cambios» arriba para elegir."); }, 0);
         }
-      } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); setTimeout(flush, /solicitudes/.test(w) ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
+      } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 402 ? "Plan inactivo · guardado en este equipo" : e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); if (e.status === 402) render(); setTimeout(flush, /solicitudes/.test(w) || e.status === 402 ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
       finally { flushing = false; }
     }
     // several changes in a row (a voucher + its photo, an edit) go up together: fewer requests to JSONBin
     let flushT = 0;
-    const queue = (op) => { pending.push(op); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); clearTimeout(flushT); flushT = setTimeout(flush, 1200); return Promise.resolve(); };
+    const queue = (...ops) => { pending.push(...ops); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); clearTimeout(flushT); flushT = setTimeout(flush, 1200); return Promise.resolve(); };
     syncInfo.now = () => (pending.length ? flush() : pull());
     syncInfo.ids = () => new Set(pending.map((o) => o.id));
     window.addEventListener("online", () => { if (pending.length) flush(); else pull(); });
@@ -7414,8 +7520,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return {
       collection: () => ({
         onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
-        doc: (id) => ({ set: (v) => { const cur = view()[id]; return queue({ id, v: JSON.parse(JSON.stringify(v)), base: cur ? JSON.parse(JSON.stringify(cur)) : null }); }, delete: () => queue({ id, del: true }) }),
+        doc: (id) => ({ set: (v) => { const cur = view()[id]; return queue({ id, v: JSON.parse(JSON.stringify(v)), base: cur ? JSON.parse(JSON.stringify(cur)) : null }); }, delete: () => queue({ id, del: true, base: view()[id] || null }) }),
       }),
+      // varios cambios de una vez: o quedan todos en la cola de este equipo, o ninguno
+      lote: (ops) => { if (!ops.length) return Promise.resolve(); const v = view(), q = ops.filter((o) => (o.del ? v[o.id] : !igual(v[o.id], o.v))).map((o) => JSON.parse(JSON.stringify({ ...o, base: v[o.id] || null }))); if (!q.length) return Promise.resolve(); try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending: [...pending, ...q] })); } catch (e) { cache(); throw new Error("no hay espacio en este equipo"); } return queue(...q); },
     };
   }
   // current local data as the documents the synced store keeps
@@ -7449,21 +7557,39 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note fc-stat" id="fcStat"></p>
         <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En tu otro equipo:</b> abre CAJA → Menú → Sincronizar y entra con el mismo correo y contraseña. Verás lo mismo en los dos.</p>
         <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
+        <p class="sheet-note">Al cerrar sesión la pantalla queda vacía y tus datos se guardan aparte en este equipo, <b>sin cifrar</b>, hasta que vuelvas a entrar. Para entrar necesitas internet.</p>
+        ${sinCuentaHtml()}${aparteN(leeAparte(ses.uid)) ? `<p class="sheet-note">Hay <b>${plural(aparteN(leeAparte(ses.uid)), "cambio")}</b> de antes sin recuperar, guardados en este equipo. <button type="button" class="linkish" style="min-height:44px" id="sbRev">Revisar</button></p>` : ""}${ilegibles(ses.uid) ? `<p class="sheet-note">Este equipo guarda una copia de cambios anteriores que no se puede leer. No se borró.</p>` : ""}
+        ${juntaHtml(ses.uid)}
         <p class="sheet-note" id="codeMsg"></p>`;
-      paintFc();
+      paintFc(); juntaOn(ses.uid); if ($("sbRev")) $("sbRev").onclick = () => recuperaAparte({}, true);
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
-      // closing the session keeps everything you see on this device (also changes not uploaded yet)
+      sinCuentaOn(ses.email || "");
+      // al salir: lo de esta cuenta se guarda aparte (con lo que falta subir) y la pantalla queda vacía
       $("sbOut").onclick = async () => {
-        if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
-        if (!keepHere("caja-v5-antes-desconectar")) return;
-        await pushOff();
-        sbAuth("logout", {}).catch(() => {});
-        setSb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload();
+        const sin = (syncInfo.pend || 0) + aparteN(leeAparte(ses.uid)), fotos = await fcFaltan().catch(() => 0);
+        if (!confirm("¿Cerrar sesión en este equipo?\n\nLa pantalla queda vacía. Tus datos se guardan aparte y vuelven cuando entres con " + (ses.email || "tu correo") + ". Para entrar necesitas internet."
+          + (sin || fotos ? `\n\nTodavía sin subir: ${[sin && plural(sin, "cambio"), fotos && plural(fotos, "foto")].filter(Boolean).join(" y ")}. Están solo en este equipo y suben cuando vuelvas a entrar aquí.` : "")
+          + "\n\nLos datos guardados en este equipo no están cifrados: alguien con acceso a él y conocimientos técnicos podría leerlos.")) return;
+        if (!getSb()) return location.reload();      // ya se cerró o se cambió en otra pestaña
+        $("sbOut").disabled = true; $("sbOut").textContent = "Cerrando…";
+        const hasta = (x, ms, si) => Promise.race([x, new Promise((ok) => setTimeout(() => ok(si), ms))]);
+        const sube = syncInfo.pend && navigator.onLine !== false ? hasta(syncInfo.now(), 1500) : null;      // un intento de subir lo pendiente, sin hacer esperar
+        await hasta(pushOff().catch(() => {}), 3000);
+        // cierra solo esta sesión también en el servidor; sin conexión se cierra igual en este equipo
+        const tk = await hasta(sbToken().catch(() => ""), 1200, ""); await sube;
+        if (!getSb()) return location.reload();
+        try { apartaSesion(ses); } catch (e) { $("sbOut").disabled = false; $("sbOut").textContent = "Cerrar sesión"; return toast("No pude cerrar la sesión de forma segura. Libera espacio e inténtalo otra vez."); }
+        if (tk) sbAuth("logout?scope=local", {}, tk).catch(() => {});
+        location.reload();
       };
       return;
     }
     b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus cuentas en la nube y tenlas iguales en el celular y la laptop. Entra con tu correo y una contraseña; en cada equipo se hace una sola vez.</p>
       ${jcfg ? `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Ahora usas JSONBin. Al entrar, <b>todo lo de este equipo pasa a Supabase</b> (se junta con lo que ya tengas ahí; no se borra nada).</p>` : ""}
+      ${conDueno().length ? `<p class="sheet-note" id="sbAp">Este equipo guarda aparte los datos de <b>${conDueno().map((r) => esc(tapado(r.email) || "otra cuenta")).join(", ")}</b>, sin cifrar. Vuelven cuando entre con su correo; con otro correo no se ven ni se mezclan.</p>` : ""}
+      ${sinCuentaHtml()}${juntaHtml("local")}
+      <p class="sheet-note"><b>Para entrar necesitas internet.</b></p>
+      <div id="sbDe" hidden></div>
       <div class="sb-form"><input class="ed-in" id="sbMail" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" aria-label="Correo">
       <input class="ed-in" id="sbPass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña">
       <div class="opts row"><button class="opt primary" type="button" id="sbIn">Entrar</button><button class="opt" type="button" id="sbUp">Crear cuenta</button></div><button type="button" class="linkish" id="sbOlv" style="min-height:44px">Olvidé mi contraseña</button></div>
@@ -7471,18 +7597,29 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <p class="sheet-note">Es la misma cuenta de FOCO, CrediCero y Modo Bestia: usa el mismo correo y contraseña. Tu contraseña no se guarda en este equipo.</p>
       <p class="sheet-note"><button type="button" class="linkish" id="jbView">${jcfg ? "Ver mi conexión JSONBin" : "Usar JSONBin (antiguo)"}</button></p>`;
     $("jbView").onclick = () => { window.__jbView = true; syncSheet(); };
+    sinCuentaOn(""); juntaOn("local");
+    // en este equipo hay cosas anotadas sin cuenta: nada se asigna hasta que la persona elige
+    const deQuien = (res, email) => new Promise((ok) => {
+      const d = $("sbDe"), f = b.querySelector(".sb-form"), L = cuentas.map((c) => c.nombre), ctas = L.slice(0, 4).join(", ") + (L.length > 4 ? "…" : ""); f.hidden = true; d.hidden = false; $("codeMsg").textContent = "";
+      d.innerHTML = `<h4 class="sheet-h4" id="sbDeT" tabindex="-1">¿De quién son estos datos?</h4><p class="sheet-note" style="font-size:14px;color:var(--ink)">En este equipo hay <b>${esc(res)}</b> que no pertenecen a ninguna cuenta${ctas ? ` (${esc(ctas)})` : ""}.</p>
+        <p class="sheet-note"><b>Antes de juntarlos:</b> pasan a la cuenta ${esc(email)} y se ven en todos sus equipos. Si dudas, guárdalos aparte. Lo que parezca repetido o ya eliminado te lo pregunto después, y podrás deshacerlo en Sincronizar.</p>
+        <div class="opts"><button class="opt" type="button" id="sbMios">Son míos: juntarlos con ${esc(email)}</button><button class="opt" type="button" id="sbAparte">No son míos o no sé: guardarlos aparte</button><button class="opt" type="button" id="sbNada">Cancelar y no entrar</button></div>
+        <p class="sheet-note">Si los guardas aparte no se borran: puedes recuperarlos aquí, en Sincronizar. Si los juntas, pasan a esa cuenta.</p>`;
+      const fin = (x) => { d.hidden = true; d.innerHTML = ""; f.hidden = false; ok(x); };
+      $("sbMios").onclick = () => fin("mios"); $("sbAparte").onclick = () => fin("aparte"); $("sbNada").onclick = () => fin(""); $("sbDeT").focus();
+    });
     const go = async (mode) => {
       const email = $("sbMail").value.trim(), pass = $("sbPass").value, msg = $("codeMsg"), btn = $(mode === "up" ? "sbUp" : "sbIn"), lbl = btn.textContent;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Escribe tu correo completo."; return; }
       if (pass.length < 6) { msg.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
       btn.disabled = true; btn.textContent = mode === "up" ? "Creando…" : "Entrando…";
       try {
-        const j = mode === "up" ? await sbAuth("signup", { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
+        const j = mode === "up" ? await sbAuth("signup?redirect_to=" + encodeURIComponent(SB_VUELTA), { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
         if (!j || !j.access_token) { msg.innerHTML = `Te mandé un correo a <b>${esc(email)}</b> para confirmar la cuenta. Ábrelo, toca el enlace y luego vuelve aquí y toca <b>Entrar</b>.`; return; }
-        btn.textContent = "Subiendo tus datos…";
-        await sbJoin(j, (t) => { msg.textContent = t; });
+        btn.textContent = "Entrando…";
+        if (!(await sbJoin(j, (t) => { msg.textContent = t; }, deQuien))) { sbAuth("logout?scope=local", {}, j.access_token).catch(() => {}); msg.textContent = "No entraste. Nada cambió en este equipo."; return; }
         location.reload();
-      } catch (e) { msg.textContent = sbWhy(e); }
+      } catch (e) { msg.textContent = e.propio ? e.message : e.name === "QuotaExceededError" ? "No hay espacio en este equipo para entrar. Nada cambió: libera espacio e inténtalo otra vez." : !e.status && e.message === "sin conexión" ? "Para entrar necesitas internet. Lo que está en este equipo sigue guardado; inténtalo cuando vuelva la conexión." : sbWhy(e); }
       finally { if (document.body.contains(btn)) { btn.disabled = false; if (/…$/.test(btn.textContent)) btn.textContent = lbl; } }
     };
     $("sbIn").onclick = () => go("in"); $("sbUp").onclick = () => go("up");
@@ -7491,10 +7628,301 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const email = $("sbMail").value.trim(), msg = $("codeMsg"), b = $("sbOlv");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Escribe arriba tu correo y vuelve a tocar «Olvidé mi contraseña»."; $("sbMail").focus(); return; }
       b.disabled = true; msg.textContent = "Enviando…";
-      try { await sbAuth("recover?redirect_to=" + encodeURIComponent("https://josearg0311-sudo.github.io/PAPOTAS/consejero/"), { email }); msg.innerHTML = `Si <b>${esc(email)}</b> tiene cuenta, te llegará un correo. Abre el enlace: se abre CrediCero y ahí eliges tu contraseña nueva. Sirve para CAJA, FOCO, CrediCero y Modo Bestia. Revisa también spam.`; }
+      try { await sbAuth("recover?redirect_to=" + encodeURIComponent(SB_VUELTA), { email }); msg.innerHTML = `Si <b>${esc(email)}</b> tiene cuenta, te llegará un correo. Abre el enlace: se abre CAJA y ahí eliges tu contraseña nueva. Si usas ese correo en FOCO, CrediCero o Modo Bestia, también cambia ahí. Revisa también spam.`; }
       catch (e) { msg.textContent = e.status === 429 ? "Ya pediste varios correos. Espera una hora y vuelve a intentarlo." : sbWhy(e); }
       finally { b.disabled = false; }
     };
+  }
+  // ---------- de quién son los datos que quedaron en este equipo ----------
+  // "caja-v5" es solo lo anotado sin cuenta. Lo de cada persona que sale se guarda aparte ("caja-v5-de-<uid>"), con lo que le
+  // faltaba subir, y vuelve cuando entra. Lo que nadie reconoció como suyo queda en "caja-v5-de-sin-…" y se recupera desde Sincronizar.
+  const DUENO = "caja-dueno", apartado = (uid) => "caja-v5-de-" + uid, VACIO = JSON.stringify({ libros: [{ id: "principal", nombre: "Personal" }], data: {}, tc: null });
+  const getDueno = () => { try { const d = JSON.parse(localStorage.getItem(DUENO) || "null"); return d && d.uid ? d : null; } catch (e) { return null; } };
+  const tapado = (m) => String(m || "").replace(/^(.)[^@]*(@.*)$/, "$1•••$2"), plural = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
+  const leeAparte = (id) => { try { const r = JSON.parse(localStorage.getItem(apartado(id)) || "null"); const bien = (p) => !p.sync || (Array.isArray(p.sync.pending) && p.sync.pending.every((o) => o && typeof o.id === "string") && p.sync.docs && typeof p.sync.docs === "object"); return r && typeof r === "object" && bien(r) && (r.previos || []).every(bien) ? r : null; } catch (e) { return null; } };
+  const aparteIds = () => Object.keys(localStorage).filter((k) => k.startsWith(apartado(""))).map((k) => k.slice(apartado("").length)), esSin = (id) => id === "desconocido" || id.startsWith("sin-");
+  const conDueno = () => aparteIds().filter((id) => !esSin(id)).map(leeAparte).filter(Boolean);
+  const sinCuenta = () => aparteIds().filter(esSin).map((id) => { const r = leeAparte(id); return r && { id, docs: sinEjemplo(r.docs || docsDe(r)), cuando: r.cuando }; }).filter(Boolean);
+  // ajustes sueltos del equipo que también dicen algo de la persona: se van y vuelven con ella
+  const SUELTOS = ["caja-pre-restore", "caja-sel", "caja-libro", "caja-min", "caja-tk", "caja-fijo-asked", "caja-bk-last", "caja-avisos-dia", "caja-avisos-sem", "caja-avisos-mes"];
+  const mueve = (a, b) => { const v = localStorage.getItem(a); if (v == null) return; localStorage.removeItem(a); try { localStorage.setItem(b, v); } catch (e) { localStorage.setItem(a, v); throw e; } };
+  const guardaSueltos = (id) => { const ya = []; try { for (const k of SUELTOS) { mueve(k, k + "-de-" + id); ya.push(k); } } catch (e) { for (const k of ya) mueve(k + "-de-" + id, k); throw e; } };
+  const traeSueltos = (id) => { for (const k of SUELTOS) if (k !== "caja-pre-restore" || ["null", null].includes(localStorage.getItem(k))) mueve(k + "-de-" + id, k); };
+  function apartaSesion(ses) {                         // lanza, sin cambiar nada, si el equipo no deja guardar
+    const sync = syncInfo.foto && syncInfo.foto(); if (!sync || sync.bin !== "sb:" + ses.uid) throw new Error("sin datos de la sesión");
+    // si ya había algo apartado sin recuperar (pasó por una versión que no lo conoce), se conserva junto a lo de ahora
+    const k = apartado(ses.uid), antes = localStorage.getItem(k), previo = leeAparte(ses.uid); if (!previo) guardaIlegible(ses.uid);
+    const previos = previo ? partesDe(previo).filter((p) => !p.sync || p.sync.pending.length).map((p) => (p.sync ? { sync: reducida(p.sync, p.sync.pending) } : p)) : [];
+    localStorage.setItem(k, JSON.stringify({ email: ses.email || "", cuando: Date.now(), sync, ...(previos.length ? { previos } : {}) }));
+    try { guardaSueltos(ses.uid); localStorage.setItem("caja-v5", VACIO); } catch (e) { antes == null ? localStorage.removeItem(k) : localStorage.setItem(k, antes); throw e; }
+    setSb(null); for (const x of ["caja-sync-cache", "caja-licencia", DUENO]) localStorage.removeItem(x);
+  }
+  // un cambio hecho en una pestaña cuando la sesión ya se había cerrado: va con lo guardado de su dueño, nunca a otra cuenta
+  function sumaAparte(uid, ops) {
+    const r = leeAparte(uid); if (!r || !r.sync || !ops.length) return;
+    const nuevos = ops.filter((o) => !r.sync.pending.some((x) => same(x, o))); if (!nuevos.length) return;
+    r.sync.pending.push(...nuevos); try { localStorage.setItem(apartado(uid), JSON.stringify(r)); } catch (e) { sinEspacio(); }
+  }
+  // ---------- lo apartado que una versión anterior no supo devolver ----------
+  // Cada parte son cambios sin subir con la copia de la nube que se veía al hacerlos. Se comparan tres versiones (la de entonces, la
+  // de este equipo y la de la cuenta): lo que no choca se aplica; lo que choca no se toca hasta que la persona elige.
+  const partesDe = (r) => { const { previos, ...yo } = r; return [...(previos || []), yo]; };
+  const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)), igual = (a, b) => canon(a) === canon(b);
+  const ILEGIBLE = (uid) => "caja-v5-ilegible-" + uid, ilegibles = (uid) => Object.keys(localStorage).filter((k) => k.startsWith(ILEGIBLE(uid))).length;
+  function guardaIlegible(uid) { const x = localStorage.getItem(apartado(uid)); if (!x || x === "null") return; localStorage.setItem(ILEGIBLE(uid) + "-" + Date.now(), x); localStorage.removeItem(apartado(uid)); }
+  const aparteUsa = (foto) => Object.keys(localStorage).some((k) => /^caja-(v5-de|juntado)-/.test(k) && (localStorage.getItem(k) || "").includes(JSON.stringify(foto)));
+  const aparteN = (r) => (r ? partesDe(r).reduce((n, p) => n + (p.sync ? new Set(p.sync.pending.map((o) => o.id)).size : 1), 0) : 0);
+  const esReg = (v) => !!v && (v.kind === "mov" || v.kind === "nota"), DIA = 864e5;
+  // solo lo necesario para recuperar `ops` más tarde: sus copias de entonces y qué movimientos cercanos ya existían
+  function reducida(s, ops) {
+    const ids = new Set(ops.map((o) => o.id)), hs = ops.flatMap((o) => [o.v, s.docs[o.id]]).filter((v) => v && v.ts).map((v) => v.ts);
+    return { bin: s.bin, docs: Object.fromEntries(Object.entries(s.docs).filter(([id]) => ids.has(id))), pending: ops, vistos: [...new Set([...(s.vistos || []), ...Object.entries(s.docs).filter(([, v]) => v && v.ts && hs.some((h) => Math.abs(h - v.ts) <= DIA)).map(([id]) => id)])] };
+  }
+  const GRUPO = { tipo: "dinero", monto: "dinero", montoDest: "dinero", orig: "dinero", cuenta: "dinero", desde: "dinero", hacia: "dinero", foto: "foto", fotos: "foto" };
+  const cambios = (a, b) => new Set([...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== "ed" && !igual(a[k], b[k])).map((k) => GRUPO[k] || k));
+  // el mismo gasto aunque la cuenta se haya creado dos veces con el mismo nombre
+  const nomCtas = (docs) => { const o = {}; for (const [id, v] of Object.entries(docs)) if (/^ajustes/.test(id)) for (const c of (v && v.cuentas) || []) if (c && c.id) o[c.id] = norm(String(c.nombre || "")) + (c.moneda || ""); return o; };
+  const mismoGasto = (a, b, N) => a.tipo === b.tipo && a.monto === b.monto && norm(a.desc || "") === norm(b.desc || "") && (a.libro || "") === (b.libro || "") && ["cuenta", "desde", "hacia"].every((k) => (N[a[k]] || a[k] || "") === (N[b[k]] || b[k] || "")) && Math.abs(a.ts - b.ts) < DIA;
+  // → { docs, dudas, resto }. `vivo`: cambios de la sesión abierta (un gasto igual anotado en otro equipo no se pregunta). `elige`: { clave de la duda: "equipo" | "cuenta" | "ambos" }. `resto` es lo que sigue apartado
+  function recupera(docs, r, elige = {}, vivo) {
+    let next = { ...docs }; const N = vivo ? {} : nomCtas(docs), dudas = [], partes = partesDe(r), quedan = partes.map(() => []);
+    for (const p of partes) next = p.sync ? conOps(next, p.sync.pending.filter((o) => !esReg(o.v || p.sync.docs[o.id]) && !/^[mn]\d/.test(o.id))) : juntar(next, sinEjemplo(docsDe(p)));
+    for (let i = partes.length - 1; i >= 0; i--) {                 // de lo más nuevo a lo más viejo: lo viejo nunca pisa lo nuevo
+      const s = partes[i].sync; if (!s) continue;
+      const suyas = new Map(); for (const o of s.pending) if (esReg(o.v || s.docs[o.id]) || /^[mn]\d/.test(o.id)) suyas.set(o.id, [...(suyas.get(o.id) || []), o]);
+      const nuevos = (f) => Object.entries(next).find(([id, v]) => v && v.kind === "mov" && !(id in s.docs) && !(s.vistos || []).includes(id) && !suyas.has(id) && f(v));
+      for (const [id, ops] of suyas) {
+        const fin = ops[ops.length - 1], mio = fin.del ? undefined : fin.v, base = ("base" in ops[0] ? ops[0].base : s.docs[id]) || undefined, hay = next[id];
+        const pon = (v) => { if (v) next[id] = v; else delete next[id]; };
+        if (igual(hay, mio)) continue;
+        // un cambio propio anterior que sí llegó, aunque la respuesta se perdiera, no es un choque
+        if (!fin.junta && ops.some((o) => igual(hay, o.del ? undefined : o.v))) { pon(mio); continue; }
+        let otro = null, rep = false;
+        if (mio && !hay && mio.kind === "mov") {
+          // la versión anterior, al editar, borraba el movimiento y creaba otro a la misma hora; y quien no vio el suyo pudo anotarlo otra vez
+          if (base || fin.junta === "viejo") otro = nuevos((v) => Math.abs(v.ts - (base || mio).ts) < 1000 && (v.libro || "") === ((base || mio).libro || ""));
+          else if (!vivo) rep = !!(otro = nuevos((v) => mismoGasto(v, mio, N)));
+        }
+        if (!rep && !fin.junta && igual(hay, base)) { pon(mio); continue; }
+        if (mio && hay) {
+          const c = cambios(mio, hay), a = base ? cambios(base, mio) : null, b = base ? cambios(base, hay) : null, ed = Math.max(mio.ed || 0, hay.ed || 0);
+          if (base && ![...a].some((g) => b.has(g) && c.has(g))) { const v = { ...hay }; for (const k of new Set([...Object.keys(base), ...Object.keys(mio)])) if (k !== "ed" && !igual(base[k], mio[k])) { if (mio[k] === undefined) delete v[k]; else v[k] = mio[k]; } if (ed) v.ed = ed; pon(v); continue; }
+          if (!base && [...c].every((g) => g === "foto" && !(mio.foto && hay.foto))) { if (mio.foto && !hay.foto) pon({ ...hay, foto: mio.foto }); continue; }
+        }
+        const clave = canon([id, mio || 0, hay || 0, otro || 0]), e = elige[clave];
+        if (!e) { dudas.push({ clave, id, mio, hay: hay || (otro && otro[1]), rep, suelto: !!fin.junta && !hay && !otro }); quedan[i].push(...ops); continue; }
+        if (e === "ambos" || (e === "equipo" && !rep)) { pon(mio); if (e === "equipo" && otro) delete next[otro[0]]; }
+        else if (otro && mio.foto && !otro[1].foto) next[otro[0]] = { ...otro[1], foto: mio.foto };
+      }
+    }
+    const vivas = partes.map((p, i) => quedan[i].length && { sync: reducida(p.sync, quedan[i]) }).filter(Boolean), ult = vivas.pop();
+    return { docs: next, dudas, resto: ult ? { email: r.email || "", cuando: r.cuando, ...ult, ...(vivas.length ? { previos: vivas } : {}) } : null };
+  }
+  // lo que quedó a la vista al salir en una versión anterior: se quita lo que la cuenta ya conocía, para no revivir lo borrado ni repetirlo
+  function soloNuevo(mine, r, docs) {
+    const s = r && r.sync; if (!s || s.vistos) return { mine, docs };
+    const norma = (id, v) => { const m = v && v.kind === "mov" ? readMov(id, v) : null; return m ? { ...movDoc(m), ed: undefined, libro: v.libro } : v; }, out = {}, nube = { ...docs };
+    for (const [id, v] of Object.entries(mine)) {
+      const b = s.docs[id]; if (b && esReg(v) && igual(norma(id, v), norma(id, b))) continue;
+      out[id] = b && /^ajustes/.test(id) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) && Array.isArray(b[k]) ? x.filter((y) => !(y && b[k].some((z) => z && z.id === y.id))) : x])) : v;
+    }
+    // editado allá sin conexión: en la nube sigue el original, pero en este equipo ya lo reemplazó otro
+    for (const o of s.pending) { const b = s.docs[o.id]; if (b && b.kind === "mov" && !(o.id in mine) && igual(nube[o.id], b) && Object.entries(out).some(([id, v]) => v.kind === "mov" && !(id in s.docs) && Math.abs(v.ts - b.ts) < 1000)) delete nube[o.id]; }
+    return { mine: out, docs: nube };
+  }
+  // cambios que chocaron con la sesión abierta: se suman a lo apartado de esta persona
+  function guardaDudas(uid, sync) {
+    const r = leeAparte(uid); if (!r) guardaIlegible(uid);
+    const ya = r ? partesDe(r) : [], ops = sync.pending.filter((o) => !ya.some((p) => p.sync && p.sync.pending.some((x) => same(x, o)))); if (!ops.length) return;
+    localStorage.setItem(apartado(uid), JSON.stringify({ email: (getSb() || {}).email || "", cuando: Date.now(), sync: { ...sync, pending: ops }, ...(ya.length ? { previos: ya } : {}) }));
+  }
+  // lo que entra a `docs` al juntar `mine`, y lo que hay que preguntar antes: lo que parece repetido, lo que se editó en los dos lados
+  // y, si `mine` es una copia vieja de esta misma cuenta, lo que ya no está en ella (pudo eliminarse o corregirse en otro equipo)
+  const RESTAURADO = "caja-restaurado";      // qué vino de un respaldo restaurado sin sesión: puede traer cosas que ya se eliminaron en la cuenta
+  function prepara(docs, mine) {
+    let deResp = new Set(); try { deResp = new Set(JSON.parse(localStorage.getItem(RESTAURADO) || "[]")); } catch (e) {}
+    const N = { ...nomCtas(mine), ...nomCtas(docs) }, cs = new Set(Object.entries(docs).flatMap(([id, v]) => (/^ajustes/.test(id) ? ((v && v.cuentas) || []).map((c) => c.id) : []))), esM = (v) => v && v.kind === "mov";
+    const copia = Object.entries(mine).some(([id, v]) => (esM(v) ? id in docs : /^ajustes/.test(id) && (v.cuentas || []).some((c) => c && cs.has(c.id)))), libres = Object.entries(docs).filter(([id, v]) => esM(v) && !(id in mine)), usados = new Set(), ops = [], va = {};
+    for (const [id, v] of Object.entries(mine)) {
+      if (!esM(v)) { va[id] = v; continue; }
+      if (docs[id]) { if (v.ed && esM(docs[id]) && cambios(v, docs[id]).size) ops.push({ id, v, base: null, junta: "editado" }); else va[id] = v; continue; }
+      const g = libres.find(([k, x]) => !usados.has(k) && mismoGasto(x, v, N)); if (g) { usados.add(g[0]); ops.push({ id, v, base: null, junta: "igual" }); continue; }
+      if (copia && (/^m\d+$/.test(id) || deResp.has(id))) { ops.push({ id, v, base: null, junta: "viejo" }); continue; }
+      va[id] = v;
+    }
+    return { docs: juntar(docs, va), ops };
+  }
+  // ---------- deshacer lo último que se juntó ----------
+  // Se guarda antes de juntar: los datos originales y, de cada cosa que cambia, cómo estaba y cómo quedó
+  const JUNTADO = (uid) => "caja-juntado-" + uid, juntados = (uid) => { try { const x = JSON.parse(localStorage.getItem(JUNTADO(uid)) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+  const ponJuntados = (uid, L) => (L.length ? localStorage.setItem(JUNTADO(uid), JSON.stringify(L)) : localStorage.removeItem(JUNTADO(uid)));
+  function anotaJunta(uid, mine, antes, despues, ops) {      // lanza si no hay espacio: entonces no se junta nada
+    const ids = Object.keys(despues).filter((id) => !igual(antes[id], despues[id])), reg = { id: azar(), cuando: Date.now(), mine, antes: {}, despues: {}, avisar: true, dudas: ops.map((o) => o.id) };
+    for (const id of ids) { reg.antes[id] = antes[id] || null; reg.despues[id] = despues[id]; }
+    for (const o of ops) { reg.antes[o.id] = antes[o.id] || null; reg.despues[o.id] = o.v; }
+    if (!Object.keys(reg.despues).length) return null;
+    ponJuntados(uid, [...juntados(uid), reg]); return reg.id;
+  }
+  const quitaJunta = (uid, id) => { if (id) ponJuntados(uid, juntados(uid).filter((x) => x.id !== id)); };
+  function sinJunta(docs, reg) {
+    const next = { ...docs }; let quedan = 0; const ctas = (v) => [v.cuenta, v.desde, v.hacia];
+    for (const [id, d] of Object.entries(reg.despues)) {
+      if (/^(ajustes|libros)/.test(id) || !(id in next)) continue;
+      if (igual(next[id], d)) { if (reg.antes[id]) next[id] = reg.antes[id]; else delete next[id]; } else if (!igual(next[id], reg.antes[id])) quedan++;      // se cambió después de juntar: no se toca
+    }
+    const usa = new Set(Object.values(next).filter((v) => v && v.kind === "mov").flatMap(ctas)), libros = new Set(Object.values(next).filter(esReg).map((v) => v.libro).filter(Boolean));
+    for (const [id, d] of Object.entries(reg.despues)) {
+      if (!/^(ajustes|libros)/.test(id) || !next[id]) continue;
+      const a = reg.antes[id] || Object.fromEntries(Object.entries(d).map(([k, x]) => [k, Array.isArray(x) ? [] : k === "limites" ? {} : undefined])), v = merge3(d, a, next[id]);
+      // una cuenta o un recuento que ya tiene movimientos propios no se quita
+      for (const [k, s] of [["cuentas", usa], ["lista", libros]]) if (Array.isArray(v[k])) for (const c of next[id][k] || []) if (s.has(c.id) && !v[k].some((x) => x.id === c.id)) v[k] = [...v[k], c];
+      if (!reg.antes[id] && !Object.values(v).some((x) => (Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : x))) delete next[id]; else next[id] = v;
+    }
+    return { docs: next, quedan };
+  }
+  async function deshazJunta(uid) {
+    const reg = juntados(uid).at(-1), msg = (x) => { if ($("codeMsg")) $("codeMsg").textContent = x; }; if (!reg) return;
+    if (!confirm(`¿Deshacer? Se quita de ${uid === "local" ? "este equipo" : "tu cuenta"} lo que juntaste (${resumenDocs(reg.mine) || "sin movimientos"}) y vuelve a quedar guardado aparte en este equipo. Lo que cambiaste después de juntarlo no se toca.`)) return;
+    const k = apartado("sin-" + Date.now().toString(36)); let quedan = 0;
+    try {
+      await store.permiso();
+      localStorage.setItem(k, JSON.stringify({ docs: reg.mine, cuando: Date.now() }));      // primero los originales, a salvo
+      if (uid === "local") { const R = sinJunta(localDocs(), reg); quedan = R.quedan; await store.replaceAll(R.docs); }
+      else {
+        if (syncInfo.pend) await syncInfo.now(); if (syncInfo.pend) throw new Error("pendientes");
+        let ok = false; for (let i = 0; i < 5 && !ok; i++) { const s = await sbLatest(), R = sinJunta(s.docs, reg), yo = getSb(); if (!yo || yo.uid !== uid) throw new Error("sesión"); quedan = R.quedan; ok = same(R.docs, s.docs) || await sbPut(s, { app: SB_APP, w: rid(), docs: R.docs }); } if (!ok) throw new Error("ocupado");
+        // lo que se dejó por revisar de esa misma vez tampoco se pregunta más
+        const r = leeAparte(uid); if (r) { const ps = partesDe(r).map((p) => (p.sync ? { ...p, sync: { ...p.sync, pending: p.sync.pending.filter((o) => !(o.junta && igual(reg.mine[o.id], o.v))) } } : p)).filter((p) => !p.sync || p.sync.pending.length), u = ps.pop(); if (u) localStorage.setItem(apartado(uid), JSON.stringify({ email: r.email, cuando: r.cuando, ...u, ...(ps.length ? { previos: ps } : {}) })); else localStorage.removeItem(apartado(uid)); }
+      }
+      quitaJunta(uid, reg.id); if (uid !== "local" && syncInfo.now) await syncInfo.now();
+      // las fotos siguen en este equipo; de la cuenta se quitan las que ya nadie usa
+      if (uid !== "local") for (const v of Object.values(reg.mine)) for (const f of [v && v.foto, ...((v && v.fotos) || [])]) if (typeof f === "string" && f && !fotoUsers(f)) fcDrop(f);
+      closeSheet(); toast(quedan ? `Deshecho. ${plural(quedan, "dato")} que cambiaste después ${quedan === 1 ? "se quedó" : "se quedaron"}.` : "Deshecho: volvió a quedar guardado aparte");
+    } catch (e) { if (juntados(uid).some((x) => x.id === reg.id)) localStorage.removeItem(k); if (e.code !== "licencia") msg("No pude deshacerlo ahora. No cambié nada: inténtalo otra vez con internet."); }
+  }
+  const juntaHtml = (uid) => { const x = juntados(uid).at(-1); return x ? `<p class="sheet-note" id="juntaNota">El ${esc(new Date(x.cuando).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))} juntaste <b>${esc(resumenDocs(x.mine) || "datos sin movimientos")}</b>. Este equipo guarda los originales, sin cifrar, hasta que confirmes. <button type="button" class="linkish" style="min-height:44px" id="juntaNo">Deshacer</button> · <button type="button" class="linkish" style="min-height:44px" id="juntaSi">Está bien, quitar la copia</button></p>` : ""; };
+  function juntaOn(uid) {
+    if ($("juntaNo")) $("juntaNo").onclick = async () => { $("juntaNo").disabled = true; await deshazJunta(uid); if ($("juntaNo")) $("juntaNo").disabled = false; };
+    if ($("juntaSi")) $("juntaSi").onclick = () => { if (!confirm("¿Quitar la copia de los originales? Ya no podrás deshacerlo.")) return; quitaJunta(uid, juntados(uid).at(-1).id); syncSheet(); };
+  }
+  // una vez, después de juntar
+  function avisaJunta(uid) {
+    const L = juntados(uid), x = L.at(-1); if (!x || !x.avisar) return; delete x.avisar; try { ponJuntados(uid, L); } catch (e) {}
+    const n = Object.entries(x.despues).filter(([id, v]) => v && v.kind === "mov" && !x.antes[id] && !(x.dudas || []).includes(id)).length; toast(`Junté ${n ? plural(n, "movimiento") : "tus datos"}. Puedes deshacerlo en Menú → Sincronizar.`);
+  }
+  // con la sesión abierta: recupera lo apartado de esta misma persona y pregunta solo por lo que choca
+  let recupT = false;
+  async function recuperaAparte(elige, avisa) {
+    const ses = getSb(); if (!ses || recupT) return; recupT = true;
+    const k = apartado(ses.uid), dice = (x) => { if (avisa && $("codeMsg")) $("codeMsg").textContent = x; else toast(x); };
+    try {
+      if (localStorage.getItem(k) && !leeAparte(ses.uid)) guardaIlegible(ses.uid);
+      if (ilegibles(ses.uid) && !avisa) toast("Hay una copia de cambios anteriores que no puedo leer. No la borré: sigue en este equipo.");
+      for (let i = 0; i < 5; i++) {
+        const crudo = localStorage.getItem(k), r = leeAparte(ses.uid); if (!r) return;
+        const s = await sbLatest(), R = recupera(s.docs, r, elige), yo = getSb();
+        if (!yo || yo.uid !== ses.uid) return;
+        if (localStorage.getItem(k) !== crudo) continue;
+        if (!same(R.docs, s.docs) && !(await sbPut(s, { app: SB_APP, w: rid(), docs: R.docs }))) continue;
+        if (R.resto) localStorage.setItem(k, JSON.stringify(R.resto)); else localStorage.removeItem(k);      // solo después de quedar en la cuenta
+        const n = aparteN(r) - aparteN(R.resto);
+        setSync("on", "Sincronizado"); if (syncInfo.now) await syncInfo.now(); fcScan().catch(() => {});
+        if (R.dudas.length) { if (avisa || $("sheet").hidden) revisaSheet(R.dudas); else toast("Hay cambios anteriores por revisar: entra a Sincronizar."); }
+        else { if (avisa) closeSheet(); if (n) toast(`Recuperé ${plural(n, "cambio")} que ${n === 1 ? "estaba guardado" : "estaban guardados"} aparte`); }
+        return;
+      }
+      dice("Otro equipo estaba guardando al mismo tiempo. Lo apartado sigue en este equipo.");
+    } catch (e) { dice("No pude recuperar los cambios guardados aparte. Siguen en este equipo; lo intentaré cuando vuelva la conexión."); }
+    finally { recupT = false; }
+  }
+  function revisaSheet(dudas) {
+    clearTimeout(sheetT); $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Revisa estos cambios";
+    const di = (v) => (!v ? "ya no está" : v.kind === "nota" ? `nota «${esc(String(v.texto || "").slice(0, 60) || "con fotos")}»` : `${esc(v.tipo === "tr" ? `Transferencia de ${accName(v.desde)} a ${accName(v.hacia)}` : v.desc || v.cat || "Movimiento")}, ${v.tipo === "out" ? "−" : ""}${esc(fmt(v.monto, accCur(v.cuenta || v.desde)))}${v.tipo === "tr" ? "" : ` en ${esc(accName(v.cuenta))}`} (${esc(new Date(v.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))})${v.foto ? ", con foto" : ""}`);
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">En este equipo hay cambios que no coinciden con tu cuenta. No toqué ${dudas.length === 1 ? "este movimiento" : "estos movimientos"}: elige qué conservar.</p>
+      ${dudas.filter((d) => d.suelto).length > 1 ? `<div class="opts"><button class="opt" type="button" data-todos="equipo">Agregar los ${dudas.filter((d) => d.suelto).length} que no están</button><button class="opt" type="button" data-todos="cuenta">No agregar ninguno de esos</button></div>` : ""}
+      ${dudas.map((d, i) => `<div data-duda="${i}"><p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En este equipo:</b> ${d.mio ? di(d.mio) : "lo eliminaste"}.<br><b>En tu cuenta:</b> ${d.suelto ? "no está. Puede ser nuevo, o uno que ya eliminaste" : di(d.hay)}.${d.rep ? "<br>Parece el mismo movimiento anotado dos veces." : ""}</p>
+        <div class="opts">${d.rep ? `<button class="opt" type="button" data-el="cuenta">Es el mismo: dejar uno</button><button class="opt" type="button" data-el="ambos">Son dos distintos: conservar ambos</button>` : `<button class="opt" type="button" data-el="equipo">${d.suelto ? "Agregarlo a mi cuenta" : d.mio ? "Conservar lo de este equipo" : "Eliminarlo también de mi cuenta"}</button><button class="opt" type="button" data-el="cuenta">${d.suelto ? "No agregarlo" : "Conservar lo de mi cuenta"}</button>`}</div></div>`).join("")}
+      <p class="sheet-note" id="codeMsg" aria-live="polite"></p><div class="opts"><button class="opt" type="button" id="dudaNo">Decidir después</button></div>
+      <p class="sheet-note">Si lo decides después, sigue guardado en este equipo. Lo encuentras en Menú → Sincronizar.</p>`;
+    const elige = async (o) => { const bs = [...$("sheetBody").querySelectorAll("[data-el],[data-todos]")]; bs.forEach((y) => { y.disabled = true; }); await recuperaAparte(o, true); bs.forEach((y) => { y.disabled = false; }); };
+    $("sheetBody").querySelectorAll("[data-el]").forEach((x) => { x.onclick = () => elige({ [dudas[x.closest("[data-duda]").dataset.duda].clave]: x.dataset.el }); });
+    $("sheetBody").querySelectorAll("[data-todos]").forEach((x) => { x.onclick = () => elige(Object.fromEntries(dudas.filter((d) => d.suelto).map((d) => [d.clave, x.dataset.todos]))); });
+    $("dudaNo").onclick = closeSheet;
+    $("sheet").hidden = false; $("scrim").hidden = false; requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
+  // versiones anteriores dejaban los datos a la vista y solo anotaban su dueño
+  function apartaAnterior() {
+    const due = getDueno(); if (!due || localStorage.getItem(apartado(due.uid))) return;
+    try { const v = JSON.parse(localStorage.getItem("caja-v5") || "null"); if (v && v.data) localStorage.setItem(apartado(due.uid), JSON.stringify({ ...v, email: due.email, cuando: Date.now() })); guardaSueltos(due.uid); localStorage.setItem("caja-v5", VACIO); localStorage.removeItem(DUENO); } catch (e) {}
+  }
+  // "12 movimientos y 2 cuentas, del 3 al 20 dic"; vacío si no hay nada que asignar
+  function resumenDocs(docs) {
+    const vs = Object.values(docs).filter(Boolean), mv = vs.filter((v) => v.kind === "mov"), nt = vs.filter((v) => v.kind === "nota").length, aj = Object.entries(docs).filter(([id]) => /^ajustes/.test(id)).map(([, v]) => v || {});
+    const cta = (k) => aj.reduce((n, v) => n + (Array.isArray(v[k]) ? v[k].length : 0), 0), otros = [[cta("cuentas"), "cuenta"], [nt, "nota"], [cta("metas"), "meta"], [cta("deudas"), "deuda"], [cta("fijos"), "pago fijo"]].filter(([n]) => n).map(([n, x]) => (x === "pago fijo" ? `${n} pago${n === 1 ? "" : "s"} fijo${n === 1 ? "" : "s"}` : plural(n, x)));
+    if (!mv.length && !otros.length) return "";
+    const f = (t) => new Date(t).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }), ts = mv.map((v) => v.ts).sort((x, y) => x - y), L = [plural(mv.length, "movimiento"), ...otros];
+    return (L.length > 1 ? L.slice(0, -1).join(", ") + " y " + L[L.length - 1] : L[0]) + (ts.length ? (f(ts[0]) === f(ts[ts.length - 1]) ? ` (${f(ts[0])})` : ` (del ${f(ts[0])} al ${f(ts[ts.length - 1])})`) : "");
+  }
+  const sinCuentaHtml = () => sinCuenta().map((r) => `<p class="sheet-note">Guardado aparte, sin cuenta: <b>${esc(resumenDocs(r.docs) || "sin movimientos")}</b>. <button type="button" class="linkish" style="min-height:44px" data-sinc="${esc(r.id)}">Recuperar</button></p>`).join("");
+  function sinCuentaOn(email) {
+    $("sheetBody").querySelectorAll("[data-sinc]").forEach((x) => { x.onclick = async () => {
+      const id = x.dataset.sinc, r = sinCuenta().find((y) => y.id === id); if (!r) return syncSheet();
+      if (!confirm(email ? `¿Juntar ${resumenDocs(r.docs)} con la cuenta ${email}?\n\nHazlo solo si son tuyos: pasan a esa cuenta y se ven en todos sus equipos. Lo que parezca repetido o ya eliminado te lo pregunto antes. Podrás deshacerlo aquí, en Sincronizar.` : `¿Volver a mostrar ${resumenDocs(r.docs)} en este equipo? Seguirán sin cuenta.`)) return;
+      x.disabled = true;
+      const ses = getSb(), uid = ses ? ses.uid : "local"; let reg = null, dudas = 0;
+      try {
+        await store.permiso();
+        if (ses) {
+          if (syncInfo.pend) await syncInfo.now(); if (syncInfo.pend) throw new Error("pendientes");
+          let ok = false; for (let i = 0; i < 5 && !ok; i++) {
+            const s = await sbLatest(), J = prepara(s.docs, r.docs), yo = getSb(); if (!yo || yo.uid !== uid) throw new Error("sesión");
+            quitaJunta(uid, reg); reg = anotaJunta(uid, r.docs, s.docs, J.docs, J.ops); dudas = J.ops.length;
+            ok = same(J.docs, s.docs) || await sbPut(s, { app: SB_APP, w: rid(), docs: J.docs });
+            if (ok && dudas) guardaDudas(uid, { bin: "sb:" + uid, docs: {}, pending: J.ops, vistos: Object.keys(r.docs) });
+          } if (!ok) throw new Error("ocupado");
+          const chk = (await sbLatest()).docs, fuera = new Set(((leeAparte(uid) || {}).sync || { pending: [] }).pending.map((o) => o.id));
+          if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => k in chk || fuera.has(k))) throw new Error("no quedó todo");
+        } else {
+          const d0 = localDocs(), d1 = juntar(d0, r.docs); reg = anotaJunta(uid, r.docs, d0, d1, []); await store.replaceAll(d1);
+          // la copia aparte solo se quita cuando se comprueba que todo quedó guardado en su nuevo lugar
+          const t = localStorage.getItem("caja-v5") || ""; if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => t.includes(JSON.stringify(k)))) throw new Error("no quedó todo");
+        }
+        localStorage.removeItem(apartado(id)); try { traeSueltos(id); } catch (e) {} closeSheet(); if (ses) await syncInfo.now(); avisaJunta(uid); if (dudas) recuperaAparte({}, true);
+      } catch (e) { x.disabled = false; if (e.message !== "no quedó todo") try { quitaJunta(uid, reg); } catch (er) {} if (e.code !== "licencia" && $("codeMsg")) $("codeMsg").textContent = "No pude recuperarlos todos. Siguen guardados aparte."; }
+    }; });
+  }
+  // un respaldo en formato local (caja-v5) → los documentos que guarda la nube
+  function docsDe(s5) {
+    const out = {}; if (!s5 || !s5.data) return out;
+    if (Array.isArray(s5.libros)) out.libros = { lista: s5.libros };
+    if (s5.tc) out.tc = s5.tc;
+    for (const [lid, d] of Object.entries(s5.data)) {
+      out[ajId(lid)] = ajDoc(d);
+      for (const x of [...(d.movs || []), ...(d.notas || [])]) { if (!x || !x.id) continue; const { id, ...doc } = x; if (lid !== "principal") doc.libro = lid; out[id] = doc; }
+    }
+    return out;
+  }
+  // suma a `docs` lo que le falta de `mine`; lo que ya estaba gana, salvo un movimiento editado después
+  const QUE = (v) => [v.tipo, v.monto, v.desc || "", v.cuenta || "", v.desde || "", v.hacia || ""];
+  function juntar(docs, mine) {
+    const next = { ...docs };
+    for (let [id, v] of Object.entries(mine)) {
+      // los id antiguos eran solo la hora: si bajo el mismo id hay dos movimientos distintos, se quedan los dos
+      if (/^m\d+$/.test(id) && v && next[id] && !v.ed && !next[id].ed && !same(QUE(v), QUE(next[id]))) { id += `-j${Math.round(v.monto * 100)}${v.tipo}`; while (id in next && !same(QUE(v), QUE(next[id]))) id += "j"; }
+      if (!(id in next) || (v && v.kind === "mov" && (v.ed || 0) > ((next[id] || {}).ed || 0))) next[id] = v;
+      else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
+        const o = { ...next[id] };
+        for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
+        next[id] = o;
+      }
+    }
+    return next;
+  }
+  // los datos de ejemplo nunca suben a la nube
+  function sinEjemplo(docs) {
+    const o = {};
+    for (const [id, v] of Object.entries(docs)) if (id !== ajId(EJEMPLO) && !(v && v.libro === EJEMPLO)) o[id] = id === "libros" ? { lista: (v.lista || []).filter((l) => l.id !== EJEMPLO) } : v;
+    return o;
   }
   // a full copy of what this device shows, in the local format (used before leaving a synced mode)
   function keepHere(backupKey) {
@@ -7507,39 +7935,51 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return true;
     } catch (e) { toast("No pude guardar una copia en este equipo. No cambié nada."); return false; }
   }
-  // first sign-in on a device: what this device has joins what the account already has (nothing is dropped)
-  async function sbJoin(j, say) {
+  // entrar: vuelve lo que esta cuenta tenía guardado aparte; lo anotado sin cuenta solo se junta si la persona dice que es suyo
+  async function sbJoin(j, say, deQuien) {
+    const uid = j.user && j.user.id, nuestros = () => { const d = sinEjemplo(localDocs()); return resumenDocs(d) ? d : null; }, mal = (t) => Object.assign(new Error(t), { propio: true });
+    let que = "";
+    if (nuestros()) { que = await deQuien(resumenDocs(nuestros()), (j.user && j.user.email) || "mi cuenta"); if (!que) return false; if (leeSb()) { location.reload(); return false; } }
     // photos that are only in JSONBin: bring them to this device first, so they go up to Supabase afterwards
     if (getJb() && fotoIdx) {
       say("Trayendo tus fotos de JSONBin…");
       for (const k of fotoKeysInUse()) if (fotoBins[k] && !/^sb:/.test(fotoBins[k]) && !(await fotoGetRaw(k).catch(() => null))) await Promise.race([fcFetch(k), new Promise((ok) => setTimeout(ok, 8000))]);
     }
-    if (!keepHere("caja-v5-antes-supabase")) throw new Error("No pude guardar una copia local antes de conectar.");
-    const mine = localDocs(), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
-    const prevSes = getSb();
-    sbKeep(j);
+    const locales = nuestros(), mine = que === "mios" && locales ? locales : {}, sinId = que === "aparte" && locales ? "sin-" + Date.now().toString(36) : "";
+    if (locales && !keepHere("caja-v5-antes-supabase")) throw mal("No pude guardar una copia en este equipo antes de entrar. Libera espacio e inténtalo otra vez.");
+    if (sinId) try { localStorage.setItem(apartado(sinId), JSON.stringify({ docs: locales, cuando: Date.now() })); } catch (e) { throw mal("No hay espacio para guardar esos datos aparte. No entraste y nada cambió."); }
+    const mio = leeAparte(uid); let resto = null, reg = null, dudas = [];
+    sbProv = {}; sbKeep(j);
+    const entro = () => {
+      const ses = sbProv; sbProv = null; setSb(ses); if (!getSb()) throw mal("Este equipo no dejó guardar la sesión. Libera espacio e inténtalo otra vez.");
+      localStorage.setItem("caja-v5", VACIO); if (!mio) try { guardaIlegible(uid); } catch (e) {} else if (resto) try { localStorage.setItem(apartado(uid), JSON.stringify(resto)); } catch (e) {} else localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO); localStorage.removeItem(JUNTADO("local"));
+      try {
+        if (sinId) guardaSueltos(sinId); traeSueltos(uid);
+        if (dudas.length) try { guardaDudas(uid, { bin: "sb:" + uid, docs: {}, pending: dudas, vistos: Object.keys(mine) }); } catch (e) {}      // si no cabe, los originales siguen en la copia para deshacer
+        const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
+      } catch (e) {}
+      return true;
+    };
     try {
-      say("Subiendo tus datos…");
+      say("Trayendo tus datos…");
       for (let i = 0; i < 5; i++) {
         const s = await sbLatest();
-        if (!s.none && !hasMine) return;                     // nothing here yet: just use what the account has
-        const next = { ...s.docs };
-        for (const [id, v] of Object.entries(mine)) {
-          if (!(id in next)) next[id] = v;
-          else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
-            const o = { ...next[id] };
-            for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
-            next[id] = o;
-          }
+        const L = soloNuevo(mine, mio, s.docs), J = prepara(L.docs, L.mine); let next = J.docs; dudas = J.ops;
+        quitaJunta(uid, reg); reg = que === "mios" ? anotaJunta(uid, mine, s.docs, next, dudas) : null;      // sin esta copia no se junta
+        if (mio) { const R = recupera(next, mio); next = R.docs; resto = R.resto; }      // lo que choca queda apartado y se pregunta al entrar
+        if (same(next, s.docs)) return entro();
+        let subio = false;
+        try { subio = await sbPut(s, { app: SB_APP, w: rid(), docs: next }); }
+        catch (e) {
+          if (e.status !== 402) throw e;
+          // sin plan activo se puede entrar y ver todo; lo de este equipo queda en cola y sube cuando el plan se active
+          localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: "sb:" + uid, docs: s.docs, version: s.v, w: s.w, pending: [...Object.entries(next).filter(([id, v]) => !same(s.docs[id], v)).map(([id, v]) => ({ id, v, base: s.docs[id] || null })), ...Object.keys(s.docs).filter((id) => !(id in next)).map((id) => ({ id, del: true }))] }));
+          return entro();
         }
-        if (await sbPut(s, { app: SB_APP, w: rid(), docs: next })) {
-          const old = localStorage.getItem("caja-jsonbin"); if (old) { localStorage.setItem("caja-jsonbin-antes", old); setJb(null); }
-          try { localStorage.removeItem("caja-sync-cache"); } catch (e) {}
-          return;
-        }
+        if (subio) { try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} return entro(); }
       }
-      throw new Error("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
-    } catch (e) { setSb(prevSes); throw e; }
+      throw mal("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
+    } catch (e) { sbProv = null; setSb(null); try { quitaJunta(uid, reg); } catch (er) {} if (sinId) localStorage.removeItem(apartado(sinId)); throw e; }
   }
   function syncSheet() {
     clearTimeout(sheetT); $("plus").classList.remove("on");
@@ -7641,6 +8081,120 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
 
+  // ---------- licencia (licencia.js y docs/LICENCIA.md) ----------
+  // modo "off": CAJA todavía no cobra y todo funciona como siempre. Para vender: desplegar el servicio, poner url y claves, y cambiar a "on".
+  // al activar el servicio de licencias, su dominio va también en connect-src de la política de seguridad
+  const LIC = { modo: "off", url: "", claves: [], ayuda: "conoce.html#preguntas" };
+  const esLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (esLocal) try { Object.assign(LIC, JSON.parse(sessionStorage.getItem("caja-lic-dev") || "{}")); } catch (e) {}   // pruebas; en la web publicada no se lee
+  const lic = window.CajaLicencia
+    ? window.CajaLicencia.crear({ ...LIC, host: location.hostname, almacen: localStorage, sesion: () => { const s = getSb(); return s ? { uid: s.uid, token: sbToken } : null; } })
+    : { modo: LIC.modo, on() {}, refrescar: async () => {}, puedeEscribir: () => LIC.modo === "off", ver: () => ({ modo: LIC.modo, listo: true, error: "red", estado: null, total: LIC.modo === "off" }), planes: async () => ({ planes: [] }) };
+  // sin plan activo: se ve, se busca y se exporta todo; no se agrega ni cambia nada
+  function conLicencia(s) {
+    const g = {};
+    for (const [k, f] of Object.entries(s)) g[k] = async (...a) => {
+      if (lic.puedeEscribir()) return f.apply(s, a);
+      if (k === "saveTc") return;                                    // el tipo de cambio se actualiza solo: que no moleste
+      if (!navigator.userActivation || navigator.userActivation.isActive) setTimeout(() => cuentaSheet("Para registrar o cambiar algo necesitas un plan activo. Tus datos siguen aquí."), 0);
+      throw Object.assign(new Error("tu plan no está activo"), { code: "licencia" });
+    };
+    return g;
+  }
+  lic.on(() => { if (store) render(); if ($("sheet").dataset.kind === "cuenta" && !$("sheet").hidden) cuentaPinta(); });
+  setTimeout(() => lic.refrescar(), 0);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lic.refrescar(); });
+  window.addEventListener("online", () => lic.refrescar());
+
+  // ---------- Mi cuenta y plan ----------
+  const EST = { trialing: ["Prueba gratis", "Tienes acceso completo durante la prueba."], active: ["Activo", "Tienes acceso completo."], past_due: ["Pago pendiente", "No pudimos cobrar la renovación. Actualiza tu medio de pago para no perder el acceso."],
+    canceled: ["Cancelado", "No se te cobrará otra vez."], expired: ["Vencido", "Puedes ver y descargar tus datos. Para registrar, activa un plan."], suspended: ["Suspendido", "Puedes ver y descargar tus datos. Escríbenos para revisarlo."], incomplete: ["Pago sin confirmar", "El pago aún no está confirmado, así que el plan todavía no se activa."] };
+  const fechaL = (s) => (s ? new Date(s * 1000).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }) : "");
+  let cuentaNota = "", planesVer = null;
+  function cuentaPinta() {
+    const v = lic.ver(), ses = getSb(), f = (k, x) => (x ? `<div class="tk-foot"><span>${esc(k)}</span><b>${esc(x)}</b></div>` : ""), b = (t, a, c = "") => `<button class="opt${c}" type="button" ${a}>${esc(t)}</button>`;
+    let plan;
+    if (v.modo === "off") plan = `<div class="tk">${f("Plan", "Acceso completo")}${f("Precio", "Sin costo")}</div><p class="sheet-note">Por ahora CAJA no cobra: no hay planes a la venta ni guardamos tarjetas.</p>`;
+    else if (!v.listo) plan = `<p class="sheet-note">Comprobando tu plan…</p>`;
+    else if (v.dueno) plan = `<div class="tk">${f("Plan", "Propietario")}${f("Vence", "No vence")}</div>`;
+    else if (v.estado) {
+      const [n, t] = EST[v.estado], fin = v.estado === "trialing" ? f("La prueba termina", fechaL(v.prueba_fin)) : v.estado === "past_due" ? f("Acceso hasta", fechaL(v.gracia_fin)) : f(v.cancela || v.estado === "canceled" ? "Acceso hasta" : ["expired", "suspended"].includes(v.estado) ? "Terminó" : "Se renueva", fechaL(v.periodo_fin));
+      plan = `<div class="tk">${f("Estado", n)}${f("Plan", v.periodo === "anual" ? "Anual" : v.periodo === "mensual" ? "Mensual" : "")}${fin}</div><p class="sheet-note">${esc(v.cancela && v.total ? "Cancelaste la renovación: no se te cobrará otra vez y conservas el acceso hasta esa fecha." : t)}</p>`;
+    } else plan = `<p class="sheet-note">${v.error === "sesion" ? "Entra con tu correo para ver o activar tu plan." : v.error ? "No pudimos comprobar tu plan. Revisa tu internet y vuelve a intentar." : "No tienes un plan activo."} Mientras tanto puedes ver y descargar todo lo tuyo.</p>${v.error && v.error !== "sesion" ? `<div class="opts row">${b("Volver a intentar", 'data-cta="otra"')}</div>` : ""}`;
+    const vivo = v.modo === "on" && !v.dueno && ["active", "trialing", "past_due"].includes(v.estado) && !v.cancela;
+    const ofrece = v.modo === "on" && v.listo && ses && !v.dueno && !vivo && planesVer && planesVer.length ? `<p class="sheet-h4">Elige tu plan</p>${planesVer.map((p) => `<button class="opt block" type="button" data-plan="${esc(p.id)}">${esc(p.periodo === "anual" ? "Anual" : "Mensual")} · ${esc((SYM[p.moneda] || p.moneda) + " " + num(p.importe))} ${p.periodo === "anual" ? "al año" : "al mes"}${p.prueba_dias ? `<small>${+p.prueba_dias} días de prueba. Después se cobra automáticamente.</small>` : "<small>Se renueva automáticamente. Cancelas cuando quieras.</small>"}</button>`).join("")}` : "";
+    $("sheetBody").innerHTML = `${cuentaNota ? `<p class="sheet-note" role="status"><b>${esc(cuentaNota)}</b></p>` : ""}<p class="sheet-h4">Tu plan</p>${plan}${ofrece}
+      ${vivo ? `<button class="opt block" type="button" data-cta="cancelar">Cancelar renovación</button>` : ""}
+      <p class="sheet-h4">Tu cuenta</p><p class="sheet-note">${ses ? `Entraste como <b>${esc(ses.email)}</b>.` : "No has entrado con ningún correo. Tus datos están solo en este equipo."}</p>
+      <div class="opts row">${b(ses ? "Sesión y equipos" : "Entrar o crear cuenta", 'data-action="sincronizar"', ses ? "" : " primary")}</div>
+      <p class="sheet-h4">Tus datos</p><p class="sheet-note">Descárgalos cuando quieras, tengas o no un plan. Cancelar no borra nada.</p>
+      <div class="opts row">${b("Copia completa", 'data-action="respaldo"')}${b("PDF o Excel", 'data-action="reportes"')}</div>
+      <p class="sheet-note" style="text-align:center"><a class="linkish" href="${esc(LIC.ayuda)}">Preguntas frecuentes y ayuda</a></p><p class="sheet-note" id="ctaMsg" role="status"></p>`;
+  }
+  function cuentaSheet(nota = "") {
+    clearTimeout(sheetT); cuentaNota = nota; $("sheetTitle").textContent = "Mi cuenta y plan"; $("sheet").dataset.kind = "cuenta"; cuentaPinta();
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    if (lic.modo === "on") { lic.refrescar(); if (!planesVer && getSb()) lic.planes().then((r) => { planesVer = Array.isArray(r.planes) ? r.planes : []; if ($("sheet").dataset.kind === "cuenta") cuentaPinta(); }).catch(() => {}); }
+  }
+  $("sheetBody").addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-cta], [data-plan]"); if (!t || $("sheet").dataset.kind !== "cuenta") return;
+    const dice = (x) => { const m = $("ctaMsg"); if (m) m.textContent = x; };
+    if (t.dataset.cta === "otra") { dice("Comprobando…"); return lic.refrescar(); }
+    t.disabled = true;
+    try {
+      if (t.dataset.plan) { const r = await lic.comprar(t.dataset.plan); const u = new URL(r.url); if (u.protocol !== "https:" || !/(^|\.)mercadopago\.com(\.[a-z]{2})?$/.test(u.hostname)) throw new Error("La dirección de pago no es válida."); location.href = u.href; }
+      else if (t.dataset.cta === "cancelar" && confirm("¿Cancelar la renovación? No se te cobrará otra vez. Conservas el acceso hasta el final del periodo y tus datos no se borran.")) { await lic.cancelar(); await lic.refrescar(); }
+    } catch (er) { dice(er.message || "No se pudo completar. Inténtalo otra vez."); }
+    finally { t.disabled = false; }
+  });
+
+  // ---------- primera vez: cuenta inicial, primer movimiento y datos de ejemplo ----------
+  const pasosNo = () => { try { return localStorage.getItem("caja-pasos") === "no"; } catch (e) { return true; } };
+  function primeraSheet() {
+    clearTimeout(sheetT); $("sheet").dataset.kind = "primera"; $("sheetTitle").textContent = "Tu primera cuenta";
+    $("sheetBody").innerHTML = `<p class="sheet-note">¿Dónde tienes tu dinero? Empieza con una; luego agregas las demás.</p>
+      <div class="opts" id="prN">${["Yape", "Efectivo", "BCP", "Interbank", "BBVA", "Plin"].map((n) => `<button class="opt" type="button" data-prn="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
+      <div class="sb-form"><label class="sheet-h4" for="prNom">Nombre</label><input class="ed-in" id="prNom" maxlength="30" autocomplete="off" placeholder="Otra: escribe el nombre">
+      <label class="sheet-h4" for="prSal">¿Cuánto tienes ahí ahora?</label><input class="ed-in" id="prSal" inputmode="decimal" autocomplete="off" placeholder="0.00">
+      <label class="sheet-h4" for="prMon">Moneda</label><select class="ed-in" id="prMon"><option value="PEN">Soles (S/)</option><option value="USD">Dólares (US$)</option></select></div>
+      <p class="sheet-note" id="prMsg" role="status"></p><button class="opt primary block" type="button" id="prOk">Crear cuenta</button>`;
+    $("prN").onclick = (e) => { const b = e.target.closest("[data-prn]"); if (!b) return; $("prNom").value = b.dataset.prn; $("prN").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); buzz(6); };
+    $("prOk").onclick = async () => {
+      const n = cap($("prNom").value.trim()), t = $("prSal").value.trim(), m = t ? parseAmount(t) : 0;
+      if (!n) { $("prMsg").textContent = "Elige o escribe un nombre."; $("prNom").focus(); return; }
+      if (typeof m !== "number" || !isFinite(m) || m < 0) { $("prMsg").textContent = "Escribe solo el monto, por ejemplo 250 o 250.50."; $("prSal").focus(); return; }
+      $("prOk").disabled = true;
+      try { const c = { id: newId(), nombre: n, inicial: m, moneda: $("prMon").value === "USD" ? "USD" : "PEN" }; await store.save({ cuentas: [...cuentas, c] }); setSel(c.id); closeSheet(); coin("drop"); setVista("inicio", true); toast(`Cuenta ${n} creada`); }
+      catch (e) { if ($("prOk")) $("prOk").disabled = false; }
+    };
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
+  function pasosHtml() {
+    if (movs.length || activo === EJEMPLO || pasosNo()) return "";
+    return `<div class="pan pp"><h3>Registra tu primer movimiento</h3><p class="h-sub">Anota lo último que pagaste. CAJA le pone categoría y actualiza tu saldo.</p><div class="opts row"><button class="opt primary" type="button" data-tk="out">Anotar un gasto</button><button class="opt" type="button" data-pasos="no">Saltar</button></div></div>`;
+  }
+  // el ejemplo vive en su propio recuento: no toca lo tuyo y se borra de un toque
+  async function verEjemplo() {
+    if (libros.some((l) => l.id === EJEMPLO)) { setLibro(EJEMPLO); return setVista("inicio", true); }
+    try {
+      await store.saveLibros([...libros, { id: EJEMPLO, nombre: "Ejemplo" }]); setLibro(EJEMPLO);
+      await store.save({ cuentas: [{ id: "ej1", nombre: "Yape", inicial: 420, moneda: "PEN" }, { id: "ej2", nombre: "BCP", inicial: 1850, moneda: "PEN" }, { id: "ej3", nombre: "Efectivo", inicial: 160, moneda: "PEN" }], presupuesto: 2200 });
+      const D = [[0, "out", 14, "Menú", "Comida", "ej1"], [0, "out", 9.5, "Taxi", "Transporte", "ej1"], [1, "out", 68.4, "Mercado", "Mercado", "ej2"], [2, "in", 350, "Venta", "Ingreso", "ej1"], [2, "out", 22, "Farmacia", "Salud", "ej3"], [3, "out", 18, "Almuerzo", "Comida", "ej1"], [4, "out", 44.9, "Streaming", "Suscripciones", "ej2"], [5, "out", 35, "Pollería", "Comida", "ej3"], [6, "out", 12, "Pasajes", "Transporte", "ej3"], [8, "out", 89, "Recibo de luz", "Servicios", "ej2"], [10, "in", 2400, "Sueldo", "Ingreso", "ej2"], [11, "out", 650, "Alquiler", "Casa", "ej2"], [14, "out", 75, "Zapatillas", "Compras", "ej2"], [20, "out", 54, "Mercado", "Mercado", "ej2"], [27, "out", 30, "Cine", "Salidas", "ej1"], [38, "in", 2400, "Sueldo", "Ingreso", "ej2"], [39, "out", 650, "Alquiler", "Casa", "ej2"], [45, "out", 120, "Mercado", "Mercado", "ej2"], [68, "in", 2200, "Sueldo", "Ingreso", "ej2"], [70, "out", 650, "Alquiler", "Casa", "ej2"]];
+      for (const [d, tipo, monto, desc, cat, cuenta] of D) await store.add({ ts: Date.now() - d * 864e5 - 6e4, tipo, monto, orig: null, desc, cat, texto: `${desc} ${monto}`, cuenta });
+      setVista("inicio", true);
+    } catch (e) { if (e.code !== "licencia") toast("No pude preparar el ejemplo."); }
+  }
+  async function borrarEjemplo() { setLibro("principal"); await store.deleteLibro(EJEMPLO); setVista("inicio", true); toast("Ejemplo borrado"); }
+  const ejemploHtml = () => (activo === EJEMPLO ? `<div class="pan pp"><h3>Estás viendo datos de ejemplo</h3><p class="h-sub">Son inventados y están separados de los tuyos.</p><div class="opts row"><button class="opt primary" type="button" data-pasos="borrar">Borrar y empezar</button></div></div>` : "");
+  const soloLectura = () => { const v = lic.ver(); return v.total || !v.listo ? "" : `<div class="pan pp"><h3>Solo lectura</h3><p class="h-sub">${v.error && v.error !== "sesion" ? "No pudimos comprobar tu plan." : "Tu plan no está activo."} Puedes ver, buscar y descargar todo.</p><div class="opts row"><button class="opt primary" type="button" data-action="cuenta">Ver mi plan</button></div></div>`; };
+  $("home").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-pasos]"); if (!p) return;
+    if (p.dataset.pasos === "borrar") return borrarEjemplo(); if (p.dataset.pasos === "ver") return verEjemplo(); if (p.dataset.pasos === "crear") return primeraSheet();
+    try { localStorage.setItem("caja-pasos", "no"); } catch (er) {} render();
+  });
+
   async function connect() {
     let db = null, user = null;
     try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
@@ -7649,7 +8203,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const sbs = syncReady() ? getSb() : null;
     if (!db && sbs) { db = remoteDb({ bin: "sb:" + sbs.uid, sb: true }); uid = "sync"; }
     else if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
-    if (!db || !uid) { store = localStore(); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
+    if (!db || !uid) { if (!window.claude) apartaAnterior(); store = conLicencia(localStore()); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
     const col = db.collection("data/users/" + uid);
     if (uid === "sync") fotoIdx = { set: (id, v) => col.doc(id).set(v), del: (id) => col.doc(id).delete() };
     const timer = setTimeout(() => setSync("err", "Sin conexión"), 10000);
@@ -7676,9 +8230,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async save(p) { apply({ cuentas, metas, limites, fijos, presupuesto, deudas, ...p }); render(); await col.doc(ajId(activo)).set(ajDoc({ cuentas, metas, limites, fijos, presupuesto, deudas })); },
       async replaceAll(docs) {
         const now = localDocs();
+        if (db.lote) return db.lote([...Object.keys(now).filter((id) => !(id in docs)).map((id) => ({ id, del: true })), ...Object.entries(docs).filter(([id, v]) => /^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+|n[\w-]+)$/.test(id) && v && typeof v === "object").map(([id, v]) => ({ id, v }))]);
         for (const id of Object.keys(now)) if (!(id in docs)) await col.doc(id).delete();
         for (const [id, v] of Object.entries(docs)) if (/^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+|n[\w-]+)$/.test(id) && v && typeof v === "object") await col.doc(id).set(v);
       },
+      async permiso() {},
       async saveTc(t) { tc = t; render(); await col.doc("tc").set(t); },
       async saveLibros(l) { libros = l; render(); await col.doc("libros").set({ lista: l }); },
       async deleteLibro(id) {
@@ -7688,12 +8244,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         libros = libros.filter((x) => x.id !== id);
         await col.doc("libros").set({ lista: libros });
       },
-      async add(m) { m = { ...m, ts: freeTs(m.ts) }; const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc("m" + m.ts).set(doc); return "m" + m.ts; },
+      async add(m) { m = nuevoMov(m); const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); return m.id; },
       async remove(id) { await col.doc(id).delete(); },
-      async put(m) { const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); },
+      async put(m) { const doc = movDoc({ ...m, ed: Date.now() }); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); },
       async addNota(n) { const doc = notaDoc(n); if (activo !== "principal") doc.libro = activo; await col.doc(n.id).set(doc); },
       async removeNota(id) { await col.doc(id).delete(); },
     };
+    store = conLicencia(store);
+    if (sbs) { const rec = () => { const x = getSb(); if (x && (localStorage.getItem(apartado(x.uid)) || ilegibles(x.uid))) recuperaAparte(); }; setTimeout(rec, 600); setTimeout(() => { const x = getSb(); if (x) avisaJunta(x.uid); }, 1200); addEventListener("online", rec); }
   }
 
   // ---------- wire up ----------
@@ -7760,12 +8318,44 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       setTimeout(() => { try { $("pinIn").focus(); } catch (e) {} }, 300); };
     setTimeout(go, 500);
   })();
+  // enlaces de los correos de Supabase: contraseña nueva, correo confirmado o enlace vencido
+  (function correo() {
+    if (!/[#&](access_token|error_code)=/.test(location.hash)) return;
+    const h = new URLSearchParams(location.hash.slice(1)), tk = h.get("access_token") || "", tipo = h.get("type") || "", mal = h.get("error_code");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}   // el token no se queda en la barra ni en el historial
+    const go = () => { if (!store) return setTimeout(go, 300);
+      if (mal) { toast("Ese enlace venció o ya se usó. Pide uno nuevo."); return; }
+      if (tipo === "recovery") return claveSheet(tk);
+      // nunca se inicia sesión sola desde un enlace: así nadie te hace entrar en una cuenta ajena
+      if (!getSb()) { syncSheet(); const m = $("codeMsg"); if (m) m.textContent = "Correo confirmado. Ahora entra con tu contraseña."; } };
+    setTimeout(go, 500);
+  })();
+  function claveSheet(tk) {
+    clearTimeout(sheetT); $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Contraseña nueva";
+    $("sheetBody").innerHTML = `<div class="sb-form"><input class="ed-in" id="cvA" type="password" autocomplete="new-password" placeholder="Contraseña nueva (mínimo 8)" aria-label="Contraseña nueva"><input class="ed-in" id="cvB" type="password" autocomplete="new-password" placeholder="Repítela" aria-label="Repite la contraseña"><div class="opts row"><button class="opt primary" type="button" id="cvOk">Guardar contraseña</button></div></div><p class="sheet-note" id="codeMsg" aria-live="polite"></p>`;
+    $("cvOk").onclick = async () => {
+      const a = $("cvA").value, msg = $("codeMsg"), b = $("cvOk");
+      if (a.length < 8) { msg.textContent = "Usa al menos 8 caracteres."; return; }
+      if (a !== $("cvB").value) { msg.textContent = "Las dos contraseñas no son iguales."; return; }
+      b.disabled = true; msg.textContent = "Guardando…";
+      try {
+        let r; try { r = await fetch(SB_URL + "/auth/v1/user", { method: "PUT", headers: { apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ password: a }) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
+        const j = await r.json().catch(() => null); if (!r.ok) throw sbErr(r.status, j);
+        if (getSb()) { closeSheet(); return toast("Contraseña cambiada"); }
+        syncSheet(); if ($("sbMail")) $("sbMail").value = (j && j.email) || ""; if ($("codeMsg")) $("codeMsg").textContent = "Listo, contraseña cambiada. Entra con ella.";
+      } catch (e) { msg.textContent = e.code === "same_password" ? "Elige una contraseña distinta a la anterior." : e.status === 401 || e.status === 403 ? "El enlace venció. Pide uno nuevo desde «Olvidé mi contraseña»." : sbWhy(e); b.disabled = false; }
+    };
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
   // home-screen shortcuts (long-press the CAJA icon): ./?a=gasto · voucher · varias · movs
   (function shortcut() {
-    const a = (location.search.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;
+    const q0 = location.search, a = (q0.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
     const go = () => { if (!store) return setTimeout(go, 300); 
       if (a === "movs" || a === "inicio") return setVista(a, true);
+      if (a === "demo") return verEjemplo();
+      if (a === "plan") return cuentaSheet(/[?&]pago=/.test(q0) ? "Estamos confirmando tu pago con el banco. Tu plan se activa cuando llegue la confirmación." : "");
       if (["gasto", "ingreso", "voucher", "varias", "resumenwa"].includes(a)) runAction(a); };
     setTimeout(go, 400);
   })();
@@ -8228,6 +8818,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- v30: Inicio, Movimientos, botón Registrar, presupuesto y deshacer ----------
+  ICONS.cuenta = '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.500a7 7 0 0 1 14 0"/>';
   ICONS.avisos = '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15z"/><path d="M10 21h4"/>';
   ICONS.home = '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>';
   ICONS.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>';
@@ -8292,6 +8883,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function syncLine() {
     const s = $("sync"), local = s.classList.contains("local"), err = s.classList.contains("err");
     if (local) return `<div class="h-sync warn wide"><i></i><span>Guardado solo en este equipo</span><button class="h-link" type="button" data-action="sincronizar">Respaldar</button></div>`;
+    if (err && /^Plan/.test(s.textContent)) return `<div class="h-sync warn wide"><i></i><span>${esc(syncInfo.err || "Tu plan no está activo.")}</span><button class="h-link" type="button" data-action="cuenta">Ver mi plan</button></div>`;
     if (err) return `<div class="h-sync warn wide"><i></i><span>Sin conexión: lo nuevo se guarda aquí y se sube al volver el internet.</span></div>`;
     const t = syncInfo.last;
     if (!t) return `<div class="h-sync wide"><i></i><span>Conectando con la nube…</span></div>`;
@@ -8554,7 +9146,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function renderHome() {
     const el = $("home");
     if (!cuentas.length) {
-      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-action="nuevacuenta">Empezar de cero</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button></div>` + ($("sync").classList.contains("local") ? "" : syncLine());
+      el.innerHTML = `<div class="h-card wide mv-empty"><span class="big-e">👋</span><b>Bienvenido a CAJA</b><p class="h-sub">Crea tu primera cuenta (Yape, BCP, Efectivo…) y empieza a registrar.</p><button class="opt primary" type="button" data-pasos="crear">Crear mi primera cuenta</button>${!getSb() && !window.claude && conDueno().length ? `<p class="h-sub" id="hayAparte">La sesión está cerrada. Los datos de esa cuenta siguen guardados aparte en este equipo: entra con ella, con internet, para verlos.</p>` : ""}<button class="opt" type="button" data-pasos="ver">Ver con datos de ejemplo</button><button class="opt" type="button" data-action="sincronizar">Ya tengo cuenta: traer mis datos</button><a class="linkish" href="conoce.html">Qué hace CAJA</a></div>` + soloLectura() + ($("sync").classList.contains("local") ? "" : syncLine());
       return;
     }
     const now = new Date();
@@ -8571,7 +9163,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!$("hResto")) el.innerHTML = `<div id="hTar"></div><div id="hResto"></div>`;
     mazo($("hTar")); totLinea($("hTar"));
     const av = porVer && acc(porVer) ? `<button class="avi" type="button" data-chat="${esc(porVer)}">${svgI("chat", 1.5)}<span>Tienes un aviso en ${esc(accName(porVer))}</span>${FLE}</button>` : "";
-    $("hResto").innerHTML = `<div class="hr-a"><div class="pan">${puedesHtml()}${quick}</div>${avisaHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
+    $("hResto").innerHTML = `<div class="hr-a">${soloLectura()}${ejemploHtml()}${pasosHtml()}<div class="pan">${puedesHtml()}${quick}</div>${avisaHtml()}${mesHtml()}${av}${protectHtml()}${avisosHtml()}${fij}</div><div class="hr-b"><div class="pan">${ult}</div></div>${syncLine()}`;
   }
   // ---- Vouchers: todas tus fotos de pagos en un solo lugar ----
   const vou = { cta: "", n: 24 };
@@ -8603,6 +9195,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="mesc-t"><div><span><i class="in"></i>Entró</span><b class="mn">${esc(fmt(ing))}</b></div><div><span><i></i>Salió</span><b class="mn">${esc(fmt(gas))}</b></div></div>
       ${tot > 0 ? `<div class="mesc-l" aria-hidden="true"><i class="in" style="flex:${ing.toFixed(2)}"></i><i style="flex:${gas.toFixed(2)}"></i></div>` : ""}
       <div class="mesc-d" role="img" aria-label="Gasto de los últimos 7 días">${dias.map((x, i) => `<div class="${i === 6 ? "hoy" : ""}"><span><i style="height:${x.v ? Math.max(8, x.v / mx * 100).toFixed(1) : 0}%"></i></span><small>${i === 6 ? "Hoy" : "DLMMJVS"[x.d.getDay()]}</small></div>`).join("")}</div>
+      ${ing > 0 ? `<p class="mesc-p">${ing >= gas ? "De lo que entró te queda" : "Salió más de lo que entró:"} <b class="mn">${esc(fmt(Math.abs(ing - gas)))}</b></p>` : ""}
       <p class="mesc-p">Gastaste <b class="mn">${esc(fmt(sem))}</b> en 7 días</p></section>`;
   }
   const FLE = '<svg class="fle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
@@ -8808,7 +9401,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const m = movs.find((x) => x.id === id); if (!m) return;
     await store.remove(id); buzz(20);
     toast(`Movimiento eliminado${m.foto ? " (con su voucher)" : ""}`, async () => {
-      const doc = { ...m }; delete doc.id; await store.add(doc); buzz(10);
+      await store.add({ ...m }); buzz(10);
     }, async () => { await releaseFijo(m).catch(() => {}); if (m.foto) await dropFoto(m.foto).catch(() => {}); });
   }
   // ---- toast (with optional undo) ----

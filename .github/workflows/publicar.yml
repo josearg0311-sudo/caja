@@ -15,10 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Si falla, no se publica nada y sigue en línea la versión anterior
+      - name: Comprobar la política de seguridad
+        run: node pruebas/csp.js --revisa
       - name: Dejarlo en la rama gh-pages
         run: |
           mkdir sitio
-          git ls-files | grep -v '^\.github/' | xargs -I{} cp --parents {} sitio/
+          git ls-files | grep -vE '^(\.github|docs|pruebas|saas-core)/' | xargs -I{} cp --parents {} sitio/
           touch sitio/.nojekyll
           cd sitio
           git init -q -b gh-pages
