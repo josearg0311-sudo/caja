@@ -5524,7 +5524,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"));
     const lib = window.pdfjsLib; if (!lib) throw new Error("no pude abrir el PDF");
     lib.GlobalWorkerOptions.workerSrc = absUrl("lib/pdf/pdf.worker.min.js");
-    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;      // CVE-2024-4367: un PDF preparado no puede ejecutar código
     const page = await doc.getPage(1);
     const tc = await page.getTextContent();
     // rebuild lines from the PDF's own text (exact, no OCR needed)
@@ -6653,6 +6653,38 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- backup: download everything / restore from a file ----------
+  // revisa un respaldo completo antes de tocar nada: { docs, n, fotos, avisos } o lanza con el motivo
+  function revisaRespaldo(txt) {
+    const mal = (t) => { throw Object.assign(new Error(t), { propio: true }); }, num = (x) => typeof x === "number" && Number.isFinite(x), obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+    let j; txt = txt.replace(/^\uFEFF/, "").trim(); if (!txt) mal("El archivo está vacío.");
+    try { j = JSON.parse(txt); } catch (e) { mal(/^\{\s*"app"\s*:\s*"CAJA"/.test(txt) ? "El respaldo está dañado o incompleto: no se puede leer entero." : "Ese archivo no es un respaldo de CAJA."); }
+    if (!obj(j) || j.app !== "CAJA") mal("Ese archivo no es un respaldo de CAJA."); if (!obj(j.docs)) mal("El respaldo está dañado: no trae datos.");
+    if (j.version != null && j.version !== 1) mal("El respaldo es de una versión de CAJA que esta no conoce. Actualiza CAJA e inténtalo otra vez.");
+    const malos = [], docs = {}, avisos = [], ctas = new Map(); let n = 0, otros = 0;
+    const ts = (v) => num(v.ts) && v.ts >= 0 && v.ts < 4102444800000, id = (x) => typeof x === "string" && !!x, lista = (v, k, ok) => v[k] == null || (Array.isArray(v[k]) && v[k].every((x) => obj(x) && id(x.id) && ok(x)) && new Set(v[k].map((x) => x.id)).size === v[k].length);
+    for (const [k, v] of Object.entries(j.docs)) {
+      let ok = obj(v);
+      if (ok && k === "tc") ok = num(v.valor) && v.valor > 0;
+      else if (ok && k === "libros") ok = Array.isArray(v.lista) && v.lista.every((x) => obj(x) && id(x.id));
+      else if (ok && /^ajustes(-[\w-]+)?$/.test(k)) {
+        ok = lista(v, "cuentas", (c) => c.inicial == null || num(c.inicial)) && lista(v, "metas", (x) => num(x.objetivo)) && lista(v, "fijos", (x) => num(x.monto)) && lista(v, "deudas", (x) => num(x.monto)) && (v.limites == null || (obj(v.limites) && Object.values(v.limites).every(num))) && (v.presupuesto == null || num(v.presupuesto)) && (v.inicial == null || num(v.inicial));
+        if (ok) { ctas.set(k === "ajustes" ? "principal" : k.slice(8), new Set((v.cuentas || []).map((c) => c.id))); otros += ["cuentas", "metas", "fijos", "deudas"].reduce((s, x) => s + (v[x] || []).length, 0) + (v.presupuesto > 0) + Object.keys(v.limites || {}).length + (v.inicial != null); }
+      } else if (ok && /^m[\w-]+$/.test(k)) { ok = v.kind === "mov" && ["in", "out", "tr"].includes(v.tipo) && num(v.monto) && v.monto >= 0 && ts(v) && (v.tipo === "tr" ? id(v.desde) && id(v.hacia) && (v.montoDest == null || num(v.montoDest)) : v.cuenta == null || id(v.cuenta)) && (v.libro == null || id(v.libro)); n++; }
+      else if (ok && /^n[\w-]+$/.test(k)) { ok = v.kind === "nota" && ts(v) && (v.fotos == null || Array.isArray(v.fotos)) && (v.libro == null || id(v.libro)); otros++; }
+      else if (ok && /^x[\w-]+$/.test(k) && v.kind === "fotobin") continue;      // índice de fotos: se arma solo
+      else ok = false;
+      if (ok) docs[k] = v; else malos.push(k);
+    }
+    if (malos.length) mal(`El respaldo está dañado: ${malos.length} ${malos.length === 1 ? "dato no es válido" : "datos no son válidos"} (${malos.slice(0, 3).map((x) => x.slice(0, 30)).join(", ")}${malos.length > 3 ? "…" : ""}).`);
+    if (!n && !otros) mal("El respaldo está vacío: no tiene cuentas ni movimientos.");
+    const ls = new Set(["principal", ...((docs.libros || {}).lista || []).map((x) => x.id)]), ms = Object.values(docs).filter((v) => v.kind === "mov"), de = (v) => v.libro || "principal";
+    if (ms.some((v) => !ls.has(de(v)))) mal("El respaldo está dañado: tiene movimientos de un recuento que no aparece en el archivo.");
+    const sin = ms.filter((v) => { const c = ctas.get(de(v)) || new Set(); return (v.tipo === "tr" ? [v.desde, v.hacia] : [v.cuenta || "general"]).some((x) => x !== "general" && !c.has(x)); }).length;
+    if (sin) avisos.push(`${sin} ${sin === 1 ? "movimiento es" : "movimientos son"} de cuentas que no están en el respaldo y no ${sin === 1 ? "contará" : "contarán"} en los saldos.`);
+    const fs = obj(j.fotos) ? Object.entries(j.fotos) : [], fotos = Object.fromEntries(fs.filter(([k, v]) => /^[\w-]{1,80}$/.test(k) && obj(v) && typeof v.full === "string" && /^data:image\//.test(v.full))), nf = Object.keys(fotos).length;
+    if (fs.length > nf) avisos.push(`${fs.length - nf} ${fs.length - nf === 1 ? "foto está dañada y no se restaurará" : "fotos están dañadas y no se restaurarán"}.`);
+    const f = new Date(j.fecha); return { docs, n, nf, fotos: nf ? fotos : null, avisos, fecha: j.fecha && !isNaN(f) ? "del " + f.toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }) : "sin fecha" };
+  }
   const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
   // every voucher/album photo the data points to, as data: URLs (full + thumb), so a backup brings the photos too
   async function backupFotos(docs) {
@@ -6742,32 +6774,35 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       try { await store.replaceAll(pr.docs); localStorage.setItem("caja-pre-restore", "null"); closeSheet(); say("Listo, volviste a tus datos de antes de restaurar."); }
       catch (e) { $("bkMsg").textContent = "No se pudo volver atrás (" + ((e && e.message) || "error") + ")."; }
     };
-    let pendingDocs = null;
     const bkLoad = async (f) => {
-      try {
-        const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim());   // any file type: Android often labels .json as unknown
-        if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
-        pendingDocs = j.docs; const pf = j.fotos && typeof j.fotos === "object" ? j.fotos : null;
-        const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length, nf = pf ? Object.keys(pf).length : 0;
-        $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos${nf ? ` y ${nf} fotos` : ""}. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
-        $("bkGo").onclick = async () => {
-          $("bkGo").textContent = "Restaurando…";
-          try {
-            try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: localDocs() })); } catch (e) {}
-            await store.replaceAll(pendingDocs);
-            const got = pf ? await restoreFotos(pf).catch(() => 0) : 0;
-            if (got) { fotoUrls.clear(); fotoMiss.clear(); render(); }
-            closeSheet(); say((got ? `Restauré tu respaldo y ${got} foto${got === 1 ? "" : "s"} de vouchers. ✅` : "Restauré tu respaldo. ✅") + "\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
-          } catch (e) { $("bkGo").textContent = "Reemplazar mis datos con este respaldo"; $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
-        };
-      } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
+      let R; $("bkMsg").textContent = "Revisando el archivo…";
+      try { R = revisaRespaldo(await f.text()); }      // any file type: Android often labels .json as unknown
+      catch (e) { $("bkMsg").innerHTML = `<b>No se restauró nada.</b> ${esc(e.propio ? e.message : "No pude leer el archivo.")} Tus datos siguen como estaban.`; return; }
+      const nf = R.nf, hoy = localDocs(), nh = Object.values(hoy).filter((v) => v && v.kind === "mov").length;
+      $("bkMsg").innerHTML = `Respaldo ${esc(R.fecha)} con ${R.n} movimientos${nf ? ` y ${nf} fotos` : ""}. Ahora tienes ${nh}.${R.avisos.map((x) => `<br><b>Ojo:</b> ${esc(x)}`).join("")} <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
+      $("bkGo").onclick = async () => {
+        const b = $("bkGo"); if (b.disabled) return; b.disabled = true; b.textContent = "Restaurando…";
+        const ses = getSb(), local = localStorage.getItem("caja-v5"), antes = localDocs(), previa = localStorage.getItem("caja-pre-restore");
+        try {
+          await store.permiso();
+          // primero la copia de ahora: sin ella no se reemplaza nada
+          if (!same(Object.keys(antes).sort(), Object.keys(R.docs).sort()) || !igual(antes, R.docs)) try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: antes })); } catch (e) { throw new Error("no hay espacio para guardar antes una copia de tus datos"); }
+          await store.replaceAll(R.docs);
+          if (!ses && !window.claude) { const t = localStorage.getItem("caja-v5") || ""; if (!Object.keys(R.docs).filter((k) => /^m/.test(k)).every((k) => t.includes(JSON.stringify(k)))) { if (local != null) localStorage.setItem("caja-v5", local); await store.replaceAll(antes); throw new Error("no hay espacio en este equipo"); } }
+          if (!ses && !window.claude) try { localStorage.setItem("caja-restaurado", JSON.stringify(Object.keys(R.docs).filter((k) => /^m/.test(k)))); } catch (e) {}
+          const got = R.fotos ? await restoreFotos(R.fotos).catch(() => 0) : 0;
+          if (got) { fotoUrls.clear(); fotoMiss.clear(); render(); }
+          closeSheet(); say((got ? `Restauré tu respaldo y ${got} foto${got === 1 ? "" : "s"} de vouchers. ✅` : "Restauré tu respaldo. ✅") + "\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
+        } catch (e) { try { previa == null ? localStorage.removeItem("caja-pre-restore") : localStorage.setItem("caja-pre-restore", previa); } catch (er) {} b.disabled = false; b.textContent = "Reemplazar mis datos con este respaldo"; if (e.code !== "licencia") $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
+      };
     };
     $("bkFile").onchange = () => { const f = $("bkFile").files[0]; if (f) bkLoad(f); };
     if (preFile) bkLoad(preFile);
   }
   // a CAJA backup (.json) dropped on the window, attached with the clip or picked anywhere: go straight to Restaurar
   const maybeBackup = (f) => f && (/json|text\/plain|octet-stream/i.test(f.type || "") || /\.(json|txt)$/i.test(f.name || "") || !f.type) && f.size < 30e6 && !/^image\/|pdf/i.test(f.type || "");
-  async function isBackup(f) { try { const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim()); return !!(j && j.app === "CAJA" && j.docs); } catch (e) { return false; } }
+  // también uno dañado: así se explica el error en vez de leerlo como una lista de gastos
+  async function isBackup(f) { try { const t = (await f.text()).replace(/^\uFEFF/, "").trim(); if (/^\{\s*"app"\s*:\s*"CAJA"/.test(t)) return true; const j = JSON.parse(t); return !!(j && j.app === "CAJA" && j.docs); } catch (e) { return false; } }
   async function tryBackup(fs) {
     for (const f of [...fs]) if (maybeBackup(f) && await isBackup(f)) { closeSheet(); backupSheet(f); return true; }
     // a WhatsApp chat export or any .txt list → several movements at once
@@ -6873,7 +6908,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     chatLimit = 50; sel = id; try { localStorage.setItem("caja-sel", id); } catch (e) {} render(); }
   // short label on narrow phones so the header never fights with its buttons
   const syncShort = (kind, text) => kind === "local" ? (/sincronizar/.test(text) ? "Sincronizar" : "Este equipo") : /Guardando/.test(text) ? "Guardando…" : /Sin internet|Sin conexión/.test(text) ? "Sin conexión" : /permiso/.test(text) ? "Revisar llave" : kind === "on" ? "Sincronizado" : text;
-  function setSync(kind, text) { const s = $("sync"); s.className = "sync " + kind; s.textContent = text; s.dataset.short = syncShort(kind, text); s.title = text; }
+  function setSync(kind, text) {
+    if (text === "Sincronizado") try { const x = getSb(); if (x && localStorage.getItem(apartado(x.uid))) { text = "Revisar cambios"; kind = "err"; } } catch (e) {}      // "err": en el celular la etiqueta solo se ve si hay algo que atender
+    const s = $("sync"); s.className = "sync " + kind; s.textContent = text; s.dataset.short = syncShort(kind, text); s.title = text; }
   function setLibro(id) {
     syncActive(); activo = id; loadActive(); sel = "all"; chatLimit = 50; ephemeral = []; pendingText = null; flow = null;
     try { localStorage.setItem("caja-libro", id); } catch (e) {}
@@ -7221,7 +7258,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (ls && ls.length) libros = ls;
         data = d; loadActive(); persist(); render();
       },
-      async sumar(docs) { return this.replaceAll(juntar(localDocs(), docs)); },
+      async permiso() {},
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
@@ -7440,11 +7477,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         while (pending.length) {
           const ops = pending.slice();
           const s = await latest();                       // read first, so changes from other devices are kept
-          const next = conOps(s.docs, ops);
+          // tres versiones por cambio (la que se vio, la de este equipo y la de la cuenta): lo que choca no se sube, se aparta y se pregunta
+          const R = cfg.sb ? recupera(s.docs, { sync: { bin: cfg.bin, docs, pending: ops } }, {}, true) : { docs: conOps(s.docs, ops), dudas: [] }, next = R.docs;
           const w = rid();
           if (cfg.sb) {
             // the database refuses a save based on an old copy: then read again and apply our changes on top
-            if (!(await sbPut(s, { app: SB_APP, w, docs: next }))) { const c = await latest(); docs = c.docs; version = c.v; wtag = c.w; continue; }
+            if (!same(next, s.docs) && !(await sbPut(s, { app: SB_APP, w, docs: next }))) { const c = await latest(); docs = c.docs; version = c.v; wtag = c.w; continue; }
           } else {
             await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "CAJA", v: s.v + 1, w, docs: next });
             // check our write is the one that stayed; if another device wrote over it, apply our changes again on top
@@ -7452,14 +7490,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
             const chk = await latest();
             if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
           }
-          docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
+          if (R.dudas.length) guardaDudas(cfg.bin.slice(3), R.resto.sync);      // queda apartado antes de salir de la cola; si no cabe, sigue en la cola
+          const igualN = cfg.sb && same(next, s.docs);
+          docs = next; version = igualN ? s.v : s.v + 1; wtag = igualN ? s.w : w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
+          if (R.dudas.length) setTimeout(() => { const a = document.activeElement; if ($("sheet").hidden && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) recuperaAparte(); else toast("Otro equipo cambió lo mismo. Toca «Revisar cambios» arriba para elegir."); }, 0);
         }
       } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 402 ? "Plan inactivo · guardado en este equipo" : e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); if (e.status === 402) render(); setTimeout(flush, /solicitudes/.test(w) || e.status === 402 ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
       finally { flushing = false; }
     }
     // several changes in a row (a voucher + its photo, an edit) go up together: fewer requests to JSONBin
     let flushT = 0;
-    const queue = (op) => { pending.push(op); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); clearTimeout(flushT); flushT = setTimeout(flush, 1200); return Promise.resolve(); };
+    const queue = (...ops) => { pending.push(...ops); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); clearTimeout(flushT); flushT = setTimeout(flush, 1200); return Promise.resolve(); };
     syncInfo.now = () => (pending.length ? flush() : pull());
     syncInfo.ids = () => new Set(pending.map((o) => o.id));
     window.addEventListener("online", () => { if (pending.length) flush(); else pull(); });
@@ -7469,8 +7510,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return {
       collection: () => ({
         onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
-        doc: (id) => ({ set: (v) => { const cur = view()[id]; return queue({ id, v: JSON.parse(JSON.stringify(v)), base: cur ? JSON.parse(JSON.stringify(cur)) : null }); }, delete: () => queue({ id, del: true }) }),
+        doc: (id) => ({ set: (v) => { const cur = view()[id]; return queue({ id, v: JSON.parse(JSON.stringify(v)), base: cur ? JSON.parse(JSON.stringify(cur)) : null }); }, delete: () => queue({ id, del: true, base: view()[id] || null }) }),
       }),
+      // varios cambios de una vez: o quedan todos en la cola de este equipo, o ninguno
+      lote: (ops) => { if (!ops.length) return Promise.resolve(); const v = view(), q = ops.filter((o) => (o.del ? v[o.id] : !igual(v[o.id], o.v))).map((o) => JSON.parse(JSON.stringify({ ...o, base: v[o.id] || null }))); if (!q.length) return Promise.resolve(); try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending: [...pending, ...q] })); } catch (e) { cache(); throw new Error("no hay espacio en este equipo"); } return queue(...q); },
     };
   }
   // current local data as the documents the synced store keeps
@@ -7506,8 +7549,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
         <p class="sheet-note">Al cerrar sesión la pantalla queda vacía y tus datos se guardan aparte en este equipo, <b>sin cifrar</b>, hasta que vuelvas a entrar. Para entrar necesitas internet.</p>
         ${sinCuentaHtml()}${aparteN(leeAparte(ses.uid)) ? `<p class="sheet-note">Hay <b>${plural(aparteN(leeAparte(ses.uid)), "cambio")}</b> de antes sin recuperar, guardados en este equipo. <button type="button" class="linkish" style="min-height:44px" id="sbRev">Revisar</button></p>` : ""}${ilegibles(ses.uid) ? `<p class="sheet-note">Este equipo guarda una copia de cambios anteriores que no se puede leer. No se borró.</p>` : ""}
+        ${juntaHtml(ses.uid)}
         <p class="sheet-note" id="codeMsg"></p>`;
-      paintFc(); if ($("sbRev")) $("sbRev").onclick = () => recuperaAparte({}, true);
+      paintFc(); juntaOn(ses.uid); if ($("sbRev")) $("sbRev").onclick = () => recuperaAparte({}, true);
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
       sinCuentaOn(ses.email || "");
       // al salir: lo de esta cuenta se guarda aparte (con lo que falta subir) y la pantalla queda vacía
@@ -7533,7 +7577,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus cuentas en la nube y tenlas iguales en el celular y la laptop. Entra con tu correo y una contraseña; en cada equipo se hace una sola vez.</p>
       ${jcfg ? `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Ahora usas JSONBin. Al entrar, <b>todo lo de este equipo pasa a Supabase</b> (se junta con lo que ya tengas ahí; no se borra nada).</p>` : ""}
       ${conDueno().length ? `<p class="sheet-note" id="sbAp">Este equipo guarda aparte los datos de <b>${conDueno().map((r) => esc(tapado(r.email) || "otra cuenta")).join(", ")}</b>, sin cifrar. Vuelven cuando entre con su correo; con otro correo no se ven ni se mezclan.</p>` : ""}
-      ${sinCuentaHtml()}
+      ${sinCuentaHtml()}${juntaHtml("local")}
       <p class="sheet-note"><b>Para entrar necesitas internet.</b></p>
       <div id="sbDe" hidden></div>
       <div class="sb-form"><input class="ed-in" id="sbMail" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" aria-label="Correo">
@@ -7543,11 +7587,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <p class="sheet-note">Es la misma cuenta de FOCO, CrediCero y Modo Bestia: usa el mismo correo y contraseña. Tu contraseña no se guarda en este equipo.</p>
       <p class="sheet-note"><button type="button" class="linkish" id="jbView">${jcfg ? "Ver mi conexión JSONBin" : "Usar JSONBin (antiguo)"}</button></p>`;
     $("jbView").onclick = () => { window.__jbView = true; syncSheet(); };
-    sinCuentaOn("");
+    sinCuentaOn(""); juntaOn("local");
     // en este equipo hay cosas anotadas sin cuenta: nada se asigna hasta que la persona elige
     const deQuien = (res, email) => new Promise((ok) => {
-      const d = $("sbDe"), f = b.querySelector(".sb-form"); f.hidden = true; d.hidden = false; $("codeMsg").textContent = "";
-      d.innerHTML = `<h4 class="sheet-h4" id="sbDeT" tabindex="-1">¿De quién son estos datos?</h4><p class="sheet-note" style="font-size:14px;color:var(--ink)">En este equipo hay <b>${esc(res)}</b> que no pertenecen a ninguna cuenta.</p>
+      const d = $("sbDe"), f = b.querySelector(".sb-form"), L = cuentas.map((c) => c.nombre), ctas = L.slice(0, 4).join(", ") + (L.length > 4 ? "…" : ""); f.hidden = true; d.hidden = false; $("codeMsg").textContent = "";
+      d.innerHTML = `<h4 class="sheet-h4" id="sbDeT" tabindex="-1">¿De quién son estos datos?</h4><p class="sheet-note" style="font-size:14px;color:var(--ink)">En este equipo hay <b>${esc(res)}</b> que no pertenecen a ninguna cuenta${ctas ? ` (${esc(ctas)})` : ""}.</p>
+        <p class="sheet-note"><b>Antes de juntarlos:</b> pasan a la cuenta ${esc(email)} y se ven en todos sus equipos. Si dudas, guárdalos aparte. Lo que parezca repetido o ya eliminado te lo pregunto después, y podrás deshacerlo en Sincronizar.</p>
         <div class="opts"><button class="opt" type="button" id="sbMios">Son míos: juntarlos con ${esc(email)}</button><button class="opt" type="button" id="sbAparte">No son míos o no sé: guardarlos aparte</button><button class="opt" type="button" id="sbNada">Cancelar y no entrar</button></div>
         <p class="sheet-note">Si los guardas aparte no se borran: puedes recuperarlos aquí, en Sincronizar. Si los juntas, pasan a esa cuenta.</p>`;
       const fin = (x) => { d.hidden = true; d.innerHTML = ""; f.hidden = false; ok(x); };
@@ -7615,7 +7660,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)), igual = (a, b) => canon(a) === canon(b);
   const ILEGIBLE = (uid) => "caja-v5-ilegible-" + uid, ilegibles = (uid) => Object.keys(localStorage).filter((k) => k.startsWith(ILEGIBLE(uid))).length;
   function guardaIlegible(uid) { const x = localStorage.getItem(apartado(uid)); if (!x || x === "null") return; localStorage.setItem(ILEGIBLE(uid) + "-" + Date.now(), x); localStorage.removeItem(apartado(uid)); }
-  const aparteUsa = (foto) => aparteIds().some((id) => (localStorage.getItem(apartado(id)) || "").includes(JSON.stringify(foto)));
+  const aparteUsa = (foto) => Object.keys(localStorage).some((k) => /^caja-(v5-de|juntado)-/.test(k) && (localStorage.getItem(k) || "").includes(JSON.stringify(foto)));
   const aparteN = (r) => (r ? partesDe(r).reduce((n, p) => n + (p.sync ? new Set(p.sync.pending.map((o) => o.id)).size : 1), 0) : 0);
   const esReg = (v) => !!v && (v.kind === "mov" || v.kind === "nota"), DIA = 864e5;
   // solo lo necesario para recuperar `ops` más tarde: sus copias de entonces y qué movimientos cercanos ya existían
@@ -7623,11 +7668,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const ids = new Set(ops.map((o) => o.id)), hs = ops.flatMap((o) => [o.v, s.docs[o.id]]).filter((v) => v && v.ts).map((v) => v.ts);
     return { bin: s.bin, docs: Object.fromEntries(Object.entries(s.docs).filter(([id]) => ids.has(id))), pending: ops, vistos: [...new Set([...(s.vistos || []), ...Object.entries(s.docs).filter(([, v]) => v && v.ts && hs.some((h) => Math.abs(h - v.ts) <= DIA)).map(([id]) => id)])] };
   }
-  const GRUPO = { tipo: "dinero", monto: "dinero", montoDest: "dinero", orig: "dinero", cuenta: "dinero", desde: "dinero", hacia: "dinero", foto: "foto", fotos: "foto", ed: "" };
-  const cambios = (a, b) => new Set([...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== "ed" && !igual(a[k], b[k])).map((k) => GRUPO[k] || "resto"));
-  // → { docs, dudas, resto }. `elige`: { clave de la duda: "equipo" | "cuenta" | "ambos" }. `resto` es lo que sigue apartado
-  function recupera(docs, r, elige = {}) {
-    let next = { ...docs }; const dudas = [], partes = partesDe(r), quedan = partes.map(() => []);
+  const GRUPO = { tipo: "dinero", monto: "dinero", montoDest: "dinero", orig: "dinero", cuenta: "dinero", desde: "dinero", hacia: "dinero", foto: "foto", fotos: "foto" };
+  const cambios = (a, b) => new Set([...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== "ed" && !igual(a[k], b[k])).map((k) => GRUPO[k] || k));
+  // el mismo gasto aunque la cuenta se haya creado dos veces con el mismo nombre
+  const nomCtas = (docs) => { const o = {}; for (const [id, v] of Object.entries(docs)) if (/^ajustes/.test(id)) for (const c of (v && v.cuentas) || []) if (c && c.id) o[c.id] = norm(String(c.nombre || "")) + (c.moneda || ""); return o; };
+  const mismoGasto = (a, b, N) => a.tipo === b.tipo && a.monto === b.monto && norm(a.desc || "") === norm(b.desc || "") && (a.libro || "") === (b.libro || "") && ["cuenta", "desde", "hacia"].every((k) => (N[a[k]] || a[k] || "") === (N[b[k]] || b[k] || "")) && Math.abs(a.ts - b.ts) < DIA;
+  // → { docs, dudas, resto }. `vivo`: cambios de la sesión abierta (un gasto igual anotado en otro equipo no se pregunta). `elige`: { clave de la duda: "equipo" | "cuenta" | "ambos" }. `resto` es lo que sigue apartado
+  function recupera(docs, r, elige = {}, vivo) {
+    let next = { ...docs }; const N = vivo ? {} : nomCtas(docs), dudas = [], partes = partesDe(r), quedan = partes.map(() => []);
     for (const p of partes) next = p.sync ? conOps(next, p.sync.pending.filter((o) => !esReg(o.v || p.sync.docs[o.id]) && !/^[mn]\d/.test(o.id))) : juntar(next, sinEjemplo(docsDe(p)));
     for (let i = partes.length - 1; i >= 0; i--) {                 // de lo más nuevo a lo más viejo: lo viejo nunca pisa lo nuevo
       const s = partes[i].sync; if (!s) continue;
@@ -7637,21 +7685,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const fin = ops[ops.length - 1], mio = fin.del ? undefined : fin.v, base = ("base" in ops[0] ? ops[0].base : s.docs[id]) || undefined, hay = next[id];
         const pon = (v) => { if (v) next[id] = v; else delete next[id]; };
         if (igual(hay, mio)) continue;
+        // un cambio propio anterior que sí llegó, aunque la respuesta se perdiera, no es un choque
+        if (!fin.junta && ops.some((o) => igual(hay, o.del ? undefined : o.v))) { pon(mio); continue; }
         let otro = null, rep = false;
         if (mio && !hay && mio.kind === "mov") {
           // la versión anterior, al editar, borraba el movimiento y creaba otro a la misma hora; y quien no vio el suyo pudo anotarlo otra vez
-          if (base) otro = nuevos((v) => Math.abs(v.ts - base.ts) < 1000 && (v.libro || "") === (base.libro || "")); 
-          else rep = !!(otro = nuevos((v) => same(QUE(v), QUE(mio)) && Math.abs(v.ts - mio.ts) < DIA && (v.libro || "") === (mio.libro || "")));
+          if (base || fin.junta === "viejo") otro = nuevos((v) => Math.abs(v.ts - (base || mio).ts) < 1000 && (v.libro || "") === ((base || mio).libro || ""));
+          else if (!vivo) rep = !!(otro = nuevos((v) => mismoGasto(v, mio, N)));
         }
-        if (!rep && igual(hay, base)) { pon(mio); continue; }
+        if (!rep && !fin.junta && igual(hay, base)) { pon(mio); continue; }
         if (mio && hay) {
-          const a = base ? cambios(base, mio) : null, b = base ? cambios(base, hay) : null, ed = Math.max(mio.ed || 0, hay.ed || 0);
-          if (base && ![...a].some((g) => b.has(g))) { const v = { ...hay }; for (const k of new Set([...Object.keys(base), ...Object.keys(mio)])) if (k !== "ed" && !igual(base[k], mio[k])) { if (mio[k] === undefined) delete v[k]; else v[k] = mio[k]; } if (ed) v.ed = ed; pon(v); continue; }
-          if (mio.ed && hay.ed) { if (mio.ed > hay.ed) pon(mio); continue; }
-          if (!base && same(QUE(mio), QUE(hay))) { if (mio.foto && !hay.foto) pon({ ...hay, foto: mio.foto }); continue; }
+          const c = cambios(mio, hay), a = base ? cambios(base, mio) : null, b = base ? cambios(base, hay) : null, ed = Math.max(mio.ed || 0, hay.ed || 0);
+          if (base && ![...a].some((g) => b.has(g) && c.has(g))) { const v = { ...hay }; for (const k of new Set([...Object.keys(base), ...Object.keys(mio)])) if (k !== "ed" && !igual(base[k], mio[k])) { if (mio[k] === undefined) delete v[k]; else v[k] = mio[k]; } if (ed) v.ed = ed; pon(v); continue; }
+          if (!base && [...c].every((g) => g === "foto" && !(mio.foto && hay.foto))) { if (mio.foto && !hay.foto) pon({ ...hay, foto: mio.foto }); continue; }
         }
         const clave = canon([id, mio || 0, hay || 0, otro || 0]), e = elige[clave];
-        if (!e) { dudas.push({ clave, id, mio, hay: hay || (otro && otro[1]), rep }); quedan[i].push(...ops); continue; }
+        if (!e) { dudas.push({ clave, id, mio, hay: hay || (otro && otro[1]), rep, suelto: !!fin.junta && !hay && !otro }); quedan[i].push(...ops); continue; }
         if (e === "ambos" || (e === "equipo" && !rep)) { pon(mio); if (e === "equipo" && otro) delete next[otro[0]]; }
         else if (otro && mio.foto && !otro[1].foto) next[otro[0]] = { ...otro[1], foto: mio.foto };
       }
@@ -7671,6 +7720,86 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     for (const o of s.pending) { const b = s.docs[o.id]; if (b && b.kind === "mov" && !(o.id in mine) && igual(nube[o.id], b) && Object.entries(out).some(([id, v]) => v.kind === "mov" && !(id in s.docs) && Math.abs(v.ts - b.ts) < 1000)) delete nube[o.id]; }
     return { mine: out, docs: nube };
   }
+  // cambios que chocaron con la sesión abierta: se suman a lo apartado de esta persona
+  function guardaDudas(uid, sync) {
+    const r = leeAparte(uid); if (!r) guardaIlegible(uid);
+    const ya = r ? partesDe(r) : [], ops = sync.pending.filter((o) => !ya.some((p) => p.sync && p.sync.pending.some((x) => same(x, o)))); if (!ops.length) return;
+    localStorage.setItem(apartado(uid), JSON.stringify({ email: (getSb() || {}).email || "", cuando: Date.now(), sync: { ...sync, pending: ops }, ...(ya.length ? { previos: ya } : {}) }));
+  }
+  // lo que entra a `docs` al juntar `mine`, y lo que hay que preguntar antes: lo que parece repetido, lo que se editó en los dos lados
+  // y, si `mine` es una copia vieja de esta misma cuenta, lo que ya no está en ella (pudo eliminarse o corregirse en otro equipo)
+  const RESTAURADO = "caja-restaurado";      // qué vino de un respaldo restaurado sin sesión: puede traer cosas que ya se eliminaron en la cuenta
+  function prepara(docs, mine) {
+    let deResp = new Set(); try { deResp = new Set(JSON.parse(localStorage.getItem(RESTAURADO) || "[]")); } catch (e) {}
+    const N = { ...nomCtas(mine), ...nomCtas(docs) }, cs = new Set(Object.entries(docs).flatMap(([id, v]) => (/^ajustes/.test(id) ? ((v && v.cuentas) || []).map((c) => c.id) : []))), esM = (v) => v && v.kind === "mov";
+    const copia = Object.entries(mine).some(([id, v]) => (esM(v) ? id in docs : /^ajustes/.test(id) && (v.cuentas || []).some((c) => c && cs.has(c.id)))), libres = Object.entries(docs).filter(([id, v]) => esM(v) && !(id in mine)), usados = new Set(), ops = [], va = {};
+    for (const [id, v] of Object.entries(mine)) {
+      if (!esM(v)) { va[id] = v; continue; }
+      if (docs[id]) { if (v.ed && esM(docs[id]) && cambios(v, docs[id]).size) ops.push({ id, v, base: null, junta: "editado" }); else va[id] = v; continue; }
+      const g = libres.find(([k, x]) => !usados.has(k) && mismoGasto(x, v, N)); if (g) { usados.add(g[0]); ops.push({ id, v, base: null, junta: "igual" }); continue; }
+      if (copia && (/^m\d+$/.test(id) || deResp.has(id))) { ops.push({ id, v, base: null, junta: "viejo" }); continue; }
+      va[id] = v;
+    }
+    return { docs: juntar(docs, va), ops };
+  }
+  // ---------- deshacer lo último que se juntó ----------
+  // Se guarda antes de juntar: los datos originales y, de cada cosa que cambia, cómo estaba y cómo quedó
+  const JUNTADO = (uid) => "caja-juntado-" + uid, juntados = (uid) => { try { const x = JSON.parse(localStorage.getItem(JUNTADO(uid)) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
+  const ponJuntados = (uid, L) => (L.length ? localStorage.setItem(JUNTADO(uid), JSON.stringify(L)) : localStorage.removeItem(JUNTADO(uid)));
+  function anotaJunta(uid, mine, antes, despues, ops) {      // lanza si no hay espacio: entonces no se junta nada
+    const ids = Object.keys(despues).filter((id) => !igual(antes[id], despues[id])), reg = { id: azar(), cuando: Date.now(), mine, antes: {}, despues: {}, avisar: true, dudas: ops.map((o) => o.id) };
+    for (const id of ids) { reg.antes[id] = antes[id] || null; reg.despues[id] = despues[id]; }
+    for (const o of ops) { reg.antes[o.id] = antes[o.id] || null; reg.despues[o.id] = o.v; }
+    if (!Object.keys(reg.despues).length) return null;
+    ponJuntados(uid, [...juntados(uid), reg]); return reg.id;
+  }
+  const quitaJunta = (uid, id) => { if (id) ponJuntados(uid, juntados(uid).filter((x) => x.id !== id)); };
+  function sinJunta(docs, reg) {
+    const next = { ...docs }; let quedan = 0; const ctas = (v) => [v.cuenta, v.desde, v.hacia];
+    for (const [id, d] of Object.entries(reg.despues)) {
+      if (/^(ajustes|libros)/.test(id) || !(id in next)) continue;
+      if (igual(next[id], d)) { if (reg.antes[id]) next[id] = reg.antes[id]; else delete next[id]; } else if (!igual(next[id], reg.antes[id])) quedan++;      // se cambió después de juntar: no se toca
+    }
+    const usa = new Set(Object.values(next).filter((v) => v && v.kind === "mov").flatMap(ctas)), libros = new Set(Object.values(next).filter(esReg).map((v) => v.libro).filter(Boolean));
+    for (const [id, d] of Object.entries(reg.despues)) {
+      if (!/^(ajustes|libros)/.test(id) || !next[id]) continue;
+      const a = reg.antes[id] || Object.fromEntries(Object.entries(d).map(([k, x]) => [k, Array.isArray(x) ? [] : k === "limites" ? {} : undefined])), v = merge3(d, a, next[id]);
+      // una cuenta o un recuento que ya tiene movimientos propios no se quita
+      for (const [k, s] of [["cuentas", usa], ["lista", libros]]) if (Array.isArray(v[k])) for (const c of next[id][k] || []) if (s.has(c.id) && !v[k].some((x) => x.id === c.id)) v[k] = [...v[k], c];
+      if (!reg.antes[id] && !Object.values(v).some((x) => (Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : x))) delete next[id]; else next[id] = v;
+    }
+    return { docs: next, quedan };
+  }
+  async function deshazJunta(uid) {
+    const reg = juntados(uid).at(-1), msg = (x) => { if ($("codeMsg")) $("codeMsg").textContent = x; }; if (!reg) return;
+    if (!confirm(`¿Deshacer? Se quita de ${uid === "local" ? "este equipo" : "tu cuenta"} lo que juntaste (${resumenDocs(reg.mine) || "sin movimientos"}) y vuelve a quedar guardado aparte en este equipo. Lo que cambiaste después de juntarlo no se toca.`)) return;
+    const k = apartado("sin-" + Date.now().toString(36)); let quedan = 0;
+    try {
+      await store.permiso();
+      localStorage.setItem(k, JSON.stringify({ docs: reg.mine, cuando: Date.now() }));      // primero los originales, a salvo
+      if (uid === "local") { const R = sinJunta(localDocs(), reg); quedan = R.quedan; await store.replaceAll(R.docs); }
+      else {
+        if (syncInfo.pend) await syncInfo.now(); if (syncInfo.pend) throw new Error("pendientes");
+        let ok = false; for (let i = 0; i < 5 && !ok; i++) { const s = await sbLatest(), R = sinJunta(s.docs, reg), yo = getSb(); if (!yo || yo.uid !== uid) throw new Error("sesión"); quedan = R.quedan; ok = same(R.docs, s.docs) || await sbPut(s, { app: SB_APP, w: rid(), docs: R.docs }); } if (!ok) throw new Error("ocupado");
+        // lo que se dejó por revisar de esa misma vez tampoco se pregunta más
+        const r = leeAparte(uid); if (r) { const ps = partesDe(r).map((p) => (p.sync ? { ...p, sync: { ...p.sync, pending: p.sync.pending.filter((o) => !(o.junta && igual(reg.mine[o.id], o.v))) } } : p)).filter((p) => !p.sync || p.sync.pending.length), u = ps.pop(); if (u) localStorage.setItem(apartado(uid), JSON.stringify({ email: r.email, cuando: r.cuando, ...u, ...(ps.length ? { previos: ps } : {}) })); else localStorage.removeItem(apartado(uid)); }
+      }
+      quitaJunta(uid, reg.id); if (uid !== "local" && syncInfo.now) await syncInfo.now();
+      // las fotos siguen en este equipo; de la cuenta se quitan las que ya nadie usa
+      if (uid !== "local") for (const v of Object.values(reg.mine)) for (const f of [v && v.foto, ...((v && v.fotos) || [])]) if (typeof f === "string" && f && !fotoUsers(f)) fcDrop(f);
+      closeSheet(); toast(quedan ? `Deshecho. ${plural(quedan, "dato")} que cambiaste después ${quedan === 1 ? "se quedó" : "se quedaron"}.` : "Deshecho: volvió a quedar guardado aparte");
+    } catch (e) { if (juntados(uid).some((x) => x.id === reg.id)) localStorage.removeItem(k); if (e.code !== "licencia") msg("No pude deshacerlo ahora. No cambié nada: inténtalo otra vez con internet."); }
+  }
+  const juntaHtml = (uid) => { const x = juntados(uid).at(-1); return x ? `<p class="sheet-note" id="juntaNota">El ${esc(new Date(x.cuando).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))} juntaste <b>${esc(resumenDocs(x.mine) || "datos sin movimientos")}</b>. Este equipo guarda los originales, sin cifrar, hasta que confirmes. <button type="button" class="linkish" style="min-height:44px" id="juntaNo">Deshacer</button> · <button type="button" class="linkish" style="min-height:44px" id="juntaSi">Está bien, quitar la copia</button></p>` : ""; };
+  function juntaOn(uid) {
+    if ($("juntaNo")) $("juntaNo").onclick = async () => { $("juntaNo").disabled = true; await deshazJunta(uid); if ($("juntaNo")) $("juntaNo").disabled = false; };
+    if ($("juntaSi")) $("juntaSi").onclick = () => { if (!confirm("¿Quitar la copia de los originales? Ya no podrás deshacerlo.")) return; quitaJunta(uid, juntados(uid).at(-1).id); syncSheet(); };
+  }
+  // una vez, después de juntar
+  function avisaJunta(uid) {
+    const L = juntados(uid), x = L.at(-1); if (!x || !x.avisar) return; delete x.avisar; try { ponJuntados(uid, L); } catch (e) {}
+    const n = Object.entries(x.despues).filter(([id, v]) => v && v.kind === "mov" && !x.antes[id] && !(x.dudas || []).includes(id)).length; toast(`Junté ${n ? plural(n, "movimiento") : "tus datos"}. Puedes deshacerlo en Menú → Sincronizar.`);
+  }
   // con la sesión abierta: recupera lo apartado de esta misma persona y pregunta solo por lo que choca
   let recupT = false;
   async function recuperaAparte(elige, avisa) {
@@ -7687,7 +7816,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (!same(R.docs, s.docs) && !(await sbPut(s, { app: SB_APP, w: rid(), docs: R.docs }))) continue;
         if (R.resto) localStorage.setItem(k, JSON.stringify(R.resto)); else localStorage.removeItem(k);      // solo después de quedar en la cuenta
         const n = aparteN(r) - aparteN(R.resto);
-        if (syncInfo.now) await syncInfo.now(); fcScan().catch(() => {});
+        setSync("on", "Sincronizado"); if (syncInfo.now) await syncInfo.now(); fcScan().catch(() => {});
         if (R.dudas.length) { if (avisa || $("sheet").hidden) revisaSheet(R.dudas); else toast("Hay cambios anteriores por revisar: entra a Sincronizar."); }
         else { if (avisa) closeSheet(); if (n) toast(`Recuperé ${plural(n, "cambio")} que ${n === 1 ? "estaba guardado" : "estaban guardados"} aparte`); }
         return;
@@ -7699,12 +7828,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function revisaSheet(dudas) {
     clearTimeout(sheetT); $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Revisa estos cambios";
     const di = (v) => (!v ? "ya no está" : v.kind === "nota" ? `nota «${esc(String(v.texto || "").slice(0, 60) || "con fotos")}»` : `${esc(v.tipo === "tr" ? `Transferencia de ${accName(v.desde)} a ${accName(v.hacia)}` : v.desc || v.cat || "Movimiento")}, ${v.tipo === "out" ? "−" : ""}${esc(fmt(v.monto, accCur(v.cuenta || v.desde)))}${v.tipo === "tr" ? "" : ` en ${esc(accName(v.cuenta))}`} (${esc(new Date(v.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))})${v.foto ? ", con foto" : ""}`);
-    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Este equipo guardaba cambios sin subir que no coinciden con tu cuenta. No toqué ${dudas.length === 1 ? "este movimiento" : "estos movimientos"}: elige qué conservar.</p>
-      ${dudas.map((d, i) => `<div data-duda="${i}"><p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En este equipo:</b> ${d.mio ? di(d.mio) : "lo eliminaste"}.<br><b>En tu cuenta:</b> ${di(d.hay)}.${d.rep ? "<br>Parece el mismo movimiento anotado dos veces." : ""}</p>
-        <div class="opts">${d.rep ? `<button class="opt" type="button" data-el="cuenta">Es el mismo: dejar uno</button><button class="opt" type="button" data-el="ambos">Son dos distintos: conservar ambos</button>` : `<button class="opt" type="button" data-el="equipo">${d.mio ? "Conservar lo de este equipo" : "Eliminarlo también de mi cuenta"}</button><button class="opt" type="button" data-el="cuenta">Conservar lo de mi cuenta</button>`}</div></div>`).join("")}
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">En este equipo hay cambios que no coinciden con tu cuenta. No toqué ${dudas.length === 1 ? "este movimiento" : "estos movimientos"}: elige qué conservar.</p>
+      ${dudas.filter((d) => d.suelto).length > 1 ? `<div class="opts"><button class="opt" type="button" data-todos="equipo">Agregar los ${dudas.filter((d) => d.suelto).length} que no están</button><button class="opt" type="button" data-todos="cuenta">No agregar ninguno de esos</button></div>` : ""}
+      ${dudas.map((d, i) => `<div data-duda="${i}"><p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En este equipo:</b> ${d.mio ? di(d.mio) : "lo eliminaste"}.<br><b>En tu cuenta:</b> ${d.suelto ? "no está. Puede ser nuevo, o uno que ya eliminaste" : di(d.hay)}.${d.rep ? "<br>Parece el mismo movimiento anotado dos veces." : ""}</p>
+        <div class="opts">${d.rep ? `<button class="opt" type="button" data-el="cuenta">Es el mismo: dejar uno</button><button class="opt" type="button" data-el="ambos">Son dos distintos: conservar ambos</button>` : `<button class="opt" type="button" data-el="equipo">${d.suelto ? "Agregarlo a mi cuenta" : d.mio ? "Conservar lo de este equipo" : "Eliminarlo también de mi cuenta"}</button><button class="opt" type="button" data-el="cuenta">${d.suelto ? "No agregarlo" : "Conservar lo de mi cuenta"}</button>`}</div></div>`).join("")}
       <p class="sheet-note" id="codeMsg" aria-live="polite"></p><div class="opts"><button class="opt" type="button" id="dudaNo">Decidir después</button></div>
       <p class="sheet-note">Si lo decides después, sigue guardado en este equipo. Lo encuentras en Menú → Sincronizar.</p>`;
-    $("sheetBody").querySelectorAll("[data-el]").forEach((x) => { x.onclick = async () => { const bs = [...$("sheetBody").querySelectorAll("[data-el]")]; bs.forEach((y) => { y.disabled = true; }); await recuperaAparte({ [dudas[x.closest("[data-duda]").dataset.duda].clave]: x.dataset.el }, true); bs.forEach((y) => { y.disabled = false; }); }; });
+    const elige = async (o) => { const bs = [...$("sheetBody").querySelectorAll("[data-el],[data-todos]")]; bs.forEach((y) => { y.disabled = true; }); await recuperaAparte(o, true); bs.forEach((y) => { y.disabled = false; }); };
+    $("sheetBody").querySelectorAll("[data-el]").forEach((x) => { x.onclick = () => elige({ [dudas[x.closest("[data-duda]").dataset.duda].clave]: x.dataset.el }); });
+    $("sheetBody").querySelectorAll("[data-todos]").forEach((x) => { x.onclick = () => elige(Object.fromEntries(dudas.filter((d) => d.suelto).map((d) => [d.clave, x.dataset.todos]))); });
     $("dudaNo").onclick = closeSheet;
     $("sheet").hidden = false; $("scrim").hidden = false; requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
@@ -7725,15 +7857,28 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function sinCuentaOn(email) {
     $("sheetBody").querySelectorAll("[data-sinc]").forEach((x) => { x.onclick = async () => {
       const id = x.dataset.sinc, r = sinCuenta().find((y) => y.id === id); if (!r) return syncSheet();
-      if (!confirm(email ? `¿Juntar ${resumenDocs(r.docs)} con la cuenta ${email}? Hazlo solo si son tuyos.` : `¿Volver a mostrar ${resumenDocs(r.docs)} en este equipo? Seguirán sin cuenta.`)) return;
+      if (!confirm(email ? `¿Juntar ${resumenDocs(r.docs)} con la cuenta ${email}?\n\nHazlo solo si son tuyos: pasan a esa cuenta y se ven en todos sus equipos. Lo que parezca repetido o ya eliminado te lo pregunto antes. Podrás deshacerlo aquí, en Sincronizar.` : `¿Volver a mostrar ${resumenDocs(r.docs)} en este equipo? Seguirán sin cuenta.`)) return;
       x.disabled = true;
+      const ses = getSb(), uid = ses ? ses.uid : "local"; let reg = null, dudas = 0;
       try {
-        await store.sumar(r.docs);
-        // la copia aparte solo se quita cuando se comprueba que todo quedó guardado en su nuevo lugar
-        const t = localStorage.getItem(getSb() ? "caja-sync-cache" : "caja-v5") || "";
-        if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => t.includes(JSON.stringify(k)))) throw new Error("no quedó todo");
-        localStorage.removeItem(apartado(id)); try { traeSueltos(id); } catch (e) {} closeSheet(); toast("Listo, datos recuperados");
-      } catch (e) { x.disabled = false; if (e.code !== "licencia" && $("codeMsg")) $("codeMsg").textContent = "No pude recuperarlos todos. Siguen guardados aparte."; }
+        await store.permiso();
+        if (ses) {
+          if (syncInfo.pend) await syncInfo.now(); if (syncInfo.pend) throw new Error("pendientes");
+          let ok = false; for (let i = 0; i < 5 && !ok; i++) {
+            const s = await sbLatest(), J = prepara(s.docs, r.docs), yo = getSb(); if (!yo || yo.uid !== uid) throw new Error("sesión");
+            quitaJunta(uid, reg); reg = anotaJunta(uid, r.docs, s.docs, J.docs, J.ops); dudas = J.ops.length;
+            ok = same(J.docs, s.docs) || await sbPut(s, { app: SB_APP, w: rid(), docs: J.docs });
+            if (ok && dudas) guardaDudas(uid, { bin: "sb:" + uid, docs: {}, pending: J.ops, vistos: Object.keys(r.docs) });
+          } if (!ok) throw new Error("ocupado");
+          const chk = (await sbLatest()).docs, fuera = new Set(((leeAparte(uid) || {}).sync || { pending: [] }).pending.map((o) => o.id));
+          if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => k in chk || fuera.has(k))) throw new Error("no quedó todo");
+        } else {
+          const d0 = localDocs(), d1 = juntar(d0, r.docs); reg = anotaJunta(uid, r.docs, d0, d1, []); await store.replaceAll(d1);
+          // la copia aparte solo se quita cuando se comprueba que todo quedó guardado en su nuevo lugar
+          const t = localStorage.getItem("caja-v5") || ""; if (!Object.keys(r.docs).filter((k) => /^[mn]/.test(k)).every((k) => t.includes(JSON.stringify(k)))) throw new Error("no quedó todo");
+        }
+        localStorage.removeItem(apartado(id)); try { traeSueltos(id); } catch (e) {} closeSheet(); if (ses) await syncInfo.now(); avisaJunta(uid); if (dudas) recuperaAparte({}, true);
+      } catch (e) { x.disabled = false; if (e.message !== "no quedó todo") try { quitaJunta(uid, reg); } catch (er) {} if (e.code !== "licencia" && $("codeMsg")) $("codeMsg").textContent = "No pude recuperarlos todos. Siguen guardados aparte."; }
     }; });
   }
   // un respaldo en formato local (caja-v5) → los documentos que guarda la nube
@@ -7793,13 +7938,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const locales = nuestros(), mine = que === "mios" && locales ? locales : {}, sinId = que === "aparte" && locales ? "sin-" + Date.now().toString(36) : "";
     if (locales && !keepHere("caja-v5-antes-supabase")) throw mal("No pude guardar una copia en este equipo antes de entrar. Libera espacio e inténtalo otra vez.");
     if (sinId) try { localStorage.setItem(apartado(sinId), JSON.stringify({ docs: locales, cuando: Date.now() })); } catch (e) { throw mal("No hay espacio para guardar esos datos aparte. No entraste y nada cambió."); }
-    const mio = leeAparte(uid); let resto = null;
+    const mio = leeAparte(uid); let resto = null, reg = null, dudas = [];
     sbProv = {}; sbKeep(j);
     const entro = () => {
       const ses = sbProv; sbProv = null; setSb(ses); if (!getSb()) throw mal("Este equipo no dejó guardar la sesión. Libera espacio e inténtalo otra vez.");
-      localStorage.setItem("caja-v5", VACIO); if (!mio) try { guardaIlegible(uid); } catch (e) {} else if (resto) try { localStorage.setItem(apartado(uid), JSON.stringify(resto)); } catch (e) {} else localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO);
+      localStorage.setItem("caja-v5", VACIO); if (!mio) try { guardaIlegible(uid); } catch (e) {} else if (resto) try { localStorage.setItem(apartado(uid), JSON.stringify(resto)); } catch (e) {} else localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO); localStorage.removeItem(JUNTADO("local"));
       try {
         if (sinId) guardaSueltos(sinId); traeSueltos(uid);
+        if (dudas.length) try { guardaDudas(uid, { bin: "sb:" + uid, docs: {}, pending: dudas, vistos: Object.keys(mine) }); } catch (e) {}      // si no cabe, los originales siguen en la copia para deshacer
         const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
       } catch (e) {}
       return true;
@@ -7808,7 +7954,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       say("Trayendo tus datos…");
       for (let i = 0; i < 5; i++) {
         const s = await sbLatest();
-        const L = soloNuevo(mine, mio, s.docs); let next = juntar(L.docs, L.mine);
+        const L = soloNuevo(mine, mio, s.docs), J = prepara(L.docs, L.mine); let next = J.docs; dudas = J.ops;
+        quitaJunta(uid, reg); reg = que === "mios" ? anotaJunta(uid, mine, s.docs, next, dudas) : null;      // sin esta copia no se junta
         if (mio) { const R = recupera(next, mio); next = R.docs; resto = R.resto; }      // lo que choca queda apartado y se pregunta al entrar
         if (same(next, s.docs)) return entro();
         let subio = false;
@@ -7822,7 +7969,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (subio) { try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} return entro(); }
       }
       throw mal("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
-    } catch (e) { sbProv = null; setSb(null); if (sinId) localStorage.removeItem(apartado(sinId)); throw e; }
+    } catch (e) { sbProv = null; setSb(null); try { quitaJunta(uid, reg); } catch (er) {} if (sinId) localStorage.removeItem(apartado(sinId)); throw e; }
   }
   function syncSheet() {
     clearTimeout(sheetT); $("plus").classList.remove("on");
@@ -8072,10 +8219,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async save(p) { apply({ cuentas, metas, limites, fijos, presupuesto, deudas, ...p }); render(); await col.doc(ajId(activo)).set(ajDoc({ cuentas, metas, limites, fijos, presupuesto, deudas })); },
       async replaceAll(docs) {
         const now = localDocs();
+        if (db.lote) return db.lote([...Object.keys(now).filter((id) => !(id in docs)).map((id) => ({ id, del: true })), ...Object.entries(docs).filter(([id, v]) => /^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+|n[\w-]+)$/.test(id) && v && typeof v === "object").map(([id, v]) => ({ id, v }))]);
         for (const id of Object.keys(now)) if (!(id in docs)) await col.doc(id).delete();
         for (const [id, v] of Object.entries(docs)) if (/^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+|n[\w-]+)$/.test(id) && v && typeof v === "object") await col.doc(id).set(v);
       },
-      async sumar(docs) { const now = localDocs(); for (const [id, v] of Object.entries(juntar(now, docs))) if (!same(now[id], v)) await col.doc(id).set(v); },
+      async permiso() {},
       async saveTc(t) { tc = t; render(); await col.doc("tc").set(t); },
       async saveLibros(l) { libros = l; render(); await col.doc("libros").set({ lista: l }); },
       async deleteLibro(id) {
@@ -8092,7 +8240,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async removeNota(id) { await col.doc(id).delete(); },
     };
     store = conLicencia(store);
-    if (sbs) { const rec = () => { const x = getSb(); if (x && (localStorage.getItem(apartado(x.uid)) || ilegibles(x.uid))) recuperaAparte(); }; setTimeout(rec, 600); addEventListener("online", rec); }
+    if (sbs) { const rec = () => { const x = getSb(); if (x && (localStorage.getItem(apartado(x.uid)) || ilegibles(x.uid))) recuperaAparte(); }; setTimeout(rec, 600); setTimeout(() => { const x = getSb(); if (x) avisaJunta(x.uid); }, 1200); addEventListener("online", rec); }
   }
 
   // ---------- wire up ----------
