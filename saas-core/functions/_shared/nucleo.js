@@ -17,7 +17,7 @@ export function servicio(dep) {
   const producto = (x) => { if (!PRODUCTOS.includes(x)) throw new Falla(400, "Producto desconocido"); return x; };
   const aplicarSus = (s) => dep.rpc("saas_aplicar_suscripcion", { p_proveedor: P.nombre, p_id: s.id, p_ref: s.ref, p_estado: s.estado, p_importe: s.importe, p_moneda: s.moneda, p_proxima: s.proxima });
   const aplicarPago = (y, sus) => dep.rpc("saas_aplicar_pago", { p_proveedor: P.nombre, p_id: y.id, p_suscripcion: sus, p_estado: y.estado, p_importe: y.importe, p_moneda: y.moneda, p_pagado: y.pagado, p_actualizado: y.actualizado });
-  const ERR = { P0403: [403, "Tu cuenta está suspendida."], P0404: [404, "Ese plan ya no está disponible."], P0409: [409, "Ya tienes un plan activo."], P0425: [409, "Ya hay una compra en curso. Espera unos segundos."], P0429: [429, "Demasiados intentos. Prueba en una hora."], P0430: [403, "Solo el propietario puede hacer esto."] };
+  const ERR = { P0403: [403, "Tu cuenta está suspendida."], P0404: [404, "Ese plan ya no está disponible."], P0409: [409, "Ya tienes un plan activo."], P0412: [409, "El cliente cambió los datos mientras los revisabas. No se guardó tu decisión. Actualiza la solicitud y revísala otra vez."], P0425: [409, "Ya hay una compra en curso. Espera unos segundos."], P0429: [429, "Demasiados intentos. Prueba en una hora."], P0430: [403, "Solo el propietario puede hacer esto."] };
 
   async function licencia(u, prod) {
     const l = (await dep.rpc("saas_licencia", { p_iss: u.iss, p_sub: u.sub, p_producto: prod })) || { estado: "incomplete", acceso: "lectura" };

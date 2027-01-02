@@ -39,12 +39,14 @@ window.CajaPropietario = {
       try { d = await admin(); pinta(); }
       catch (e) { if (vivo()) { caja.innerHTML = `<p class="sheet-note" role="status">${esc(e.message || "No se pudo abrir el panel.")}</p>`; } }
     }
+    // "d" es lo que está pintado: al decidir se envía la versión vista, y el servidor la rechaza si el cliente cambió algo después
     async function toca(ev) {
       const t = ev.target.closest("[data-v], [data-h]"); if (!t) return;
-      if (t.dataset.v) { vista = t.dataset.v; edita = null; pinta(); return trae(); }   // cada vista se abre con datos frescos
+      if (t.dataset.h === "actualiza") { t.disabled = true; nota = "Solicitud actualizada. Revísala otra vez."; return trae(); }
+      if (t.dataset.v) { vista = t.dataset.v; edita = null; caja.innerHTML = `<p class="sheet-note" role="status">Cargando…</p>`; return trae(); }   // se pinta una sola vez, con datos frescos: lo que se ve es lo que se decide, y nada borra lo escrito
       const h = t.dataset.h, id = t.dataset.id, monto = (x) => x.replace(",", ".");
       if (h === "edita" || h === "nada") { edita = h === "edita" ? id : null; pinta(); if ($("me-t")) $("me-t").focus(); return; }
-      const s = [...d.revision, ...d.historial].find((x) => x.id === id), x = { id, operacion: s && s.operacion, motivo: val("mo-" + id) }; let pide, hecho;
+      const s = [...d.revision, ...d.historial].find((x) => x.id === id), x = { id, ...(s && { version: s.version, operacion: s.operacion, fecha: s.fecha_pago, metodo: s.metodo }), motivo: val("mo-" + id) }; let pide, hecho;
       if (h === "aprobar") { if (!val("im-" + id)) return dice("Escribe el importe que entró en tu cuenta."); if (!confirm(`¿Aprobar el pago de ${s.correo || s.codigo}? Operación ${s.operacion}, ${plata(s)}. Se activará su plan ${s.periodo}.`)) return; pide = ["decidir", { ...x, accion: h, importe: monto(val("im-" + id)), motivo: null }]; hecho = "Pago aprobado. El plan ya está activo."; }
       else if (h === "rechazar" || h === "anular") { if (!x.motivo) return dice("Escribe el motivo. El cliente lo verá."); if (!confirm(h === "anular" ? "¿Anular este pago? El cliente perderá ese periodo." : "¿Rechazar este pago?")) return; pide = ["decidir", { ...x, accion: h }]; hecho = h === "anular" ? "Pago anulado." : "Pago rechazado."; }
       else if (h === "plan") { pide = ["plan", { periodo: id, moneda: val("mn-" + id), importe: monto(val("pr-" + id)) }]; hecho = "Precio guardado."; }
@@ -53,7 +55,9 @@ window.CajaPropietario = {
       else if (h === "metodo") { pide = ["metodo", { id: edita === "nuevo" ? null : edita, tipo: val("me-t"), titular: val("me-n"), numero: val("me-c"), banco: val("me-b"), cci: val("me-i"), moneda: val("me-m") }]; hecho = "Medio de pago guardado."; }
       else if (h === "gracia") { pide = ["gracia", { dias: val("gr") }]; hecho = "Días de gracia guardados."; }
       t.disabled = true;
-      try { await admin(...pide); edita = null; nota = hecho; await trae(); } catch (e) { dice(e.message || "No se pudo completar."); $("poMsg") && $("poMsg").scrollIntoView({ block: "nearest" }); } finally { t.disabled = false; }
+      try { await admin(...pide); edita = null; nota = hecho; await trae(); } catch (e) { dice(e.message || "No se pudo completar.");
+        if (e.status === 409 && $("poMsg")) { $("poMsg").insertAdjacentHTML("beforeend", '<span class="opts" style="margin-top:10px"><button class="opt" type="button" data-h="actualiza">Actualizar solicitud</button></span>'); caja.querySelectorAll(`[data-id="${CSS.escape(id || "")}"]`).forEach((z) => (z.hidden = true)); }
+        $("poMsg") && $("poMsg").scrollIntoView({ block: "nearest" }); } finally { t.disabled = false; }
     }
     return trae();
   },

@@ -43,6 +43,7 @@ El estado de la licencia se calcula de los periodos aprobados: `active`, `cancel
 ## Seguridad
 - **Quién aprueba:** la función comprueba la sesión y la base vuelve a comprobar que sea el propietario. Ver el botón o abrir `propietario.js` no da permiso. El propietario solo se nombra desde el editor SQL.
 - **Aprobar exige** que el pago esté registrado, que el importe recibido sea exacto, que los datos no hayan cambiado mientras se miraban y que la operación no se haya usado en otro pago aprobado del mismo medio y fecha. Si el número se repite, el panel avisa.
+- **Concurrencia:** cada solicitud tiene una versión que sube con cualquier cambio. El panel envía la versión, la operación, la fecha y el medio que mostraba; la base los compara con la fila bloqueada. Si el cliente cambió algo, aunque sea solo la fecha o el medio, responde 409, no guarda nada y pide actualizar. Vale para aprobar, rechazar y anular. Dos aprobaciones a la vez se atienden en fila: la segunda encuentra la solicitud resuelta, y la base no admite dos periodos de la misma solicitud.
 - **Licencia:** el servidor la firma (ES256) en cada consulta, con vencimiento. La llave privada nunca sale del backend.
 - **Separación:** cada consulta del cliente se filtra por su cuenta (emisor e id, nunca por correo). No cambia `caja_datos` ni sus reglas.
 - **Tarjetas:** los campos rechazan números que parecen de tarjeta. No se piden claves ni códigos. La cuenta bancaria del propietario es solo para recibir, y la ve quien tiene una solicitud abierta.

@@ -20,10 +20,13 @@ create table saas.payment_requests (
   correo text,                                                                   -- solo para que el propietario lo reconozca; nunca enlaza cuentas
   estado text not null default 'pendiente' check (estado in ('pendiente','en_revision','aprobado','rechazado','desistido','anulado')),
   metodo_id uuid references saas.payment_methods, operacion text, fecha_pago date, reportado timestamptz, motivo text, decidido timestamptz, creado timestamptz not null default now(),
+  version int not null default 1,                                                -- sube sola con cada cambio; el propietario decide sobre la versión que vio
   check (estado not in ('en_revision','aprobado','anulado') or (metodo_id is not null and operacion is not null and fecha_pago is not null)));
 create unique index solicitud_abierta_unica on saas.payment_requests (account_id, product_key) where estado in ('pendiente','en_revision');
 create index on saas.payment_requests (product_key, estado, creado);
 create index on saas.payment_requests (operacion);
+create function saas.sube_version() returns trigger language plpgsql set search_path = '' as $$ begin new.version := old.version + 1; return new; end $$;
+create trigger sube_version before update on saas.payment_requests for each row execute function saas.sube_version();
 
 -- Un periodo por pago aprobado. "ancla" + "meses" evita que un plan del día 31 pierda días en cada renovación.
 create table saas.license_periods (
@@ -127,7 +130,7 @@ create function public.saas_mis_pagos(p_iss text, p_sub text, p_producto text) r
 create function public.saas_admin_ver(p_iss text, p_sub text, p_producto text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
   perform saas.exige_propietario(p_iss, p_sub, p_producto);
-  return (with s as (select r.id, r.codigo, r.correo, r.periodo, r.moneda, r.importe, r.estado, r.operacion, r.fecha_pago, r.reportado, r.motivo, r.decidido, r.creado, m.tipo, m.banco, l.hasta,
+  return (with s as (select r.id, r.codigo, r.correo, r.periodo, r.moneda, r.importe, r.estado, r.operacion, r.fecha_pago, r.reportado, r.motivo, r.decidido, r.creado, r.version, r.metodo_id as metodo, m.tipo, m.banco, l.hasta,
       r.operacion is not null and exists (select 1 from saas.payment_requests o where o.id <> r.id and o.operacion = r.operacion and o.estado in ('en_revision','aprobado','anulado')) as repetida,
       l.solicitud_id is not null and l.anulado is null and not exists (select 1 from saas.license_periods z where z.account_id = l.account_id and z.product_key = l.product_key and z.anulado is null and z.hasta > l.hasta) as anulable
     from saas.payment_requests r left join saas.payment_methods m on m.id = r.metodo_id left join saas.license_periods l on l.solicitud_id = r.id where r.product_key = p_producto)
@@ -177,18 +180,22 @@ declare quien text := saas.exige_propietario(p_iss, p_sub, p_producto); v int; b
   update saas.products set gracia_dias = p_dias where key = p_producto;
   insert into saas.audit_log (actor, accion, product_key, detalle) values (quien, 'gracia_cambiada', p_producto, v || ' → ' || p_dias || ' días'); end $$;
 
--- ÚNICO lugar donde nace un acceso pagado a mano. p_operacion es la que el propietario tenía en pantalla y p_importe lo que vio entrar en su cuenta.
-create function public.saas_admin_decidir(p_iss text, p_sub text, p_producto text, p_solicitud uuid, p_accion text, p_operacion text, p_importe numeric, p_motivo text) returns void language plpgsql security definer set search_path = '' as $$
+-- ÚNICO lugar donde nace un acceso pagado a mano. p_importe es lo que el propietario vio entrar en su cuenta.
+-- p_version, p_operacion, p_fecha y p_metodo son lo que tenía en pantalla. Se comparan con la fila ya bloqueada: si el cliente cambió algo, no se decide nada.
+-- Dos decisiones a la vez se ponen en fila (for update) y la segunda encuentra la solicitud resuelta; además, solicitud_id es clave primaria de license_periods.
+create function public.saas_admin_decidir(p_iss text, p_sub text, p_producto text, p_solicitud uuid, p_accion text, p_version int, p_operacion text, p_fecha date, p_metodo uuid, p_importe numeric, p_motivo text) returns void language plpgsql security definer set search_path = '' as $$
 declare quien text := saas.exige_propietario(p_iss, p_sub, p_producto); s saas.payment_requests; u saas.license_periods; n int; d timestamptz; begin
   perform 1 from saas.accounts where id = (select account_id from saas.payment_requests where id = p_solicitud and product_key = p_producto) for update;   -- una decisión a la vez por cuenta
   select * into s from saas.payment_requests where id = p_solicitud and product_key = p_producto for update;
   if not found then perform saas.regla('No encontramos esa solicitud.'); end if;
+  if p_accion is null or p_accion not in ('aprobar','rechazar','anular') then perform saas.regla('Acción desconocida.'); end if;
+  if (p_accion = 'anular' and s.estado = 'aprobado' or p_accion <> 'anular' and s.estado in ('pendiente','en_revision'))   -- si ya se resolvió, se dice eso más abajo
+    and (p_version, p_operacion, p_fecha, p_metodo) is distinct from (s.version, s.operacion, s.fecha_pago, s.metodo_id) then raise exception 'la solicitud cambió' using errcode = 'P0412'; end if;
   if p_accion in ('rechazar','anular') and (coalesce(p_motivo, '') = '' or saas.parece_tarjeta(p_motivo)) then perform saas.regla('Escribe el motivo, sin números de tarjeta. El cliente lo verá.'); end if;
   select * into u from saas.license_periods where account_id = s.account_id and product_key = p_producto and anulado is null order by hasta desc limit 1;
 
   if p_accion = 'aprobar' then
     if s.estado = 'pendiente' then perform saas.regla('El cliente todavía no registró su pago.'); elsif s.estado <> 'en_revision' then perform saas.regla('Esta solicitud ya se resolvió.'); end if;
-    if p_operacion is distinct from s.operacion then perform saas.regla('El cliente corrigió los datos. Actualiza la pantalla y revisa otra vez.'); end if;
     if p_importe is distinct from s.importe then perform saas.regla('El importe recibido no coincide con el del plan. No se activó nada.'); end if;
     perform pg_advisory_xact_lock(hashtextextended('op|' || p_producto || '|' || s.operacion, 0));
     if exists (select 1 from saas.payment_requests r join saas.payment_methods m on m.id = r.metodo_id where r.estado = 'aprobado' and r.operacion = s.operacion and r.fecha_pago = s.fecha_pago and m.tipo = (select tipo from saas.payment_methods where id = s.metodo_id)) then perform saas.regla('Ese número de operación ya se usó en otro pago aprobado.'); end if;
@@ -200,14 +207,14 @@ declare quien text := saas.exige_propietario(p_iss, p_sub, p_producto); s saas.p
   elsif p_accion = 'rechazar' then
     if s.estado not in ('pendiente','en_revision') then perform saas.regla('Esta solicitud ya se resolvió.'); end if;
     update saas.payment_requests set estado = 'rechazado', decidido = now(), motivo = p_motivo where id = s.id;
-  elsif p_accion = 'anular' then
+  else
     if s.estado <> 'aprobado' then perform saas.regla('Solo se anula un pago aprobado.'); end if;
     if u.solicitud_id is distinct from s.id then perform saas.regla('Anula primero la renovación más reciente de este cliente.'); end if;
     update saas.license_periods set anulado = now() where solicitud_id = s.id;
     update saas.payment_requests set estado = 'anulado', decidido = now(), motivo = p_motivo where id = s.id;
-  else perform saas.regla('Acción desconocida.'); end if;
+  end if;
   insert into saas.audit_log (actor, accion, account_id, product_key, solicitud_id, detalle) values (quien, case p_accion when 'aprobar' then 'pago_aprobado' when 'rechazar' then 'pago_rechazado' else 'pago_anulado' end, s.account_id, p_producto, s.id,
-    concat_ws(' · ', s.moneda || ' ' || s.importe, 'op ' || s.operacion, s.fecha_pago, (select 'hasta ' || (hasta at time zone 'America/Lima')::date from saas.license_periods where solicitud_id = s.id), p_motivo)); end $$;
+    concat_ws(' · ', s.moneda || ' ' || s.importe, 'op ' || s.operacion, s.fecha_pago, 'versión ' || p_version, (select 'hasta ' || (hasta at time zone 'America/Lima')::date from saas.license_periods where solicitud_id = s.id), p_motivo)); end $$;
 
 -- Solo desde el editor SQL del panel (rol postgres).
 create function saas.nombrar_propietario(p_iss text, p_sub text, p_productos text[], p_actor text) returns void language plpgsql set search_path = '' as $$
