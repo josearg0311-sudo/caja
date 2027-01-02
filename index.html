@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Política de seguridad: cada permiso está explicado en docs/CSP.md. Si cambias el código de este archivo: node pruebas/csp.js -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vWkxaK6GpvXfP8J4EY7ohP7yMV/vIxGZnGMC/znP5P0=' 'sha256-hQj9XKbhMYXqj/db3CFQa/gUmd8ivGo2p4wunZQzKPw=' 'sha256-beVpytVMPeAxRSyj6npt4gF6eVVr6vE6vQ9h09EIczY='; worker-src 'self' blob:; connect-src 'self' data: blob: https://cuwrdlynglhyoidmawcb.supabase.co https://api.jsonbin.io https://open.er-api.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vWkxaK6GpvXfP8J4EY7ohP7yMV/vIxGZnGMC/znP5P0=' 'sha256-+kfwdhOruUwyZUwfqAQn+LuKdMdMHb76pepwR9oSs98=' 'sha256-beVpytVMPeAxRSyj6npt4gF6eVVr6vE6vQ9h09EIczY='; worker-src 'self' blob:; connect-src 'self' data: blob: https://cuwrdlynglhyoidmawcb.supabase.co https://api.jsonbin.io https://open.er-api.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
@@ -5397,11 +5397,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   const VKEYS = ["clase", "monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
   const merge = (p, p2) => { if (p2.alts) p.alts = [...(p.alts || []), ...p2.alts]; for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
-  async function readVoucher(canvas, onProg) {
-    ocrProg = onProg;
+  // hay un solo lector: las lecturas van de una en una, y la de un voucher ya cerrado se abandona
+  let ocrTurno = Promise.resolve();
+  async function readVoucher(canvas, onProg, vivo = () => true) {
+    const antes = ocrTurno; let suelta; ocrTurno = new Promise((ok) => { suelta = ok; }); await antes;
+    const sigue = () => { if (!vivo()) throw new Error("lectura cancelada"); };
     try {
+      sigue(); ocrProg = onProg;
       const T0 = performance.now(), w = await ocrWorker(), T1 = performance.now(); let passes = 0, text = "", c1, r, F;
-      const pasa = async (c, psm) => { passes++; if (psm) await w.setParameters({ tessedit_pageseg_mode: psm }); try { return await withTimeout(w.recognize(c), 90000, "la lectura tardó demasiado"); } finally { if (psm) await w.setParameters({ tessedit_pageseg_mode: "3" }); } };
+      const pasa = async (c, psm) => { sigue(); passes++; if (psm) await w.setParameters({ tessedit_pageseg_mode: psm }); try { return await withTimeout(w.recognize(c), 90000, "la lectura tardó demasiado"); } finally { if (psm) await w.setParameters({ tessedit_pageseg_mode: "3" }); } };
       const vale = (x) => { let n = 0; for (const f of lineasDe(x.data)) for (const q of f.ws) if (q.confidence > 65 && /[\p{L}\d]{3}/u.test(q.text)) n += q.text.length; return n; };
       // 1. straighten: level the lines, and turn it if the photo is on its side or upside down
       let ang = 0; try { ang = inclinacion(canvas); } catch (e) {}
@@ -5479,7 +5483,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const al = p.firme ? [] : [...alts, ...(p.alts || [])];
       p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
       p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes, ang: Math.round(ang * 10) / 10, conf: r.data.confidence, otra }; return p;
-    } finally { ocrProg = null; ocrRelease(); }
+    } finally { ocrProg = null; suelta(); if (ocrW) ocrRelease(); }
   }
   // quick look used by "Enviar al chat": is this photo a payment receipt?
   const ocrPeek = new WeakMap();
@@ -5581,6 +5585,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     buzz(10); void from;
     if (!vBusy) nextVoucher();
   }
+  // un voucher abierto se suelta una sola vez, se cierre como se cierre: X, fuera, Escape, «atrás», Cancelar o Registrar
+  let vCierra = null;
+  function abreVoucher(limpia) {
+    const f = () => { limpia(); if (!vQueue.length) vTotal = vDone = 0; setTimeout(nextVoucher, 260); };
+    vCierra = f; return () => { if (vCierra === f) closeSheet(); };      // si ya se cerró, no toca el que esté abierto ahora
+  }
   async function nextVoucher() {
     const f = vQueue.shift();
     if (!f) { vBusy = false; vTotal = 0; return; }
@@ -5614,7 +5624,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- captura con varios movimientos: se eligen y se registran de una vez ----------
-  function listaSheet(ph, p, finish, single) {
+  function listaSheet(ph, p, single) {
     let L = p.lista.map((x) => ({ ...x, desc: cap(x.quien || (x.tipo === "in" ? "Ingreso" : "Gasto")).slice(0, 60) }));
     // the list is newest first on every app: without a time, keep that order inside the day
     L.forEach((x, i) => { x.ts = Math.min(x.fecha || Date.now(), Date.now()) - (x.fecha && new Date(x.fecha).getHours() + ':' + new Date(x.fecha).getMinutes() !== '12:0' ? 0 : i * 1000); x.sinF = !x.fecha; });
@@ -5628,7 +5638,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="vl-l" id="vlL"></div><p class="sheet-note" id="vlS" aria-live="polite"></p>
       <div class="opts row"><button class="opt" type="button" id="vlNo">Cancelar</button><button class="opt primary" type="button" id="vlGo">Registrar</button></div>
       <button type="button" class="linkish v-chat" id="vlUno">Es un solo voucher: llenarlo a mano</button></div>`;
-    const cta = () => $("vlCta").value || (cuentas[0] || {}).id;
+    const finish = abreVoucher(() => URL.revokeObjectURL(u)), vlCta = $("vlCta"), cta = () => vlCta.value || (cuentas[0] || {}).id;
     const suma = () => {
       const S = L.filter((x) => x.on && x.monto > 0), t = (k) => S.filter((x) => x.tipo === k).reduce((n, x) => n + (inSoles(x.monto, x.cur) || 0), 0), du = S.filter((x) => x.dm || x.duda || x.sinF).length;
       $("vlS").innerHTML = `${S.length} marcado${S.length === 1 ? "" : "s"}: salen <b>${esc(fmt(t("out")))}</b>, entran <b>${esc(fmt(t("in")))}</b>.${du ? ` Revisa ${du === 1 ? "el que tiene" : `los ${du} que tienen`} aviso.` : ""}`;
@@ -5644,7 +5654,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("vlL").oninput = (e) => { const d = e.target.dataset; if (d.vlm != null) { const x = L[+d.vlm]; x.monto = Math.round(parseFloat(String(e.target.value).replace(",", ".")) * 100) / 100 || 0; x.dm = false; e.target.classList.remove("need"); suma(); } if (d.vld != null) L[+d.vld].desc = e.target.value; };
     $("vlL").onclick = (e) => { const b = e.target.closest("[data-vls]"); if (!b) return; const x = L[+b.dataset.vls]; x.tipo = x.tipo === "in" ? "out" : "in"; x.duda = false; buzz(8); marca(); pinta(); };
     $("vlPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `captura-${Date.now()}.jpg`, true);
-    $("vlNo").onclick = () => { URL.revokeObjectURL(u); finish(); };
+    $("vlNo").onclick = finish;
     $("vlUno").onclick = () => { URL.revokeObjectURL(u); single(); };
     $("vlGo").onclick = async () => {
       const b = $("vlGo"); if (b.disabled) return; b.disabled = true; b.textContent = "Guardando…";
@@ -5655,7 +5665,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const desc = cap(x.desc.trim()) || (x.tipo === "in" ? "Ingreso" : "Gasto"), c0 = catOf(desc, x.tipo), cat = x.tipo === "in" ? "Ingreso" : c0 === "Ingreso" ? "Otros" : c0;
         try { ids.push(await store.add({ ts: x.ts, tipo: x.tipo, monto, orig, desc, cat, texto: `🧾 ${desc} · ${fmt(x.monto, x.cur)}`, cuenta: id })); } catch (e) { mal++; }
       }
-      URL.revokeObjectURL(u); finish(); buzz(15); const ok = ids.filter(Boolean);
+      finish(); buzz(15); const ok = ids.filter(Boolean);
       if (ok.length) { toast(`Registré ${ok.length} movimiento${ok.length === 1 ? "" : "s"}`, async () => { for (const k of ok) await store.remove(k); }); say(`Registré <b>${ok.length}</b> movimiento${ok.length === 1 ? "" : "s"} de tu captura. ${esc(accName(id))} queda en <b>${esc(fmt(balances()[id] || 0, ac))}</b>.${mal ? ` No pude con ${mal}: revisa el tipo de cambio.` : ""}`); }
       else say("No registré nada. Si la captura está en otra moneda, pon primero el tipo de cambio.");
     };
@@ -5726,8 +5736,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("vCuenta").addEventListener("change", () => { upd(); });
     $("vPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `voucher-${Date.now()}.jpg`, true);
     autoCat(); upd();
-    const finish = () => { done = true; URL.revokeObjectURL(thumbUrl); closeSheet(); setTimeout(nextVoucher, 260); };
-    $("vSkip").onclick = () => { if (!vQueue.length) { vQueue = []; } finish();  };
+    const finish = abreVoucher(() => { done = true; URL.revokeObjectURL(thumbUrl); });
+    $("vSkip").onclick = finish;
     // shared something that isn't a receipt (a photo for the group): keep it in the chat, no movement
     $("vChat").onclick = async () => {
       const b = $("vChat"); if (b.disabled) return; b.disabled = true;
@@ -5736,13 +5746,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) });
         await store.addNota({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: "", fotos: [key], ...(acc(sel) ? { cuenta: sel } : {}) });
         buzz(12); finish();
-      } catch (e) { b.disabled = false; $("vMsg").textContent = "No se pudo enviar. Intenta de nuevo."; }
+      } catch (e) { b.disabled = false; vMsg.textContent = "No se pudo enviar. Intenta de nuevo."; }
     };
     // read it
     const prog = (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; };
-    (pre ? pre.then((r) => r || readVoucher(ph.ocr, prog)) : readVoucher(ph.ocr, prog))
+    (pre ? pre.then((r) => r || readVoucher(ph.ocr, prog, () => !done)) : readVoucher(ph.ocr, prog, () => !done))
       .then((r) => {
-        if (done || !$("vRead")) return; if (r.lista && r.lista.length > 1) { done = true; URL.revokeObjectURL(thumbUrl); return listaSheet(ph, r, () => { closeSheet(); setTimeout(nextVoucher, 260); }, () => reviewSheet(ph, name, Promise.resolve({ ...r, lista: null, monto: null, quien: "", op: "", fecha: null }))); }
+        if (done || !$("vRead")) return; if (r.lista && r.lista.length > 1) { done = true; URL.revokeObjectURL(thumbUrl); return listaSheet(ph, r, () => reviewSheet(ph, name, Promise.resolve({ ...r, lista: null, monto: null, quien: "", op: "", fecha: null }))); }
         p = r;
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
         $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>${p.dudoso ? "⚠ No estoy seguro del monto: <b>confírmalo con la foto</b> antes de registrar." : `${p.fecha ? "" : p.clase === "recibo" ? "Es un recibo: puse la fecha de hoy. " : "No vi la fecha: puse hoy. "}Revisa antes de registrar.`}</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
@@ -5770,8 +5780,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
     $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
     if ($("vWa")) $("vWa").addEventListener("change", () => { try { localStorage.setItem("caja-wa-fwd", $("vWa").checked ? "1" : "0"); } catch (e) {} upd(); });
-    $("vSave").onclick = async () => {
-      if (!cuentas.length) await ensureDefault();
+    const bSave = $("vSave"), vMsg = $("vMsg"), falla = (x) => { bSave.disabled = false; bSave.textContent = "Registrar"; vMsg.textContent = x; if (done) toast("El voucher que cerraste no se registró. Súbelo otra vez."); };
+    bSave.onclick = async () => {
+      if (!cuentas.length) { bSave.disabled = true; try { await ensureDefault(); } finally { bSave.disabled = false; } if (done) return falla(""); }
       const monto = Math.round(parseFloat(String($("vMonto").value).replace(",", ".")) * 100) / 100, cur = $("vCur").value, cuenta = $("vCuenta").value || (cuentas[0] || {}).id;
       if (!(monto > 0)) { $("vMsg").textContent = "Escribe el monto."; $("vMonto").focus(); return; }
       if (!acc(cuenta)) { $("vMsg").textContent = "Elige una cuenta."; return; }
@@ -5787,12 +5798,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       $("vSave").disabled = true; $("vSave").textContent = "Guardando…";
       const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try { await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) }); }
-      catch (e) { $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No pude guardar la foto en este equipo (¿memoria llena?). Libera espacio e intenta de nuevo."; return; }
+      catch (e) { return falla("No pude guardar la foto en este equipo (¿memoria llena?). Libera espacio e intenta de nuevo."); }
       const texto = `🧾 ${p.banco || "Voucher"}: ${desc} · ${fmt(monto, cur)}${op ? " · Op. " + op : ""}`;
       const mov = { ts, tipo: t, monto: amount, orig, desc, cat, texto, cuenta, op, foto: key };
       let vid = null; const bpv = budgetPct();
       try { vid = await store.add(mov); }
-      catch (e) { await dropFoto(key).catch(() => {}); $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No se pudo registrar. Intenta de nuevo."; return; }
+      catch (e) { await dropFoto(key).catch(() => {}); return falla("No se pudo registrar. Intenta de nuevo."); }
       buzz(15); finish();
       if (sel !== cuenta) { filterCat = null; setSel(cuenta); }
       const after = (balances()[cuenta] || 0);
@@ -6393,6 +6404,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function closeSheet() {
     if ($("sheet").hidden) return;
+    const suelta = vCierra; vCierra = null; if (suelta) suelta();
     $("sheet").classList.remove("open"); $("scrim").classList.remove("open"); $("plus").classList.remove("on"); dropCompose();
     clearTimeout(sheetT); sheetT = setTimeout(() => { $("sheet").hidden = true; $("scrim").hidden = true; }, 220);
   }
