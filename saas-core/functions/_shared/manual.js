@@ -16,6 +16,12 @@ export function manual(dep) {
       "POST /solicitar": (u, prod, c) => dep.rpc("saas_solicitar", { ...q(u), p_producto: prod, p_plan: uuid(c.plan), p_correo: texto(u.correo, 200) }),
       "POST /reportar": (u, prod, c) => ok(dep.rpc("saas_reportar", { ...q(u), p_producto: prod, p_solicitud: uuid(c.id), p_metodo: uuid(c.metodo), p_operacion: texto(c.operacion, 60), p_fecha: fecha(c.fecha) })),
       "POST /desistir": (u, prod, c) => ok(dep.rpc("saas_desistir", { ...q(u), p_producto: prod, p_solicitud: uuid(c.id) })),
+      // lanzamiento comercial y transición (sql/004)
+      "POST /visto": (u, prod) => ok(dep.rpc("saas_aviso_visto", { ...q(u), p_producto: prod })),
+      "POST /reconocer": (u, prod) => ok(dep.rpc("saas_reconocer", { ...q(u), p_producto: prod })),
+      "GET /admin-lanzamiento": (u, prod) => dep.rpc("saas_admin_lanzamiento", { ...q(u), p_producto: prod }),
+      "POST /admin-anunciar": (u, prod, c) => ok(dep.rpc("saas_admin_anunciar", { ...q(u), p_producto: prod, p_confirma: texto(c.confirma, 20) })),
+      "POST /admin-reconocer": (u, prod, c) => ok(dep.rpc("saas_admin_reconocer", { ...q(u), p_producto: prod, p_id: uuid(c.id), p_acepta: c.acepta === true })),
       "GET /admin": (u, prod) => dep.rpc("saas_admin_ver", { ...q(u), p_producto: prod }),
       "POST /admin-plan": (u, prod, c) => ok(dep.rpc("saas_admin_plan", { ...q(u), p_producto: prod, p_periodo: texto(c.periodo, 10), p_moneda: texto(c.moneda, 3), p_importe: c.activo === false ? null : dinero(c.importe), p_activo: c.activo !== false })),
       "POST /admin-metodo": (u, prod, c) => ok(dep.rpc("saas_admin_metodo", { ...q(u), p_producto: prod, p_id: c.id ? uuid(c.id) : null, p_tipo: texto(c.tipo, 20), p_titular: texto(c.titular, 80), p_banco: texto(c.banco, 40), p_numero: texto(c.numero, 40), p_cci: texto(c.cci, 40), p_moneda: texto(c.moneda, 3), p_activo: c.activo !== false })),

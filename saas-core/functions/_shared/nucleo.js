@@ -21,7 +21,7 @@ export function servicio(dep) {
 
   async function licencia(u, prod) {
     const l = (await dep.rpc("saas_licencia", { p_iss: u.iss, p_sub: u.sub, p_producto: prod })) || { estado: "incomplete", acceso: "lectura" };
-    const t = ahora(), fin = l.acceso !== "total" || l.dueno ? Infinity : l.estado === "past_due" ? l.gracia_fin : l.estado === "trialing" ? l.prueba_fin : Math.max(l.periodo_fin, l.cancela_al_cierre ? 0 : l.gracia_fin || 0);
+    const t = ahora(), fin = l.acceso !== "total" || l.dueno || l.libre ? Infinity : l.estado === "past_due" ? l.gracia_fin : l.estado === "trialing" ? l.prueba_fin : Math.max(l.periodo_fin, l.cancela_al_cierre ? 0 : l.gracia_fin || 0);
     const c = Object.fromEntries(Object.entries(l).filter(([, v]) => v !== null && v !== false));
     return { comprobante: await firmar(dep.llave, { ...c, iss: "saas-core", aud: prod, sub: u.sub, iat: t, exp: Math.min(t + dep.horas * 3600, fin) }) };
   }

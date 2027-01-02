@@ -1,5 +1,5 @@
 -- saas-core · pagos manuales (Yape, Plin, transferencia). PROPUESTA: no aplicada en ningún proyecto.
--- Orden: 001 → 003 → (al encender el cobro, lo último) 002. No depende de ninguna pasarela ni toca datos de CAJA.
+-- Orden: 001 → 003 → 004 → (lo último) 002. No depende de ninguna pasarela ni toca datos de CAJA.
 begin;
 
 -- Un solo propietario por producto. Se nombra únicamente desde SQL administrativo: ni la API ni el backend pueden cambiarlo.
@@ -180,6 +180,9 @@ declare quien text := saas.exige_propietario(p_iss, p_sub, p_producto); v int; b
   update saas.products set gracia_dias = p_dias where key = p_producto;
   insert into saas.audit_log (actor, accion, product_key, detalle) values (quien, 'gracia_cambiada', p_producto, v || ' → ' || p_dias || ' días'); end $$;
 
+-- cuándo empieza un plan nuevo (004 lo aplaza al final de la transición)
+create function saas.inicio_plan(p_cuenta uuid, p_producto text) returns timestamptz language sql stable set search_path = '' as $$ select now() $$;
+
 -- ÚNICO lugar donde nace un acceso pagado a mano. p_importe es lo que el propietario vio entrar en su cuenta.
 -- p_version, p_operacion, p_fecha y p_metodo son lo que tenía en pantalla. Se comparan con la fila ya bloqueada: si el cliente cambió algo, no se decide nada.
 -- Dos decisiones a la vez se ponen en fila (for update) y la segunda encuentra la solicitud resuelta; además, solicitud_id es clave primaria de license_periods.
@@ -201,7 +204,7 @@ declare quien text := saas.exige_propietario(p_iss, p_sub, p_producto); s saas.p
     if exists (select 1 from saas.payment_requests r join saas.payment_methods m on m.id = r.metodo_id where r.estado = 'aprobado' and r.operacion = s.operacion and r.fecha_pago = s.fecha_pago and m.tipo = (select tipo from saas.payment_methods where id = s.metodo_id)) then perform saas.regla('Ese número de operación ya se usó en otro pago aprobado.'); end if;
     n := case s.periodo when 'anual' then 12 else 1 end;
     if u.hasta > now() then u.meses := u.meses + n; d := u.hasta;              -- renovó antes de vencer: se suma al final
-    else u.ancla := now(); u.meses := n; d := now(); end if;
+    else d := saas.inicio_plan(s.account_id, p_producto); u.ancla := d; u.meses := n; end if;
     insert into saas.license_periods (solicitud_id, account_id, product_key, periodo, ancla, meses, desde, hasta) values (s.id, s.account_id, p_producto, s.periodo, u.ancla, u.meses, d, u.ancla + make_interval(months => u.meses));
     update saas.payment_requests set estado = 'aprobado', decidido = now() where id = s.id;
   elsif p_accion = 'rechazar' then

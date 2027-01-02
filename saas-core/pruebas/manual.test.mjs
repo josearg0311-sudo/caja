@@ -21,8 +21,8 @@ const paga = async (sub, p = "mensual") => { const id = await solicita(sub, p), 
 const mueve = (sub, dias) => psql(`update saas.license_periods set ancla = ancla - interval '${dias} days', desde = desde - interval '${dias} days', hasta = hasta - interval '${dias} days' where account_id = saas.cuenta('${ISS}','${sub}')`);
 
 before(async () => {
-  for (const f of ["002_caja_exige_plan.down", "003_pagos_manuales", "003_pagos_manuales.down", "003_pagos_manuales", "002_caja_exige_plan"]) psql(null, "-f", `${D}sql/${f}.sql`);
-  psql("update saas.plans set activo = false; update saas.products set gracia_dias = 0");
+  for (const f of ["002_caja_exige_plan.down", "004_transicion.down", "003_pagos_manuales.down", "003_pagos_manuales", "004_transicion", "002_caja_exige_plan"]) psql(null, "-f", `${D}sql/${f}.sql`);
+  psql("update saas.launches set anunciado = now() - interval '61 days', fin = now() - interval '1 day'"); psql("update saas.plans set activo = false; update saas.products set gracia_dias = 0");
   const k = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]), j = await wc.subtle.exportKey("jwk", k.privateKey); pub = { kid: "k1", x: j.x, y: j.y };
   const rpc = async (n, a) => { const r = await psqlA(`set role service_role; select to_jsonb(public.${n}(${Object.entries(a).map(([x, v]) => x + " => " + lit(v)).join(", ")}))`); return r && r !== '""' ? JSON.parse(r) : null; };
   at = servicio({ rpc, rutas: "usuario", usuario: validador([{ iss: ISS, apikey: "k", productos: ["caja", "foco"] }, { iss: OTRO, apikey: "k", productos: ["rr", "caja"] }], red), pasarela: pasarela("", () => A.fail("pidió un secreto de pasarela")), llave: { ...j, kid: "k1" }, horas: 72, retorno: {}, registrar: (m) => logs.push(m) });

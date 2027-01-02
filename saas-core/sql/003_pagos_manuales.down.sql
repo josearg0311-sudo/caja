@@ -13,7 +13,7 @@ select e.account_id, e.product_key, case when a.activa then e.estado else 'suspe
   case e.estado when 'active' then 1 when 'trialing' then 2 when 'canceled' then 3 when 'past_due' then 4 when 'suspended' then 5 when 'expired' then 6 else 7 end, e.creado, false
 from saas.estado_suscripciones e join saas.accounts a on a.id = e.account_id;
 drop trigger auditoria_fija on saas.audit_log;
-drop function saas.auditoria_fija(), saas.cuenta(text,text), saas.exige_propietario(text,text,text), saas.regla(text), saas.parece_tarjeta(text,int);
+drop function saas.auditoria_fija(), saas.cuenta(text,text), saas.exige_propietario(text,text,text), saas.regla(text), saas.parece_tarjeta(text,int), saas.inicio_plan(uuid,text);
 alter table saas.audit_log drop column solicitud_id;
 drop table saas.license_periods, saas.payment_requests, saas.payment_methods, saas.owners;
 drop function saas.sube_version();

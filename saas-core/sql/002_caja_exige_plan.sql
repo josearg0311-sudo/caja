@@ -1,11 +1,11 @@
--- Aplicar SOLO al encender el cobro y DESPUÉS de dar el acceso de propietario: desde aquí, guardar en la nube de CAJA exige plan.
+-- Aplicar la última, después de 004 y de dar el acceso de propietario. Mientras no se publique el anuncio no bloquea a nadie;
+-- después, guardar en la nube de CAJA exige plan, transición vigente o acceso de propietario.
 -- Leer no cambia. No toca nido_caja (COMANDO) ni las tablas de otros productos.
 begin;
+do $$ begin if to_regclass('saas.launches') is null then raise exception 'Falta 004_transicion.sql: sin ella, los usuarios actuales quedarían bloqueados hoy.'; end if; end $$;
 create function saas.caja_exige_plan() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if coalesce(auth.role(), '') = 'authenticated' and not exists (
-    select 1 from saas.app_identities i join saas.entitlements e on e.account_id = i.account_id
-    where i.issuer = (auth.jwt() ->> 'iss') and i.subject = auth.uid()::text and e.product_key = 'caja' and e.total)
+  if coalesce(auth.role(), '') = 'authenticated' and (public.saas_licencia(auth.jwt() ->> 'iss', auth.uid()::text, 'caja') ->> 'acceso') is distinct from 'total'   -- la misma respuesta que firma el servicio
   then raise sqlstate 'PT402' using message = 'plan inactivo'; end if;   -- PostgREST responde 402 y la app deja el cambio en cola
   return new;
 end $$;

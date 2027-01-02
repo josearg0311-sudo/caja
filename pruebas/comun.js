@@ -20,6 +20,8 @@ function nube() {
     if (/\/(token|signup)$/.test(u.pathname)) { const b = q.postDataJSON(), e = b.email || b.refresh_token.slice(2); return J(200, { access_token: "T-" + e, refresh_token: "R-" + e, expires_in: 3600, user: { id: "uid-" + e, email: e } }); }
     if (u.pathname.endsWith("/auth/v1/user")) { est.clave = [q.headers().authorization, q.postDataJSON().password]; return J(200, { email: "a@prueba.pe" }); }
     if (u.pathname.startsWith("/auth/")) return J(200, {});
+    if (u.pathname.endsWith("/rpc/saas_aviso")) return J(200, est.aviso || []);
+    if (u.pathname.endsWith("/gym_avisos") && q.method() === "POST") est.agenda = q.postDataJSON().agenda;
     if (u.pathname.endsWith("/caja_datos")) {
       const id = "uid-" + mail; if (q.method() === "GET") return J(200, filas[id] ? [filas[id]] : []);
       if (est.exige && !est.exige(id)) return J(402, { code: "PT402", message: "licencia" });
