@@ -1,12 +1,14 @@
 # saas-core: licencias y suscripciones (propuesta)
 
-**No está desplegado.** Nada de esto se aplicó en Supabase ni se probó con Mercado Pago real. Cuando existan más productos conviene moverlo a su propio repositorio; aquí sirve para revisar y probar el piloto CAJA.
+**No está desplegado.** Nada de esto se aplicó en Supabase. **CAJA venderá con pagos manuales** (Yape, Plin, transferencia): diseño, tablas y encendido en [`docs/PAGOS-MANUALES.md`](../docs/PAGOS-MANUALES.md). Mercado Pago queda como adaptador apagado, sin probar con la pasarela real; lo que sigue sobre él solo aplica si algún día se enciende. Cuando existan más productos conviene moverlo a su propio repositorio; aquí sirve para revisar y probar el piloto CAJA.
 
 ## Qué hay
 - `sql/001_base.sql`: esquema `saas` (productos, planes, cuentas, identidades, suscripciones, pagos, accesos, avisos, auditoría). Cerrado a la API.
 - `sql/002_caja_exige_plan.sql`: la nube de CAJA rechaza guardar sin plan (402). Se aplica al final.
+- `sql/003_pagos_manuales.sql`: propietario, medios de pago, solicitudes y periodos. Se aplica después de 001 y antes de 002.
+- `functions/_shared/manual.js`: pagos manuales. `functions/_shared/pasarelas.js`: contrato y registro de pasarelas.
 - `functions/saas`: `GET /licencia`, `GET /planes`, `POST /checkout`, `POST /cancelar`. Con `verify_jwt = true`, y además el código valida el token contra Auth.
-- `functions/saas-webhook`: solo `POST /webhook`. Es la única con `verify_jwt = false` y exige la firma de Mercado Pago. El ajuste va por función en `config.toml`, nunca global.
+- `functions/saas-webhook` (no se despliega con pagos manuales): solo `POST /webhook`. Es la única con `verify_jwt = false` y exige la firma de Mercado Pago. El ajuste va por función en `config.toml`, nunca global.
 - `pruebas`: Postgres real, con Mercado Pago y Auth simulados.
 
 ## Dónde instalarlo
@@ -30,9 +32,10 @@ El estado se calcula a partir de los pagos confirmados, no se va sumando. Por es
 La gracia debe ser de al menos unos días: el cobro de la renovación no llega en el mismo instante en que vence el periodo.
 
 ## Variables de la función (solo en secretos del backend)
+`SAAS_PASARELA`: vacía para pagos manuales; `mercadopago` para el adaptador, y solo entonces se piden `MP_*` y `SAAS_RETORNO`.
 `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `LICENCIA_LLAVE_PRIVADA` (JWK P-256 con `kid`), `LICENCIA_HORAS` (72 si falta), `SAAS_EMISORES` (`[{"iss","apikey","productos":["caja","foco","gym","comando"]},{"iss","apikey","productos":["rr"]}]`), `SAAS_ORIGENES` (`["https://…"]`), `SAAS_RETORNO` (`{"caja":"https://…/caja/?a=plan&pago=ok"}`). `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase.
 
-## Orden de encendido
+## Orden de encendido con Mercado Pago (no es el plan actual)
 1. Proyecto Supabase de prueba. En Mercado Pago, dos cuentas de prueba del mismo país (vendedora y compradora) y el Access Token de la aplicación de la **vendedora de prueba**.
 2. `001_base.sql`; desplegar `saas` (`verify_jwt = true`) y `saas-webhook` (`verify_jwt = false`) con `config.toml`; cargar secretos.
 3. Crear planes de prueba con `activo = true` y definir la gracia.
@@ -57,4 +60,5 @@ Poner `LIC.modo = "off"`, aplicar `002_caja_exige_plan.down.sql` y, solo si no h
 
 ## Pruebas
 `PGURL=postgres://…/base_vacia node --test saas-core/pruebas/saas.test.mjs` (crea roles y esquemas: usar una base desechable).
+`PGURL=… node --test saas-core/pruebas/manual.test.mjs` corre después, en la misma base: pagos manuales sin ninguna pasarela.
 `PGURL=… POSTGREST=… DENO=… node --test saas-core/pruebas/http.test.mjs` corre después, en la misma base, con la función que se desplegaría. Mercado Pago y Auth son simulados en las dos.

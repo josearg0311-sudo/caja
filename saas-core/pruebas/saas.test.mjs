@@ -1,6 +1,6 @@
 // PGURL=postgres://…/base_vacia node --test saas-core/pruebas/saas.test.mjs     Mercado Pago y Auth simulados; Postgres real.
 import { test, before } from "node:test"; import A from "node:assert/strict"; import { execFileSync } from "node:child_process"; import { createHmac, webcrypto as wc, randomUUID } from "node:crypto"; import { createRequire } from "node:module";
-import { servicio, mercadoPago, validador, firmaMP } from "../functions/_shared/nucleo.js";
+import { servicio, validador } from "../functions/_shared/nucleo.js"; import { mercadoPago, firmaMP } from "../functions/_shared/pasarelas.js";
 const lic = createRequire(import.meta.url)("../../licencia.js"), D = new URL("..", import.meta.url).pathname, ISS = "https://auth.prueba/auth/v1", RR = "https://rr.prueba/auth/v1", SEC = "secreto-de-prueba";
 const psql = (q, ...x) => { try { return execFileSync("psql", [process.env.PGURL, "-XqtA", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", ...x, ...(q ? ["-c", q] : [])], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch (e) { throw Object.assign(new Error(e.stderr), { code: (/ERROR:\s+(\w{5}):/.exec(e.stderr) || [])[1] }); } };
 const lit = (v) => (v === null || v === undefined ? "null" : "'" + String(v).replace(/'/g, "''") + "'");
@@ -27,7 +27,7 @@ before(async () => {
   psql("update saas.products set gracia_dias = 5"); [plan, anual] = psql("insert into saas.plans (product_key, periodo, moneda, importe, prueba_dias, activo) values ('caja','mensual','PEN',1,0,true),('caja','anual','PEN',10,7,true) returning id").split("\n");
   const k = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]), j = await wc.subtle.exportKey("jwk", k.privateKey); pub = { kid: "k1", x: j.x, y: j.y };
   const rpc = async (n, a) => { const r = psql(`set role service_role; select to_jsonb(public.${n}(${Object.entries(a).map(([x, v]) => x + " => " + lit(v)).join(", ")}))`); return r ? JSON.parse(r) : null; };
-  at = servicio({ rpc, usuario: validador([{ iss: ISS, apikey: "k", productos: ["caja", "foco", "gym", "comando"] }, { iss: RR, apikey: "k", productos: ["rr"] }], red), pasarela: mercadoPago({ token: "t", fetch: red }), llave: { ...j, kid: "k1" }, horas: 72, secretoWebhook: SEC, retorno: { caja: "https://x/caja/?a=plan&pago=ok" }, registrar: (m) => logs.push(m) });
+  at = servicio({ rpc, usuario: validador([{ iss: ISS, apikey: "k", productos: ["caja", "foco", "gym", "comando"] }, { iss: RR, apikey: "k", productos: ["rr"] }], red), pasarela: mercadoPago({ token: "t", secreto: SEC, fetch: red }), llave: { ...j, kid: "k1" }, horas: 72, retorno: { caja: "https://x/caja/?a=plan&pago=ok" }, registrar: (m) => logs.push(m) });
 });
 
 test("comprar sin confirmar no activa; pagar sí; solo CAJA y solo esa persona", async () => {

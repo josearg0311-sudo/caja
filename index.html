@@ -7721,7 +7721,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   if (esLocal) try { Object.assign(LIC, JSON.parse(sessionStorage.getItem("caja-lic-dev") || "{}")); } catch (e) {}   // pruebas; en la web publicada no se lee
   const lic = window.CajaLicencia
     ? window.CajaLicencia.crear({ ...LIC, host: location.hostname, almacen: localStorage, sesion: () => { const s = getSb(); return s ? { uid: s.uid, token: sbToken } : null; } })
-    : { modo: LIC.modo, on() {}, refrescar: async () => {}, puedeEscribir: () => LIC.modo === "off", ver: () => ({ modo: LIC.modo, listo: true, error: "red", estado: null, total: LIC.modo === "off" }), planes: async () => ({ planes: [] }) };
+    : { modo: LIC.modo, on() {}, refrescar: async () => {}, puedeEscribir: () => LIC.modo === "off", ver: () => ({ modo: LIC.modo, listo: true, error: "red", estado: null, total: LIC.modo === "off" }), planes: async () => ({ planes: [] }), pagos: async () => ({ solicitudes: [], metodos: [] }) };
   // sin plan activo: se ve, se busca y se exporta todo; no se agrega ni cambia nada
   function conLicencia(s) {
     const g = {};
@@ -7735,48 +7735,107 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   lic.on(() => { if (store) render(); if ($("sheet").dataset.kind === "cuenta" && !$("sheet").hidden) cuentaPinta(); });
   setTimeout(() => lic.refrescar(), 0);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lic.refrescar(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { lic.refrescar(); if ($("sheet").dataset.kind === "cuenta" && !$("sheet").hidden) pagosTrae(); } });
   window.addEventListener("online", () => lic.refrescar());
 
   // ---------- Mi cuenta y plan ----------
   const EST = { trialing: ["Prueba gratis", "Tienes acceso completo durante la prueba."], active: ["Activo", "Tienes acceso completo."], past_due: ["Pago pendiente", "No pudimos cobrar la renovación. Actualiza tu medio de pago para no perder el acceso."],
     canceled: ["Cancelado", "No se te cobrará otra vez."], expired: ["Vencido", "Puedes ver y descargar tus datos. Para registrar, activa un plan."], suspended: ["Suspendido", "Puedes ver y descargar tus datos. Escríbenos para revisarlo."], incomplete: ["Pago sin confirmar", "El pago aún no está confirmado, así que el plan todavía no se activa."] };
   const fechaL = (s) => (s ? new Date(s * 1000).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }) : "");
-  let cuentaNota = "", planesVer = null;
+  let cuentaNota = "", planesVer = null, pagosVer = null, cobroManual = false, pagoCorrige = false;
+  const diaL = (x) => (x ? new Date(x.length === 10 ? x + "T12:00:00" : x).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }) : "");
+  const MEDIO = { yape: "Yape", plin: "Plin", transferencia: "Transferencia" }, ESTP = { pendiente: "Falta pagar", en_revision: "En verificación", aprobado: "Aprobado", rechazado: "Rechazado", desistido: "Cancelada por ti", anulado: "Anulado" };
+  const hoyLima = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
+  // pagos manuales: el cliente paga por fuera, registra el número de operación y espera la verificación. No se suben capturas.
+  function pagosPinta(v) {
+    if (!pagosVer) return "";
+    const f = (k, x) => (x ? `<div class="tk-foot"><span>${esc(k)}</span><b>${esc(x)}</b></div>` : ""), plata = (s) => (SYM[s.moneda] || s.moneda) + " " + num(+s.importe), per = (s) => (s.periodo === "anual" ? "Anual" : "Mensual");
+    const ab = pagosVer.solicitudes.find((s) => ["pendiente", "en_revision"].includes(s.estado)), ult = pagosVer.solicitudes[0]; let h = "";
+    if (ab) {
+      const rev = ab.estado === "en_revision";
+      h += `<p class="sheet-h4">${rev ? "Estamos verificando tu pago" : "Completa tu pago"}</p><div class="tk">${f("Código", ab.codigo)}${f("Plan", per(ab))}${f("Total", plata(ab))}${rev ? f("Medio", MEDIO[ab.tipo]) + f("N.º de operación", ab.operacion) + f("Fecha del pago", diaL(ab.fecha_pago)) : ""}</div>`;
+      if (rev && !pagoCorrige) h += `<p class="sheet-note">Tu plan se activa cuando confirmemos que el dinero llegó. Te lo mostraremos aquí.</p><div class="opts row"><button class="opt" type="button" data-pago="corregir">Corregir datos</button><button class="opt" type="button" data-pago="desistir">Cancelar solicitud</button></div>`;
+      else {
+        h += `<p class="sheet-note"><b>1. Paga</b> el total exacto a uno de estos medios. Si puedes, escribe el código <b>${esc(ab.codigo)}</b> en el mensaje.</p>` + pagosVer.metodos.map((m) => `<div class="tk" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">${f("Medio", MEDIO[m.tipo] + (m.banco ? " · " + m.banco : ""))}${f("Titular", m.titular)}${f(m.tipo === "transferencia" ? "Cuenta" : "Celular", m.numero)}${f("CCI", m.cci)}<div class="opts"><button class="opt" type="button" data-copia="${esc(m.numero)}">Copiar ${m.tipo === "transferencia" ? "cuenta" : "celular"}</button>${m.cci ? `<button class="opt" type="button" data-copia="${esc(m.cci)}">Copiar CCI</button>` : ""}</div></div>`).join("");
+        h += `<p class="sheet-note"><b>2. Registra</b> los datos que aparecen en tu constancia. La constancia sola no activa el plan: primero confirmamos que el dinero llegó.</p><div class="sb-form">
+          <label class="sheet-h4" for="pgMet">¿Con qué pagaste?</label><select class="ed-in" id="pgMet"><option value="">Elige</option>${pagosVer.metodos.map((m) => `<option value="${esc(m.id)}"${m.id === ab.metodo ? " selected" : ""}>${esc(MEDIO[m.tipo] + (m.banco ? " · " + m.banco : "") + " · " + m.numero.slice(-4))}</option>`).join("")}</select>
+          <label class="sheet-h4" for="pgOp">Número de operación</label><input class="ed-in" id="pgOp" maxlength="30" autocomplete="off" autocapitalize="characters" value="${esc(ab.operacion || "")}">
+          <label class="sheet-h4" for="pgFe">Fecha del pago</label><input class="ed-in" id="pgFe" type="date" max="${hoyLima()}" value="${esc(ab.fecha_pago || hoyLima())}"></div>
+          <p class="sheet-note">Nunca te pediremos claves, códigos de aprobación ni números de tarjeta.</p>
+          <div class="opts row"><button class="opt primary" type="button" data-pago="reportar">Registrar pago</button><button class="opt" type="button" data-pago="${rev ? "volver" : "desistir"}">${rev ? "Volver" : "Cancelar solicitud"}</button></div>`;
+      }
+    } else {
+      if (ult && ["rechazado", "anulado"].includes(ult.estado)) h += `<p class="sheet-note" role="status"><b>${ult.estado === "rechazado" ? "No pudimos confirmar tu último pago." : "Tu último pago fue anulado."}</b> ${esc(ult.motivo || "")}</p>`;
+      if (planesVer && planesVer.length) h += `<p class="sheet-h4">${v.manual ? "Renovar" : "Elige tu plan"}</p>${planesVer.map((p) => `<button class="opt block" type="button" data-pide="${esc(p.id)}">${esc(per(p))} · ${esc(plata(p))}<small>${v.manual && v.total && !v.cancela ? "Se suma al final de tu plan actual." : "Pago único por Yape, Plin o transferencia. No se renueva solo."}</small></button>`).join("")}`;
+      else if (planesVer) h += `<p class="sheet-note">Todavía no hay planes disponibles.</p>`;
+    }
+    const hist = pagosVer.solicitudes.filter((s) => s !== ab);
+    if (hist.length) h += `<details class="sheet-note"><summary>Historial de pagos (${hist.length})</summary>${hist.map((s) => `<div class="tk" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">${f(s.codigo, ESTP[s.estado])}${f(per(s), plata(s))}${f("Operación", s.operacion)}${f("Solicitado", diaL(s.creado))}${f("Vigencia", s.desde && s.estado === "aprobado" ? diaL(s.desde) + " al " + diaL(s.hasta) : "")}${f("Motivo", s.motivo)}</div>`).join("")}</details>`;
+    return h;
+  }
+  async function pagosTrae() {
+    if (lic.modo !== "on" || !getSb()) { pagosVer = null; return; }
+    try { const [a, b] = await Promise.all([lic.planes(), lic.pagos().catch(() => null)]); planesVer = Array.isArray(a.planes) ? a.planes : []; cobroManual = a.cobro === "manual"; pagosVer = b && (cobroManual || b.solicitudes.length) ? b : null; } catch (e) {}
+    if ($("sheet").dataset.kind === "cuenta" && !$("sheet").hidden) cuentaPinta();
+  }
+  // panel del propietario: se descarga solo al abrirlo. Ver el botón no da permiso; cada acción la autoriza el servidor.
+  function propietarioSheet() {
+    clearTimeout(sheetT); $("sheetTitle").textContent = "Pagos y planes"; $("sheet").dataset.kind = "propietario"; $("sheetBody").innerHTML = `<p class="sheet-note" role="status">Cargando…</p>`;
+    $("sheet").hidden = false; $("scrim").hidden = false; requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    const falla = (t) => { if ($("sheet").dataset.kind === "propietario") $("sheetBody").innerHTML = `<p class="sheet-note" role="status">${t}</p>`; };
+    if (!LIC.url) return falla("El servicio de planes todavía no está instalado.");
+    if (!getSb()) return falla("Entra con tu correo de propietario para ver este panel.");
+    const abre = () => !window.CajaPropietario ? falla("No se pudo abrir el panel. Revisa tu internet.") : window.CajaPropietario.abrir({ caja: $("sheetBody"), vivo: () => $("sheet").dataset.kind === "propietario" && !$("sheet").hidden, admin: lic.admin, esc, num, SYM, MEDIO, diaL });
+    if (window.CajaPropietario) return abre();
+    const s = document.createElement("script"); s.src = "propietario.js"; s.onload = abre; s.onerror = () => { s.remove(); falla("No se pudo abrir el panel. Revisa tu internet."); }; document.head.append(s);
+  }
   function cuentaPinta() {
     const v = lic.ver(), ses = getSb(), f = (k, x) => (x ? `<div class="tk-foot"><span>${esc(k)}</span><b>${esc(x)}</b></div>` : ""), b = (t, a, c = "") => `<button class="opt${c}" type="button" ${a}>${esc(t)}</button>`;
     let plan;
     if (v.modo === "off") plan = `<div class="tk">${f("Plan", "Acceso completo")}${f("Precio", "Sin costo")}</div><p class="sheet-note">Por ahora CAJA no cobra: no hay planes a la venta ni guardamos tarjetas.</p>`;
     else if (!v.listo) plan = `<p class="sheet-note">Comprobando tu plan…</p>`;
-    else if (v.dueno) plan = `<div class="tk">${f("Plan", "Propietario")}${f("Vence", "No vence")}</div>`;
+    else if (v.dueno) plan = `<div class="tk">${f("Plan", "Propietario")}${f("Vence", "No vence")}</div><div class="opts">${b("Pagos y planes", 'data-cta="propietario"')}</div>`;
+    else if (cobroManual && v.estado === "incomplete") plan = `<p class="sheet-note">No tienes un plan activo. Puedes ver y descargar todo lo tuyo.</p>`;
     else if (v.estado) {
-      const [n, t] = EST[v.estado], fin = v.estado === "trialing" ? f("La prueba termina", fechaL(v.prueba_fin)) : v.estado === "past_due" ? f("Acceso hasta", fechaL(v.gracia_fin)) : f(v.cancela || v.estado === "canceled" ? "Acceso hasta" : ["expired", "suspended"].includes(v.estado) ? "Terminó" : "Se renueva", fechaL(v.periodo_fin));
-      plan = `<div class="tk">${f("Estado", n)}${f("Plan", v.periodo === "anual" ? "Anual" : v.periodo === "mensual" ? "Mensual" : "")}${fin}</div><p class="sheet-note">${esc(v.cancela && v.total ? "Cancelaste la renovación: no se te cobrará otra vez y conservas el acceso hasta esa fecha." : t)}</p>`;
+      const [n, t] = EST[v.estado], fin = v.estado === "trialing" ? f("La prueba termina", fechaL(v.prueba_fin)) : v.estado === "past_due" ? f("Acceso hasta", fechaL(v.gracia_fin)) : f(v.cancela || v.estado === "canceled" ? "Acceso hasta" : ["expired", "suspended"].includes(v.estado) ? "Terminó" : v.manual ? "Vence" : "Se renueva", fechaL(v.periodo_fin));
+      plan = `<div class="tk">${f("Estado", n)}${f("Plan", v.periodo === "anual" ? "Anual" : v.periodo === "mensual" ? "Mensual" : "")}${fin}</div><p class="sheet-note">${esc(v.cancela && v.total ? "Cancelaste la renovación: no se te cobrará otra vez y conservas el acceso hasta esa fecha." : v.manual && v.estado === "active" ? "Tienes acceso completo. No se renueva solo: paga otra vez cuando quieras continuar." : v.manual && v.estado === "past_due" ? "Tu plan venció. Renueva antes de esa fecha para no perder el acceso." : t)}</p>`;
     } else plan = `<p class="sheet-note">${v.error === "sesion" ? "Entra con tu correo para ver o activar tu plan." : v.error ? "No pudimos comprobar tu plan. Revisa tu internet y vuelve a intentar." : "No tienes un plan activo."} Mientras tanto puedes ver y descargar todo lo tuyo.</p>${v.error && v.error !== "sesion" ? `<div class="opts row">${b("Volver a intentar", 'data-cta="otra"')}</div>` : ""}`;
     const vivo = v.modo === "on" && !v.dueno && ["active", "trialing", "past_due"].includes(v.estado) && !v.cancela;
-    const ofrece = v.modo === "on" && v.listo && ses && !v.dueno && !vivo && planesVer && planesVer.length ? `<p class="sheet-h4">Elige tu plan</p>${planesVer.map((p) => `<button class="opt block" type="button" data-plan="${esc(p.id)}">${esc(p.periodo === "anual" ? "Anual" : "Mensual")} · ${esc((SYM[p.moneda] || p.moneda) + " " + num(p.importe))} ${p.periodo === "anual" ? "al año" : "al mes"}${p.prueba_dias ? `<small>${+p.prueba_dias} días de prueba. Después se cobra automáticamente.</small>` : "<small>Se renueva automáticamente. Cancelas cuando quieras.</small>"}</button>`).join("")}` : "";
+    const ofrece = cobroManual || pagosVer ? (v.modo === "on" && v.listo && ses && !v.dueno && (cobroManual || !vivo) ? pagosPinta(v) : "") : v.modo === "on" && v.listo && ses && !v.dueno && !vivo && planesVer && planesVer.length ? `<p class="sheet-h4">Elige tu plan</p>${planesVer.map((p) => `<button class="opt block" type="button" data-plan="${esc(p.id)}">${esc(p.periodo === "anual" ? "Anual" : "Mensual")} · ${esc((SYM[p.moneda] || p.moneda) + " " + num(p.importe))} ${p.periodo === "anual" ? "al año" : "al mes"}${p.prueba_dias ? `<small>${+p.prueba_dias} días de prueba. Después se cobra automáticamente.</small>` : "<small>Se renueva automáticamente. Cancelas cuando quieras.</small>"}</button>`).join("")}` : "";
+    // al volver de Yape la hoja se repinta: lo que la persona ya escribió se queda
+    const esc0 = [...$("sheetBody").querySelectorAll("#pgMet, #pgOp, #pgFe")].map((x) => [x.id, x.value]), foco = document.activeElement && document.activeElement.id, abierto = !!$("sheetBody").querySelector("details[open]");
     $("sheetBody").innerHTML = `${cuentaNota ? `<p class="sheet-note" role="status"><b>${esc(cuentaNota)}</b></p>` : ""}<p class="sheet-h4">Tu plan</p>${plan}${ofrece}
-      ${vivo ? `<button class="opt block" type="button" data-cta="cancelar">Cancelar renovación</button>` : ""}
+      ${vivo ? `<button class="opt block" type="button" data-cta="cancelar">${v.manual ? "No renovar más" : "Cancelar renovación"}</button>` : ""}
       <p class="sheet-h4">Tu cuenta</p><p class="sheet-note">${ses ? `Entraste como <b>${esc(ses.email)}</b>.` : "No has entrado con ningún correo. Tus datos están solo en este equipo."}</p>
       <div class="opts row">${b(ses ? "Sesión y equipos" : "Entrar o crear cuenta", 'data-action="sincronizar"', ses ? "" : " primary")}</div>
       <p class="sheet-h4">Tus datos</p><p class="sheet-note">Descárgalos cuando quieras, tengas o no un plan. Cancelar no borra nada.</p>
       <div class="opts row">${b("Copia completa", 'data-action="respaldo"')}${b("PDF o Excel", 'data-action="reportes"')}</div>
       <p class="sheet-note" style="text-align:center"><a class="linkish" href="${esc(LIC.ayuda)}">Preguntas frecuentes y ayuda</a></p><p class="sheet-note" id="ctaMsg" role="status"></p>`;
+    for (const [i, x] of esc0) if ($(i) && x) $(i).value = x; if (/^pg/.test(foco || "") && $(foco)) $(foco).focus(); if (abierto) { const d = $("sheetBody").querySelector("details"); if (d) d.open = true; }
   }
   function cuentaSheet(nota = "") {
     clearTimeout(sheetT); cuentaNota = nota; $("sheetTitle").textContent = "Mi cuenta y plan"; $("sheet").dataset.kind = "cuenta"; cuentaPinta();
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
-    if (lic.modo === "on") { lic.refrescar(); if (!planesVer && getSb()) lic.planes().then((r) => { planesVer = Array.isArray(r.planes) ? r.planes : []; if ($("sheet").dataset.kind === "cuenta") cuentaPinta(); }).catch(() => {}); }
+    if (lic.modo === "on") { lic.refrescar(); pagosTrae(); }
   }
   $("sheetBody").addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-cta], [data-plan]"); if (!t || $("sheet").dataset.kind !== "cuenta") return;
+    const t = e.target.closest("[data-cta], [data-plan], [data-pide], [data-pago], [data-copia]"); if (!t || $("sheet").dataset.kind !== "cuenta") return;
     const dice = (x) => { const m = $("ctaMsg"); if (m) m.textContent = x; };
+    if (t.dataset.copia) { try { await navigator.clipboard.writeText(t.dataset.copia); dice("Copiado."); } catch (er) { dice("No se pudo copiar. Mantén presionado el número."); } return; }
+    if (t.dataset.cta === "propietario") return propietarioSheet();
+    if (t.dataset.pago === "corregir" || t.dataset.pago === "volver") { pagoCorrige = t.dataset.pago === "corregir"; return cuentaPinta(); }
     if (t.dataset.cta === "otra") { dice("Comprobando…"); return lic.refrescar(); }
     t.disabled = true;
     try {
-      if (t.dataset.plan) { const r = await lic.comprar(t.dataset.plan); const u = new URL(r.url); if (u.protocol !== "https:" || !/(^|\.)mercadopago\.com(\.[a-z]{2})?$/.test(u.hostname)) throw new Error("La dirección de pago no es válida."); location.href = u.href; }
-      else if (t.dataset.cta === "cancelar" && confirm("¿Cancelar la renovación? No se te cobrará otra vez. Conservas el acceso hasta el final del periodo y tus datos no se borran.")) { await lic.cancelar(); await lic.refrescar(); }
+      const ab = pagosVer && pagosVer.solicitudes.find((s) => ["pendiente", "en_revision"].includes(s.estado));
+      if (t.dataset.pide) { await lic.pagoManual("solicitar", { plan: t.dataset.pide }); cuentaNota = ""; await pagosTrae(); $("sheetBody").scrollTop = 0; }
+      else if (t.dataset.pago === "reportar") {
+        if (!$("pgMet").value) return dice("Elige con qué pagaste."); if (!$("pgOp").value.trim()) return dice("Escribe el número de operación.");
+        await lic.pagoManual("reportar", { id: ab.id, metodo: $("pgMet").value, operacion: $("pgOp").value, fecha: $("pgFe").value }); pagoCorrige = false; await pagosTrae();
+      } else if (t.dataset.pago === "desistir") { if (confirm("¿Cancelar esta solicitud? Si ya pagaste, no la canceles: registra el número de operación.")) { await lic.pagoManual("desistir", { id: ab.id }); pagoCorrige = false; await pagosTrae(); } }
+      else if (t.dataset.plan) { const r = await lic.comprar(t.dataset.plan); const u = new URL(r.url); if (u.protocol !== "https:" || !/(^|\.)mercadopago\.com(\.[a-z]{2})?$/.test(u.hostname)) throw new Error("La dirección de pago no es válida."); location.href = u.href; }
+      else if (t.dataset.cta === "cancelar" && confirm((lic.ver().manual ? "¿No renovar más? " : "¿Cancelar la renovación? No se te cobrará otra vez. ") + "Conservas el acceso hasta el final del periodo y tus datos no se borran.")) { await lic.cancelar(); await lic.refrescar(); }
     } catch (er) { dice(er.message || "No se pudo completar. Inténtalo otra vez."); }
     finally { t.disabled = false; }
   });
@@ -7985,6 +8044,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (a === "movs" || a === "inicio") return setVista(a, true);
       if (a === "demo") return verEjemplo();
       if (a === "plan") return cuentaSheet(/[?&]pago=/.test(q0) ? "Estamos confirmando tu pago con el banco. Tu plan se activa cuando llegue la confirmación." : "");
+      if (a === "propietario") return propietarioSheet();
       if (["gasto", "ingreso", "voucher", "varias", "resumenwa"].includes(a)) runAction(a); };
     setTimeout(go, 400);
   })();
