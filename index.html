@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Política de seguridad: cada permiso está explicado en docs/CSP.md. Si cambias el código de este archivo: node pruebas/csp.js -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-vWkxaK6GpvXfP8J4EY7ohP7yMV/vIxGZnGMC/znP5P0=' 'sha256-hQj9XKbhMYXqj/db3CFQa/gUmd8ivGo2p4wunZQzKPw=' 'sha256-beVpytVMPeAxRSyj6npt4gF6eVVr6vE6vQ9h09EIczY='; worker-src 'self' blob:; connect-src 'self' data: blob: https://cuwrdlynglhyoidmawcb.supabase.co https://api.jsonbin.io https://open.er-api.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1d16">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
@@ -4018,11 +4020,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- exports (PDF / Excel) ----------
   const LIBS = {
-    excel: [["lib/exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"]],
-    pdf: [["lib/jspdf.umd.min.js", "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"], ["lib/jspdf.plugin.autotable.min.js", "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"]],
+    excel: ["lib/exceljs.min.js"],
+    pdf: ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js"],
   };
   const loaded = {};
+  // solo librerías que vienen con CAJA: nunca se descarga ni se ejecuta código de otro sitio
+  const faltaLib = (q) => new Error(navigator.onLine === false ? `${q} todavía no está guardado en este equipo y no hay internet` : `${q} no está disponible en este momento. Recarga CAJA e inténtalo otra vez`);
   function loadScript(src) {
+    if (!/^lib\/[\w./-]+\.js$/.test(src) || src.includes("..")) return Promise.reject(new Error("Librería no permitida"));
     if (!loaded[src]) loaded[src] = new Promise((ok, ko) => {
       const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; ko(new Error("No pude cargar la librería")); };
       document.head.append(s);
@@ -4030,11 +4035,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return loaded[src];
   }
   const loadLibs = async (k) => {
-    for (const alts of LIBS[k]) {
-      let err = null;
-      for (const u of alts) { try { await loadScript(u); err = null; break; } catch (e) { err = e; } }
-      if (err) throw new Error("No pude cargar la librería" + (navigator.onLine === false ? " y no hay internet" : ""));
-    }
+    for (const u of LIBS[k]) try { await loadScript(u); } catch (e) { throw faltaLib(k === "pdf" ? "El creador de PDF" : "El creador de Excel"); }
     if (k === "pdf" && !(window.jspdf && window.jspdf.jsPDF)) throw new Error("La librería de PDF no respondió");
     if (k === "excel" && !window.ExcelJS) throw new Error("La librería de Excel no respondió");
   };
@@ -5059,38 +5060,33 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, ocr, w: full.canvas.width, h: full.canvas.height };
   }
 
-  // Tesseract.js, Spanish. Files are tried from this site first (lib/ocr, offline after the first time) and, if the
-  // site was published without that folder or a file fails, from the public CDN. Nothing but the library is
-  // downloaded: the photo never leaves the phone.
+  // Tesseract.js en español, solo desde lib/ocr (queda guardado para usarlo sin internet). La foto nunca sale del equipo.
   let ocrW = null, ocrIdle = null, ocrProg = null;
   const absUrl = (p) => new URL(p, location.href).href;
-  const OCR_SRC = [
-    () => ({ lib: "lib/ocr/tesseract.min.js", workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr") }),
-    () => ({ lib: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js", corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/", langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa/4.0.0_best_int" }),
-  ];
   const withTimeout = (pr, ms, msg) => Promise.race([pr, new Promise((_, ko) => setTimeout(() => ko(new Error(msg)), ms))]);
   let ocrLastErr = "";
+  const ocrPartes = async () => { const hay = (u) => fetch("lib/ocr/" + u, { cache: "force-cache" }).then((r) => { if (r.body) r.body.cancel().catch(() => {}); return r.ok && !/text\/html/.test(r.headers.get("content-type") || ""); }, () => false); return (await Promise.all(["tesseract.min.js", "worker.min.js", "spa.traineddata.gz"].map(hay))).every(Boolean) && ((await hay("tesseract-core-simd-lstm.wasm.js")) || (await hay("tesseract-core-lstm.wasm.js"))); };
   async function ocrWorker() {
     clearTimeout(ocrIdle);
     if (ocrW) return ocrW;
     ocrW = (async () => {
-      let lastErr = null;
-      for (const src of OCR_SRC) {
-        const o = src();
-        try {
-          if (!window.Tesseract) await loadScript(o.lib);
-          if (!window.Tesseract || !Tesseract.createWorker) throw new Error("la librería no cargó");
-          const w = await withTimeout(Tesseract.createWorker("spa", 1, {
-            workerPath: o.workerPath, corePath: o.corePath, langPath: o.langPath, gzip: true,
-            cacheMethod: "none",        // the service worker keeps the files; a half-saved copy can never get stuck
-            logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
-            errorHandler: (e) => { ocrLastErr = String(e && e.message || e); },
-          }), 120000, "tardó demasiado en prepararse");
-          await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
-          return w;
-        } catch (e) { lastErr = e; ocrLastErr = String(e && e.message || e); }
-      }
-      throw lastErr || new Error("no disponible");
+      let w = null, mal; const roto = new Promise((_, ko) => { mal = ko; }); roto.catch(() => {});
+      // si falta una parte, Tesseract puede quedarse esperando: a los 6 s se comprueba que estén todas
+      const t = setTimeout(async () => { if (!(await ocrPartes())) mal(faltaLib("El lector de vouchers")); }, 6000);
+      try {
+        if (!window.Tesseract) await loadScript("lib/ocr/tesseract.min.js");
+        if (!window.Tesseract || !Tesseract.createWorker) throw new Error("la librería no cargó");
+        const crea = Tesseract.createWorker("spa", 1, {
+          workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr"), gzip: true,
+          cacheMethod: "none",        // the service worker keeps the files; a half-saved copy can never get stuck
+          logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
+          errorHandler: (e) => { ocrLastErr = String(e && e.message || e); mal(new Error(ocrLastErr)); },
+        });
+        w = await withTimeout(Promise.race([crea, roto]), 120000, "tardó demasiado en prepararse");
+        await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
+        return w;
+      } catch (e) { ocrLastErr = String(e && e.message || e); throw (await ocrPartes()) ? e : faltaLib("El lector de vouchers"); }
+      finally { clearTimeout(t); }
     })();
     ocrW.catch(() => { ocrW = null; });
     return ocrW;
@@ -5521,10 +5517,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return "";
   }
   async function pdfToImage(f) {
-    if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"));
-    const lib = window.pdfjsLib; if (!lib) throw new Error("no pude abrir el PDF");
+    const falta = () => faltaLib("El lector de PDF");
+    if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => { throw falta(); });
+    const lib = window.pdfjsLib; if (!lib) throw falta();
     lib.GlobalWorkerOptions.workerSrc = absUrl("lib/pdf/pdf.worker.min.js");
-    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;      // CVE-2024-4367: un PDF preparado no puede ejecutar código
+    let doc; try { doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; }      // CVE-2024-4367: un PDF preparado no puede ejecutar código
+    catch (e) { throw /worker|import/i.test(String(e && e.message)) ? falta() : e; }
     const page = await doc.getPage(1);
     const tc = await page.getTextContent();
     // rebuild lines from the PDF's own text (exact, no OCR needed)
@@ -5556,7 +5554,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           catch (e) { say(`“${esc(f.name || "La foto")}” está en formato HEIC y este navegador no lo abre. Toma una <b>captura de pantalla</b> del voucher y compártela, o en la cámara elige formato JPG.`); }
         }
         else if (!/^text\/|json/i.test(f.type || "")) say(`“${esc(f.name || "Ese archivo")}” no es una foto ni un PDF. Comparte la imagen o la captura del voucher.`);
-      } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); }
+      } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); if (vista !== "chat") toast(`No pude abrir ese archivo. ${e.message || ""}`); }
     }
     return out;
   }
@@ -5769,7 +5767,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (p.op && !$("vOp").value) { $("vOp").value = p.op; mark("vOp", 1); }
         autoCat(); upd();
       })
-      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
+      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
     $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
     if ($("vWa")) $("vWa").addEventListener("change", () => { try { localStorage.setItem("caja-wa-fwd", $("vWa").checked ? "1" : "0"); } catch (e) {} upd(); });
     $("vSave").onclick = async () => {
@@ -8073,6 +8071,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- licencia (licencia.js y docs/LICENCIA.md) ----------
   // modo "off": CAJA todavía no cobra y todo funciona como siempre. Para vender: desplegar el servicio, poner url y claves, y cambiar a "on".
+  // al activar el servicio de licencias, su dominio va también en connect-src de la política de seguridad
   const LIC = { modo: "off", url: "", claves: [], ayuda: "conoce.html#preguntas" };
   const esLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if (esLocal) try { Object.assign(LIC, JSON.parse(sessionStorage.getItem("caja-lic-dev") || "{}")); } catch (e) {}   // pruebas; en la web publicada no se lee

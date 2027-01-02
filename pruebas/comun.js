@@ -1,8 +1,8 @@
 // Servidor estático, Supabase falso y servicio de licencias falso. Todo con datos inventados; no sale a internet.
 const http = require("http"), fs = require("fs"), path = require("path"), { webcrypto: wc } = require("crypto"), { chromium } = require("playwright");
-const ROOT = path.join(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".gz": "application/gzip" };
+const CSP = require("./csp.js"), ROOT = path.join(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".gz": "application/gzip" };
 // cambios: { "/sw.js": (texto) => texto } simula una versión nueva publicada
-const servir = (cambios = {}) => new Promise((ok) => { const s = http.createServer((q, a) => { let p = path.normalize(decodeURIComponent(q.url.split("?")[0])); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": T[path.extname(p)] || "application/octet-stream" }); a.end(cambios[p] ? cambios[p](d.toString()) : d); }); }).listen(0, "127.0.0.1", () => ok({ s, u: `http://localhost:${s.address().port}/` })); });
+const servir = (cambios = {}) => new Promise((ok) => { const s = http.createServer((q, a) => { let p = path.normalize(decodeURIComponent(q.url.split("?")[0])); if (p.endsWith("/")) p += "index.html"; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { "content-type": T[path.extname(p)] || "application/octet-stream" }); a.end(cambios[p] ? (p === "/index.html" ? CSP.firma : (x) => x)(cambios[p](d.toString())) : d); }); }).listen(0, "127.0.0.1", () => ok({ s, u: `http://localhost:${s.address().port}/` })); });
 const b64 = (x) => Buffer.from(x).toString("base64url");
 async function llave(kid) { const k = await wc.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); const j = await wc.subtle.exportKey("jwk", k.publicKey); return { priv: k.privateKey, pub: { kid, x: j.x, y: j.y } }; }
 async function firmar(k, c, cab = {}) { const a = b64(JSON.stringify({ alg: "ES256", kid: k.pub.kid, ...cab })) + "." + b64(JSON.stringify(c)); return a + "." + b64(Buffer.from(await wc.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.priv, Buffer.from(a)))); }
@@ -33,7 +33,10 @@ function nube() {
 async function equipo(b, u, n, { lic, sw = "block", ancho = 390, alto = 844, escala = 1, hora } = {}) {
   const c = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: escala, serviceWorkers: sw, locale: "es-PE" }); await c.route((x) => x.hostname !== "localhost", n.ruta);
   await c.addInitScript((l) => { try { sessionStorage.setItem("apertura", "1"); if (l) sessionStorage.setItem("caja-lic-dev", JSON.stringify(l)); } catch (e) {} }, lic || null);
+  // licencias.test solo existe aquí: se agrega a la política servida igual que se agregaría el dominio real al activar las licencias
+  if (lic && lic.url) await c.route((x) => x.hostname === "localhost" && x.pathname === "/", async (r) => { const f = await r.fetch(); await r.fulfill({ response: f, body: (await f.text()).replace("connect-src 'self'", "connect-src 'self' " + lic.url) }); });
   const p = await c.newPage(); p.setDefaultTimeout(6000); p.errores = []; p.dialogos = []; p.acepta = true;
+  p.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) p.errores.push("CSP: " + m.text().slice(0, 300)); });
   p.on("pageerror", (e) => p.errores.push(e.message)); p.on("dialog", (d) => { p.dialogos.push(d.message()); p.acepta ? d.accept() : d.dismiss(); });
   if (hora) await p.clock.setFixedTime(new Date(hora));
   await p.goto(u); await p.waitForSelector("#home > *", { state: "attached" });

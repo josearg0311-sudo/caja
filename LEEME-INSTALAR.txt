@@ -90,7 +90,7 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Movimientos anteriores: abre el movimiento -> "Adjuntar voucher".
    - Al eliminar un movimiento con foto, CAJA avisa que tambien se borra la foto.
    - Si el lector no puede leer, la ventana dice el motivo ("Detalle: ...") y puedes registrar a mano.
-   - Si tu Netlify se publico sin la carpeta lib/ocr, CAJA descarga el lector desde internet (jsDelivr) solo.
+   - Si tu Netlify se publico sin la carpeta lib/ocr, los vouchers no se leen solos: CAJA avisa y se completan a mano. Sube la carpeta "lib/" entera.
 
 10) FOTOS EN TODOS TUS EQUIPOS (nuevo, por tu mismo JSONBin)
    - Con "Sincronizar" activado, cada foto (vouchers y fotos del chat) se sube a TU JSONBin, cada una en su
