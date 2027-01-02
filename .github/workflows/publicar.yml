@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Si falla, no se publica nada y sigue en línea la versión anterior
+      - name: Comprobar la política de seguridad
+        run: node pruebas/csp.js --revisa
       - name: Dejarlo en la rama gh-pages
         run: |
           mkdir sitio
