@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Esta página no puede enviar datos a ningún sitio: connect-src y form-action están cerrados. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#071a11">
+<title>CAJA: sabe cuánto puedes gastar hoy</title>
+<meta name="description" content="CAJA junta tus cuentas, tu efectivo y tus billeteras en un solo lugar y te dice cuánto puedes gastar hoy. Prueba la demostración con datos ficticios.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="CAJA: sabe cuánto puedes gastar hoy">
+<meta property="og:description" content="Tus cuentas, tu efectivo y tus billeteras en un solo lugar. Prueba la demostración.">
+<meta property="og:image" content="https://josearg0311-sudo.github.io/caja/presentacion/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
+<link rel="preload" href="../letra/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pagina.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="c cab">
+  <a class="marca" href="#contenido"><img src="../icon-96.png" alt="" width="36" height="36">CAJA</a>
+  <nav aria-label="Secciones"><a href="#conocer">Funciones</a><a href="#equipos">Celular y computadora</a><a href="#beta">Beta gratuita</a><a href="#preguntas">Preguntas</a></nav>
+  <a class="b s" href="#demo">Probar demostración</a>
+</header>
+<main id="contenido">
+  <section class="c uno">
+    <h1>Sabe cuánto puedes gastar hoy</h1>
+    <p class="guia">CAJA junta tus cuentas, tu efectivo y tus billeteras en un solo lugar. Anotas lo que entra y lo que sale, y tienes la respuesta cuando la necesitas.</p>
+    <div class="fila"><a class="b o" href="#conocer">Conocer CAJA</a><a class="b" href="#demo">Probar demostración</a></div>
+    <div class="duo"><img class="pc" src="img/pc-inicio.webp" width="1600" height="1000" alt="Inicio de CAJA en una computadora: saldo por cuenta, cuánto se puede gastar hoy, resumen de enero y últimos movimientos" fetchpriority="high"><img class="tel" src="img/inicio.webp" width="780" height="1688" alt="La misma información en un celular"></div>
+    <p class="nota">Pantallas reales de la aplicación con datos ficticios.</p>
+  </section>
+
+  <section class="franja" id="problema"><div class="c prob">
+    <div><h2>Tu dinero está en varios lugares. La cuenta completa, en ninguno.</h2>
+    <p>Un pago por Yape, otro con tarjeta, otro en efectivo. Cada aplicación te muestra su parte y el efectivo no aparece en ninguna. Para saber cuánto te queda, tienes que sumar de memoria.</p></div>
+    <dl class="suma"><div><dt>Yape</dt><dd>S/ 636.50</dd></div><div><dt>BCP</dt><dd>S/ 5,760.70</dd></div><div><dt>Efectivo</dt><dd>S/ 272.80</dd></div><div><dt>Ahorro <small>US$ 420 a S/ 3.50</small></dt><dd>S/ 1,470.00</dd></div><div class="tot"><dt>Tienes en total</dt><dd>S/ 8,140.00</dd></div></dl>
+  </div></section>
+
+  <section class="c demo" id="demo" aria-labelledby="demoT">
+    <div class="demo-t">
+      <h2 id="demoT">Pruébala aquí mismo</h2>
+      <p>Esta demostración usa datos ficticios. No abre tu CAJA, no guarda nada y no envía nada: al recargar la página vuelve a empezar.</p>
+      <ol id="pasos">
+        <li data-paso="gasto"><button type="button" data-d="guia-gasto">Registra un gasto</button><span>Escribe un monto, elige la categoría y mira cómo cambia lo que puedes gastar.</span></li>
+        <li data-paso="voucher"><button type="button" data-d="guia-voucher">Lee un voucher de ejemplo</button><span>CAJA propone los datos. Tú los confirmas.</span></li>
+        <li data-paso="chat"><button type="button" data-d="guia-chat">Escríbelo como un mensaje</button><span>Por ejemplo: «pagué 18 de menú con Yape».</span></li>
+        <li data-paso="analisis"><button type="button" data-d="guia-analisis">Mira en qué se fue el mes</button><span>Tus gastos por categoría, con lo que acabas de anotar.</span></li>
+      </ol>
+      <button class="b s" type="button" data-d="reinicia">Empezar de nuevo</button>
+    </div>
+    <div class="marco"><div id="app" class="app" role="region" aria-label="Demostración de CAJA con datos ficticios"><noscript><p>Activa JavaScript para usar la demostración.</p></noscript></div><p class="nota">Datos ficticios. Versión simplificada de la aplicación.</p></div>
+  </section>
+
+  <section class="franja" id="conocer"><div class="c">
+    <h2>Lo que puedes hacer con CAJA</h2>
+    <div class="func">
+      <article><div><h3>Anota en segundos</h3><p>Monto, categoría y listo. Antes de guardar ya ves cuánto te quedaría en esa cuenta.</p></div><img loading="lazy" src="img/registrar.webp" width="780" height="1688" alt="Registro de un gasto de S/ 18.50 desde una cuenta"></article>
+      <article><div><h3>Lee tus vouchers</h3><p>Elige la foto de un comprobante y CAJA busca el monto, la fecha y la operación. Nada se registra hasta que lo revisas.</p></div><img loading="lazy" src="img/voucher.webp" width="780" height="1688" alt="Revisión de un comprobante de ejemplo de S/ 42.50 antes de registrarlo"></article>
+      <article><div><h3>Encuentra cualquier pago</h3><p>Busca por nombre, monto u operación. Filtra por mes, cuenta o categoría.</p></div><img loading="lazy" src="img/historial.webp" width="780" height="1688" alt="Historial de movimientos agrupados por día"></article>
+      <article><div><h3>Entiende tu mes</h3><p>Cuánto entró, cuánto salió, en qué categorías y cómo vas frente al mes anterior.</p></div><img loading="lazy" src="img/analisis.webp" width="780" height="1688" alt="Análisis de enero con el gasto por categoría"></article>
+    </div>
+    <dl class="mas">
+      <div><dt>Pagos fijos</dt><dd>Alquiler, luz o celular, con aviso el día que tocan.</dd></div>
+      <div><dt>Presupuesto y topes</dt><dd>Un máximo para el mes y otro para cada categoría.</dd></div>
+      <div><dt>Soles y dólares</dt><dd>Cada cuenta en su moneda y un total en soles.</dd></div>
+      <div><dt>Recuentos separados</dt><dd>Un libro para lo personal y otro para tu negocio o un viaje.</dd></div>
+      <div><dt>PDF, Excel o imagen</dt><dd>Tu estado de cuenta listo para guardar o mandar.</dd></div>
+      <div><dt>Respaldo en archivo</dt><dd>Una copia de tus datos que guardas donde quieras.</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="c" id="equipos">
+    <div class="eq-t"><h2>En tu celular y en tu computadora</h2><p>CAJA se abre en el navegador y se puede instalar como aplicación. Las dos pantallas muestran lo mismo, cada una con su propio diseño.</p></div>
+    <img class="pc" loading="lazy" src="img/pc-analisis.webp" width="1600" height="1000" alt="Análisis del mes en la computadora, con la tarjeta de la cuenta al lado">
+    <ol class="tres">
+      <li><h3>Ábrela en el celular</h3><p>Desde Chrome o Safari. Puedes dejarla en tu pantalla de inicio, como cualquier aplicación.</p></li>
+      <li><h3>Entra con tu correo</h3><p>Solo si quieres usarla en varios equipos. Sin cuenta, tus datos se quedan en ese equipo.</p></li>
+      <li><h3>Ábrela en la computadora</h3><p>Entra con el mismo correo. Lo que anotes sin internet se sube cuando vuelva la conexión.</p></li>
+    </ol>
+  </section>
+
+  <section class="franja" id="beta"><div class="c beta">
+    <div><h2>Buscamos a las primeras 10 personas</h2><p>Estamos preparando un programa beta gratuito. Usarías CAJA durante cuatro semanas y nos contarías qué te sirve, qué te confunde y qué le falta.</p></div>
+    <ul><li><b>Es gratis.</b> No hay pagos, suscripciones ni tarjeta.</li><li><b>No te pediremos</b> datos bancarios, claves ni documentos de identidad.</li><li><b>Tus movimientos son tuyos.</b> Para opinar no tienes que mostrarlos.</li><li><b>Puedes dejarlo</b> cuando quieras y llevarte tus datos.</li></ul>
+    <!-- ACCESO ANTICIPADO. Para activarlo hacen falta los dos enlaces https: el formulario y el aviso de privacidad aprobado.
+         Mientras falte uno, la página dice que las inscripciones no están abiertas. Ver docs/prelanzamiento/PRIVACIDAD.md -->
+    <div id="acceso" data-formulario="" data-privacidad=""><p class="estado"><b>Las inscripciones todavía no están abiertas.</b> Mientras tanto, puedes probar la demostración.</p><a class="b o" href="#demo">Probar demostración</a></div>
+  </div></section>
+
+  <section class="c" id="preguntas"><h2>Preguntas frecuentes</h2><div>
+    <details><summary>¿Cuánto cuesta?</summary><p>Hoy no hay planes a la venta y el programa beta es gratuito. Si más adelante hay planes de pago, lo anunciaremos con sus condiciones antes de cobrar nada.</p></details>
+    <details><summary>¿CAJA se conecta a mi banco o a mi Yape?</summary><p>No. Tú anotas los movimientos o eliges la foto de un comprobante. CAJA nunca te pide claves bancarias y no puede mover tu dinero.</p></details>
+    <details><summary>¿La demostración usa mis datos?</summary><p>No. Usa cuentas y movimientos ficticios que viven solo en esta página. Si ya usas CAJA en este equipo, tus datos no se abren ni cambian.</p></details>
+    <details><summary>¿La lectura de vouchers siempre acierta?</summary><p>No siempre. Depende de la foto y del comprobante. Por eso ves lo que leyó y puedes corregirlo antes de registrar.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Sí, después de abrirla una vez con conexión. La primera lectura de un voucher también necesita internet para descargar el lector.</p></details>
+    <details><summary>¿Dónde se guardan mis datos?</summary><p>En tu equipo. Si entras con tu correo para sincronizar, también se guarda una copia en la nube, en un servicio llamado Supabase, y cada cuenta accede solo a lo suyo.</p></details>
+    <details><summary>¿Qué pasa si pierdo el celular?</summary><p>Si sincronizabas con tu correo, entras desde otro equipo y ahí están. Si no, necesitas el archivo de respaldo que hayas descargado.</p></details>
+    <details><summary>¿Sirve para un negocio?</summary><p>Sirve para llevar las entradas y salidas de un negocio pequeño en un recuento aparte. No emite comprobantes electrónicos ni reemplaza a un contador.</p></details>
+    <details><summary>¿Tengo que instalar algo?</summary><p>No. Se abre en el navegador. Instalarla es opcional.</p></details>
+  </div></section>
+
+  <section class="c fin"><h2>Empieza por ver cómo funciona</h2><div class="fila"><a class="b o" href="#demo">Probar demostración</a><a class="b" href="#conocer">Conocer CAJA</a></div></section>
+</main>
+<footer class="c"><p>Las pantallas son de la aplicación real con datos ficticios. Yape, BCP y las demás marcas mencionadas son de sus dueños. CAJA no está afiliada a ellas ni es un banco.</p><a href="../">Ya uso CAJA</a></footer>
+</body>
+</html>
