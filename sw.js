@@ -1,7 +1,7 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v101";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512-n12.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg", "letra/geist.woff2", "textura/metal.webp"];
+const CACHE = "caja-v102";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512-n13.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "favicon-16.png", "icon.svg", "logo-192.png", "aviso-96.png", "letra/geist.woff2", "textura/metal.webp"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (e) => {
 // Avisos: llegan aunque la app esté cerrada.
 self.addEventListener("push", (e) => {
   let o = {}; try { o = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(String(o.t || "CAJA"), { body: String(o.b || ""), icon: "icon-192.png", badge: "favicon-48.png", tag: "caja-" + (o.k || "x"), lang: "es", vibrate: [120, 60, 120] }));
+  e.waitUntil(self.registration.showNotification(String(o.t || "CAJA"), { body: String(o.b || ""), icon: "icon-192.png", badge: "aviso-96.png", tag: "caja-" + (o.k || "x"), lang: "es", vibrate: [120, 60, 120] }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
