@@ -18,7 +18,7 @@ jobs:
       - name: Dejarlo en la rama gh-pages
         run: |
           mkdir sitio
-          git ls-files | grep -v '^\.github/' | xargs -I{} cp --parents {} sitio/
+          git ls-files | grep -vE '^(\.github|docs|pruebas|saas-core)/' | xargs -I{} cp --parents {} sitio/
           touch sitio/.nojekyll
           cd sitio
           git init -q -b gh-pages
