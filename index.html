@@ -3680,9 +3680,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const m = pool[0];
     if (!m) return say(r.word ? `No encontré <b>${esc(r.word)}</b> en ${id ? esc(accName(id)) : "tus cuentas"}. Toca el movimiento en el chat y elige <b>Editar</b>.` : "No encontré un movimiento para corregir.");
     if (Math.abs(m.monto - r.monto) < 0.005) return say(`<b>${esc(m.desc || m.cat)}</b> ya está en ${esc(fmt(m.monto, accCur(m.cuenta)))}.`);
-    const next = { ...m, monto: Math.round(r.monto * 100) / 100 }; delete next.id; if (m.orig) next.orig = null;
-    // the new version is saved first, then the old one goes
-    const nid = await store.add(next); await store.remove(m.id); buzz(12);
+    const next = { ...m, monto: Math.round(r.monto * 100) / 100 }; if (m.orig) next.orig = null;
+    // mismo id: si se corrige en dos equipos a la vez sigue siendo un solo movimiento
+    const nid = m.id; await store.put(next); buzz(12);
     say(`Corregido ✏️ <b>${esc(m.desc || m.cat)}</b>: <s>${esc(fmt(m.monto, accCur(m.cuenta)))}</s> → <b>${esc(fmt(next.monto, accCur(m.cuenta)))}</b>. ${esc(accName(m.cuenta))} queda en <b>${esc(fmt(balances()[m.cuenta] || 0, accCur(m.cuenta)))}</b>.` + (nid ? `<div class="opts row"><button class="opt" type="button" data-editmov="${esc(nid)}">No era ese, revisar</button></div>` : ""));
   }
 
@@ -6846,7 +6846,6 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const [yy, mm, dd] = f.split("-").map(Number), nd = new Date(m.ts); nd.setFullYear(yy, mm - 1, dd);
       let ts = Math.min(nd.getTime(), Date.now()); while (ts !== m.ts && movs.some((x) => x.ts === ts)) ts += 1;
       const next = { ...m, ts, monto, op: $("edOp").value.trim().replace(/\s+/g, "") };
-      delete next.id;
       const dupOp = findOp(next.op, m.id);
       if (dupOp && $("edSave").dataset.okdup !== "1") { $("edSave").dataset.okdup = "1"; $("edMsg").textContent = `Ese N° de operación ya está en “${dupOp.desc || "otro movimiento"}”. Toca otra vez para guardar igual.`; return; }
       if (isTr) { if (m.montoDest != null && m.monto) next.montoDest = Math.round(m.montoDest * (monto / m.monto) * 100) / 100; }
@@ -6857,8 +6856,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (m.orig && (cuenta !== m.cuenta || monto !== m.monto)) next.orig = null;
       }
       $("edSave").textContent = "Guardando…";
-      // the new version is saved first: if the connection drops in between, nothing is lost (at worst a copy remains)
-      await store.add(next); await store.remove(m.id); closeSheet(); buzz(15);
+      // mismo id: un solo cambio, sin copia intermedia, y editado en dos equipos a la vez no se duplica
+      await store.put(next); closeSheet(); buzz(15);
       say(`Movimiento actualizado: <b>${esc(next.desc || "Transferencia")}</b> ${esc(fmt(next.tipo === "out" ? -monto : monto, accCur(next.cuenta || next.desde)))} · ${esc(new Date(ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}. Los saldos se recalcularon.`);
     };
   }
@@ -7119,7 +7118,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       desde: v.desde ? String(v.desde) : undefined, hacia: v.hacia ? String(v.hacia) : undefined,
       montoDest: typeof v.montoDest === "number" ? v.montoDest : null,
       op: typeof v.op === "string" || typeof v.op === "number" ? String(v.op).trim().slice(0, 40) : "",
-      foto: typeof v.foto === "string" && v.foto.length < 3e6 ? v.foto : "" };
+      foto: typeof v.foto === "string" && v.foto.length < 3e6 ? v.foto : "", ...(v.ed > 0 ? { ed: +v.ed } : {}) };
   }
   const readTc = (v) => (v && typeof v.valor === "number" ? { valor: v.valor, fecha: String(v.fecha || ""), fuente: String(v.fuente || "") } : null);
   const readLibros = (v) => (v && Array.isArray(v.lista) ? v.lista.filter((x) => x && typeof x.id === "string").map((x) => ({ id: x.id, nombre: String(x.nombre || "Recuento") })) : []);
@@ -7133,10 +7132,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (m.tipo === "tr") { d.desde = m.desde; d.hacia = m.hacia; if (m.montoDest != null) d.montoDest = m.montoDest; } else d.cuenta = m.cuenta;
     if (m.op) d.op = m.op;
     if (m.foto) d.foto = m.foto;
+    if (m.ed) d.ed = m.ed;                // cuándo se editó: al juntar dos copias del mismo movimiento gana la última edición
     return d;
   }
-  // two movements must never share an id (the id comes from the timestamp)
-  const freeTs = (ts) => { const all = new Set(); for (const d of Object.values(data)) for (const m of d.movs || []) all.add(m.id); for (const m of movs) all.add(m.id); while (all.has("m" + ts)) ts++; return ts; };
+  // dos movimientos nunca comparten id, tampoco si se anotan a la misma hora en dos equipos: el id lleva una parte al azar.
+  // Un voucher con N° de operación usa ese número: leído en dos equipos sigue siendo un solo movimiento.
+  const azar = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => (b % 32).toString(32)).join("");
+  function nuevoMov(m) {
+    const ids = new Set(), horas = new Set(); for (const d of [...Object.values(data), { movs }]) for (const x of d.movs || []) { ids.add(x.id); horas.add(x.ts); }
+    if (m.id && !ids.has(m.id)) return { ...m };                                 // deshacer un borrado: vuelve el mismo
+    const op = m.op && `m${m.ts}-op-${[m.op, m.tipo, Math.round(m.monto * 100), m.cuenta].join("-").replace(/[^\w-]/g, "")}`;
+    let ts = m.ts; while (horas.has(ts) || ids.has("m" + ts)) ts++;              // en este equipo se conserva el orden en que se anotaron
+    return { ...m, ts, id: op && !ids.has(op) ? op : `m${ts}-${azar()}` };
+  }
   function apply(a) { cuentas = a.cuentas; metas = a.metas; limites = a.limites; fijos = a.fijos || []; presupuesto = a.presupuesto > 0 ? a.presupuesto : 0; deudas = a.deudas || []; }
   const emptyBook = () => ({ cuentas: [], metas: [], limites: {}, fijos: [], movs: [], notas: [], presupuesto: 0, deudas: [] });
   function readNota(id, v) {
@@ -7208,9 +7216,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
-      async add(m) { m = { ...m, ts: freeTs(m.ts) }; movs.push({ ...m, id: "m" + m.ts }); persist(); render(); return "m" + m.ts; },
+      async add(m) { m = nuevoMov(m); movs.push(m); persist(); render(); return m.id; },
       async remove(id) { movs = movs.filter((m) => m.id !== id); persist(); render(); },
-      async put(m) { movs = movs.map((x) => (x.id === m.id ? { ...m } : x)); persist(); render(); },
+      async put(m) { movs = movs.map((x) => (x.id === m.id ? { ...m, ed: Date.now() } : x)); persist(); render(); },
       async addNota(n) { notas.push(n); persist(); render(); },
       async removeNota(id) { notas = notas.filter((n) => n.id !== id); persist(); render(); },
     };
@@ -7550,11 +7558,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return out;
   }
-  // suma a `docs` lo que le falta de `mine`; lo que ya estaba gana
+  // suma a `docs` lo que le falta de `mine`; lo que ya estaba gana, salvo un movimiento editado después
   function juntar(docs, mine) {
     const next = { ...docs };
     for (const [id, v] of Object.entries(mine)) {
-      if (!(id in next)) next[id] = v;
+      if (!(id in next) || (v && v.kind === "mov" && (v.ed || 0) > ((next[id] || {}).ed || 0))) next[id] = v;
       else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
         const o = { ...next[id] };
         for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
@@ -7889,9 +7897,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         libros = libros.filter((x) => x.id !== id);
         await col.doc("libros").set({ lista: libros });
       },
-      async add(m) { m = { ...m, ts: freeTs(m.ts) }; const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc("m" + m.ts).set(doc); return "m" + m.ts; },
+      async add(m) { m = nuevoMov(m); const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); return m.id; },
       async remove(id) { await col.doc(id).delete(); },
-      async put(m) { const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); },
+      async put(m) { const doc = movDoc({ ...m, ed: Date.now() }); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); },
       async addNota(n) { const doc = notaDoc(n); if (activo !== "principal") doc.libro = activo; await col.doc(n.id).set(doc); },
       async removeNota(id) { await col.doc(id).delete(); },
     };
@@ -9045,7 +9053,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const m = movs.find((x) => x.id === id); if (!m) return;
     await store.remove(id); buzz(20);
     toast(`Movimiento eliminado${m.foto ? " (con su voucher)" : ""}`, async () => {
-      const doc = { ...m }; delete doc.id; await store.add(doc); buzz(10);
+      await store.add({ ...m }); buzz(10);
     }, async () => { await releaseFijo(m).catch(() => {}); if (m.foto) await dropFoto(m.foto).catch(() => {}); });
   }
   // ---- toast (with optional undo) ----
