@@ -7154,6 +7154,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ajDoc = (d) => { const o = { cuentas: d.cuentas, metas: d.metas, limites: d.limites, fijos: d.fijos || [] }; if (d.presupuesto > 0) o.presupuesto = d.presupuesto; if (d.deudas && d.deudas.length) o.deudas = d.deudas; return o; };
 
   // ---------- storage ----------
+  // el equipo no dejó guardar: decirlo, porque lo que se ve en pantalla se perdería al cerrar (sale después del aviso de «registrado»)
+  const sinEspacio = () => setTimeout(() => toast("Este equipo se quedó sin espacio y lo último no se guardó. Libera espacio y descarga un respaldo antes de cerrar CAJA."), 700);
   function localStore() {
     const KEY = "caja-v5";
     // CAJA open twice (PWA + a browser tab, or a share that opened a 2nd window): when the other one saves,
@@ -7185,7 +7187,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       syncActive();
       const out = {};
       for (const [id, d] of Object.entries(data)) { out[id] = { ...ajDoc(d), movs: d.movs.map((m) => ({ id: m.id, ...movDoc(m) })) }; if (d.notas && d.notas.length) out[id].notas = d.notas.map((n) => ({ id: n.id, ...notaDoc(n) })); }
-      try { localStorage.setItem(KEY, JSON.stringify({ libros, data: out, tc })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ libros, data: out, tc })); } catch (e) { sinEspacio(); }
     };
     setSync("local", "Solo este equipo");
     return {
@@ -7217,11 +7219,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // The publishable key below is public by design: the database only lets a signed-in user touch their own data.
   const SB_URL = "https://cuwrdlynglhyoidmawcb.supabase.co", SB_KEY = "sb_publishable_oi7snQPD1YRKYwihnx2DHw_9RfXulA2", SB_T = "caja_datos", SB_APP = "CAJA", SB_LS = "caja-supa";
   const SB_VUELTA = "https://josearg0311-sudo.github.io/caja/";   // debe estar en Supabase → Auth → Redirect URLs
-  const getSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
-  const setSb = (s) => { try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
+  const leeSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
+  // localStorage es común a todas las pestañas, pero cada una trabaja solo con la cuenta con la que se abrió (sbPag).
+  // Si en otra pestaña se cambia de cuenta, aquí la sesión deja de valer al instante y la página se recarga.
+  let sbPag = (leeSb() || {}).uid || "";
+  const getSb = () => { const s = leeSb(); return s && s.uid === sbPag ? s : null; };
+  const sbCambio = () => { if (((leeSb() || {}).uid || "") !== sbPag) location.reload(); };
+  addEventListener("storage", (e) => { if (e.key === SB_LS || e.key === null) sbCambio(); });
+  for (const ev of ["pageshow", "focus"]) addEventListener(ev, sbCambio);      // una pestaña congelada no recibe «storage»
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sbCambio(); });
+  const setSb = (s) => { sbPag = (s && s.uid) || ""; try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
   const sbErr = (status, j, t) => { const e = new Error(String((j && (j.error_description || j.msg || j.message || j.error)) || t || "Supabase " + status)); e.status = status; e.code = (j && (j.error_code || j.code)) || ""; return e; };
-  async function sbAuth(path, body) {
-    let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
+  async function sbAuth(path, body, tk) {
+    let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", keepalive: !!tk, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(tk ? { Authorization: "Bearer " + tk } : {}) }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
     const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
     if (!r.ok) throw sbErr(r.status, j, t);
     return j;
@@ -7232,7 +7242,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const s = getSb(); if (!s) throw sbErr(401, { message: "sesión cerrada" });
     if (s.access && Date.now() < s.exp - 90000) return s.access;
     if (!sbRef) sbRef = sbAuth("token?grant_type=refresh_token", { refresh_token: s.refresh })
-      .then((j) => sbKeep(j, s), (e) => { const o = getSb(); if (o && o.refresh !== s.refresh && Date.now() < o.exp - 90000) return o; throw e.status ? Object.assign(e, { status: e.status === 400 ? 401 : e.status }) : e; })
+      .then((j) => { if (!getSb()) throw sbErr(401, { message: "sesión cerrada" }); return sbKeep(j, s); }, (e) => { const o = getSb(); if (o && o.refresh !== s.refresh && Date.now() < o.exp - 90000) return o; throw e.status ? Object.assign(e, { status: e.status === 400 ? 401 : e.status }) : e; })
       .finally(() => { sbRef = null; });
     return (await sbRef).access;
   }
@@ -7247,13 +7257,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   // the whole record lives in one row: {app, w, docs} + version (the database only accepts version + 1)
   async function sbLatest() {
-    const rows = await sb("GET", `/rest/v1/${SB_T}?select=datos,version&user_id=eq.${getSb().uid}`);
+    const ses = getSb(); if (!ses) throw sbErr(401, { message: "sesión cerrada" });
+    const rows = await sb("GET", `/rest/v1/${SB_T}?select=datos,version&user_id=eq.${ses.uid}`);
     const row = Array.isArray(rows) && rows[0];
     if (!row) return { docs: {}, v: 0, w: "", none: true };
     return { docs: (row.datos && row.datos.docs) || {}, v: +row.version || 0, w: (row.datos && row.datos.w) || "" };
   }
   async function sbPut(prev, rec) {                 // true: saved · false: another device saved first (read again, retry)
-    const uidS = getSb().uid;
+    const uidS = (getSb() || {}).uid; if (!uidS) throw sbErr(401, { message: "sesión cerrada" });
     try {
       if (prev.none) { await sb("POST", `/rest/v1/${SB_T}`, { user_id: uidS, datos: rec, version: 1 }, { Prefer: "return=minimal" }); return true; }
       const rows = await sb("PATCH", `/rest/v1/${SB_T}?user_id=eq.${uidS}&version=eq.${prev.v}&select=version`, { datos: rec, version: prev.v + 1 }, { Prefer: "return=representation" });
@@ -7363,7 +7374,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
     try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
-    const cache = () => { try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) {} };
+    const cache = () => { if (cfg.sb && !getSb()) return; try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) { if (pending.length && navigator.onLine === false) sinEspacio(); } };
     // another CAJA window saved: keep its unsent changes too (sending the same change twice is harmless)
     window.addEventListener("storage", (e) => {
       if (e.key !== "caja-sync-cache" || !e.newValue) return;
@@ -7475,10 +7486,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       // closing the session keeps everything you see on this device (also changes not uploaded yet)
       $("sbOut").onclick = async () => {
         if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
+        if (!getSb()) return location.reload();      // ya se cerró o se cambió en otra pestaña
         if (!keepHere("caja-v5-antes-desconectar")) return;
         try { localStorage.setItem(DUENO, JSON.stringify({ uid: ses.uid, email: ses.email || "" })); } catch (e) { return toast("No pude cerrar la sesión de forma segura. Libera espacio e inténtalo otra vez."); }
         await pushOff();
-        sbAuth("logout", {}).catch(() => {});
+        // cierra solo esta sesión también en el servidor; sin conexión se cierra igual en este equipo
+        const tk = await Promise.race([sbToken().catch(() => ""), new Promise((ok) => setTimeout(() => ok(""), 1200))]);
+        if (!getSb()) return location.reload();
+        if (tk) sbAuth("logout?scope=local", {}, tk).catch(() => {});
         setSb(null); try { localStorage.removeItem("caja-sync-cache"); localStorage.removeItem("caja-licencia"); } catch (e) {} location.reload();
       };
       return;
