@@ -34,14 +34,14 @@ Letra: Geist, incluida en `letra/`. Títulos en peso 500 y juntos; textos en 400
 |---|---|
 | `presentacion/img/` | 7 capturas reales con datos ficticios, un comprobante inventado y la imagen para compartir el enlace |
 | `docs/prelanzamiento/piezas/` | 5 imágenes de Instagram (1080×1350), 5 de Facebook (1080×1080), 3 portadas de TikTok (1080×1920) |
-| `docs/prelanzamiento/videos/` | 3 videos verticales de unos 21 segundos, sin sonido |
+| `docs/prelanzamiento/videos/` | 3 videos verticales de unos 22 segundos, sin sonido, grabados con la demostración de `presentacion/` |
 | `docs/prelanzamiento/fuente/` | Los datos ficticios y los programas que generan piezas y videos |
 
-Para cambiar un texto de las piezas, edita la lista `P` de `fuente/piezas.js` y vuelve a ejecutarlo.
+Para cambiar un texto de las piezas, edita la lista `P` de `fuente/piezas.js` y vuelve a ejecutarlo. Si cambia la demostración, ejecuta también `fuente/videos.js`: se detiene si una cifra del guion ya no coincide.
 
 ## Otras marcas
 
-Las pantallas nombran a Yape y BCP porque así suele llamar una persona a sus cuentas. No se usan sus logotipos y la página aclara que no hay afiliación. En anuncios pagados es más prudente usar las piezas que no las nombran: `instagram-5`, `facebook-2`, `facebook-3` y `facebook-5`. Mantén siempre «Pantalla real con datos ficticios».
+Las pantallas nombran a Yape y BCP porque así suele llamar una persona a sus cuentas. No se usan sus logotipos y la página aclara que no hay afiliación. En anuncios pagados es más prudente usar las piezas que no las nombran: `instagram-5`, `facebook-2`, `facebook-3` y `facebook-5`. Mantén siempre el pie que llevan: «Pantalla real con datos ficticios» o «Demostración con datos ficticios».
 
 ## Demostración en vivo (3 minutos)
 

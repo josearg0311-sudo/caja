@@ -92,7 +92,7 @@ Listo para copiar. Nada está publicado ni programado.
 
 ## TikTok: 5 publicaciones
 
-Los tres primeros videos ya están grabados en `videos/` (1080×1920, unos 21 segundos, sin sonido). Graba tu voz encima o usa un audio de la biblioteca comercial de TikTok.
+Los tres primeros videos ya están grabados en `videos/` (1080×1920, unos 22 segundos, sin sonido). Graba tu voz encima o usa un audio de la biblioteca comercial de TikTok.
 
 | | Material | Texto |
 |---|---|---|
@@ -111,10 +111,10 @@ Los subtítulos ya están en los videos. La voz es opcional y sirve para grabarl
 |---|---|---|
 | 0–3 | Inicio de CAJA. Subtítulo: «¿Cuánto puedo gastar hoy?» | «Son las dos de la tarde. ¿Me alcanza para hoy?» |
 | 3–5 | «Hoy puedes gastar S/ 41.16» | «CAJA ya hizo la cuenta con mi presupuesto y mis pagos fijos.» |
-| 5–11 | Registro de un almuerzo de S/ 18.50 | «Almuerzo. Dieciocho cincuenta. Lo anoto.» |
-| 11–14 | El número baja a S/ 22.66 | «Y ahora me quedan veintidós con sesenta y seis.» |
-| 14–18 | Análisis del mes | «Si quiero ver en qué se fue el mes, también está.» |
-| 18–21 | «Prueba la demostración» | «Pruébala con datos ficticios. El enlace está en mi perfil.» |
+| 5–12 | Registro de un almuerzo de S/ 18.50. Antes de guardar: «Te quedarían S/ 618.00» | «Almuerzo. Dieciocho cincuenta. Lo anoto.» |
+| 12–15 | El número baja a S/ 22.66. Aviso «Gasto de S/ 18.50 registrado» | «Y ahora me quedan veintidós con sesenta y seis.» |
+| 15–19 | Análisis del mes | «Si quiero ver en qué se fue el mes, también está.» |
+| 19–21 | «Prueba la demostración» | «Pruébala con datos ficticios. El enlace está en mi perfil.» |
 
 ### Guion 2. «Del voucher al registro»
 | Segundo | En pantalla | Voz |
@@ -122,8 +122,8 @@ Los subtítulos ya están en los videos. La voz es opcional y sirve para grabarl
 | 0–2 | «Pagaste y te quedó el voucher» | «Pagaste. Te quedó el voucher. ¿Y después?» |
 | 2–7 | CAJA propone los datos | «CAJA propone el monto, a quién le pagaste y la cuenta.» |
 | 7–10 | «Tú revisas y corriges» | «No siempre acierta, por eso primero lo revisas.» |
-| 10–13 | Registrado. «Hoy te pasaste por S/ 1.34» | «Lo registras, y te dice si hoy te pasaste.» |
-| 13–19 | Búsqueda de «botica» | «Después lo encuentras en segundos.» |
+| 10–14 | Registrado. «Hoy te pasaste por S/ 1.34» | «Lo registras, y te dice si hoy te pasaste.» |
+| 14–19 | Búsqueda de «botica» | «Después lo encuentras en segundos.» |
 | 19–22 | «Prueba la demostración» | «Pruébalo tú. Enlace en el perfil.» |
 
 ### Guion 3. «Como mandar un mensaje»
@@ -132,9 +132,10 @@ Los subtítulos ya están en los videos. La voz es opcional y sirve para grabarl
 | 0–2 | «Anotar gastos da flojera» | «Anotar gastos da flojera. Lo sé.» |
 | 2–7 | Se escribe «pagué 18 de menú con Yape» | «Por eso acá escribes como si fuera un chat.» |
 | 7–10 | Respuesta de CAJA | «Entiende el monto, la categoría y la cuenta.» |
-| 10–16 | Se escribe «cobré 50 por una clase» | «También lo que te entra.» |
-| 16–19 | Vuelve al inicio | «Y todo queda sumado.» |
-| 19–22 | «Prueba la demostración» | «Escríbele algo en la demostración. Enlace en el perfil.» |
+| 10–13 | Se escribe «cobré 50 por una clase» | «También lo que te entra.» |
+| 13–16 | «Usé Yape porque no indicaste la cuenta» | «Y si no le digo la cuenta, me avisa cuál usó.» |
+| 16–20 | Vuelve al inicio. Total: S/ 8,172.00 | «Y todo queda sumado.» |
+| 20–22 | «Prueba la demostración» | «Escríbele algo en la demostración. Enlace en el perfil.» |
 
 ## 5 propuestas de anuncios
 

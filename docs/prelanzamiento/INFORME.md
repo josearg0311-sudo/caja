@@ -61,9 +61,10 @@ Aprobadas y aplicadas en la página, el contenido y la beta. Detalle en [TEXTOS-
 | Inscripciones cerradas si falta el formulario o el aviso de privacidad | Pasa |
 | 360, 390, 768, 1280 y 1600 px: sin desborde, con imágenes completas | Pasa |
 | La aplicación real descarga el respaldo, el Excel y el PDF (con datos ficticios) | Pasa, a mano |
+| Videos de TikTok: las cifras y textos del guion salen en la demostración actual | Pasa |
 | Accesibilidad automática (WCAG 2.1 A y AA) y uso con teclado | Pasa |
 
-Son 12 pruebas en `pruebas/presentacion.test.js` y 31 en `pruebas/presentacion-correcciones.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
+Son 12 pruebas en `pruebas/presentacion.test.js`, 31 en `pruebas/presentacion-correcciones.test.js` y 4 en `pruebas/presentacion-videos.test.js`, en Chromium. **No se probó en un iPhone ni en un Android reales.** La revisión automática de accesibilidad no reemplaza a una persona.
 
 ## Lo que no cambia
 
