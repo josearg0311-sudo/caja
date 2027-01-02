@@ -3419,15 +3419,21 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   // ---------- numbers ----------
   // running-balance ledger: built once, reused until the data changes (fast even with thousands of movements)
   let ledger = null;
-  function ledgerKey() {
-    let h = movs.length * 7 + cuentas.length;
-    for (const m of movs) h = (h * 31 + (m.ts % 1e7) + Math.round(m.monto * 100) + (m.tipo === "out" ? 1 : m.tipo === "in" ? 2 : 3)) | 0;
-    for (const c of cuentas) h = (h * 17 + Math.round((c.inicial || 0) * 100) + c.id.length) | 0;
-    return activo + "|" + h + "|" + cuentas.map((c) => c.id).join(",");
+  // todo lo que interviene en un saldo, tal cual y en orden: si algo cambia (también solo la cuenta), se vuelve a calcular
+  function ledgerVals() {
+    const v = [activo, cuentas.length]; for (const c of cuentas) v.push(c.id, c.inicial);
+    for (const m of movs) v.push(m.ts, m.tipo, m.monto, m.montoDest, m.cuenta, m.desde, m.hacia);
+    return v;
+  }
+  function ledgerVigente(v) {
+    if (v.length !== 2 + cuentas.length * 2 + movs.length * 7 || v[0] !== activo || v[1] !== cuentas.length) return false;
+    let k = 2; for (const c of cuentas) if (c.id !== v[k++] || c.inicial !== v[k++]) return false;
+    for (const m of movs) if (m.ts !== v[k++] || m.tipo !== v[k++] || m.monto !== v[k++] || m.montoDest !== v[k++] || m.cuenta !== v[k++] || m.desde !== v[k++] || m.hacia !== v[k++]) return false;
+    return true;
   }
   function getLedger() {
-    const key = ledgerKey();
-    if (ledger && ledger.key === key) return ledger;
+    if (ledger && ledgerVigente(ledger.vals)) return ledger;
+    const vals = ledgerVals();
     const start = {}; for (const c of cuentas) start[c.id] = c.inicial || 0;
     const sorted = [...movs].sort((x, y) => x.ts - y.ts), ts = new Float64Array(sorted.length), snaps = new Array(sorted.length);
     let b = { ...start };
@@ -3437,7 +3443,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       else if (m.cuenta in b) b[m.cuenta] += m.tipo === "in" ? m.monto : -m.monto;
       ts[i] = m.ts; snaps[i] = b;
     });
-    return (ledger = { key, start, ts, snaps });
+    return (ledger = { vals, start, ts, snaps });
   }
   function balances(upTo) {
     const L = getLedger(), n = L.ts.length;
@@ -4077,7 +4083,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const catRows = Object.entries(cats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: out ? x.v / out : 0, tope: per.month ? limites[k] || null : null }));
     const first = rows.length ? rows[0].fecha : null, last = rows.length ? rows[rows.length - 1].fecha : null;
     const days = per.month ? Math.max(1, Math.min(new Date().getTime(), per.to - 1) - per.from) / 864e5 : first ? Math.max(1, (last - first) / 864e5 + 1) : 1;
-    return { per, libro: (libro(activo) || {}).nombre || "Recuento", id, cuenta: c.nombre, cur, open, close: bal, inn, out, trIn, trOut, rows, catRows,
+    return { per, libro: (libro(activo) || {}).nombre || "Recuento", id, cuenta: c.nombre, cur, open, close: bal, saldo: balances(per.to - 1)[id] || 0, inn, out, trIn, trOut, rows, catRows,
       months: Object.values(months).sort((a, b) => a.k.localeCompare(b.k)), avgDay: out / Math.max(1, Math.ceil(days)), biggest: rows.filter((r) => r.tipo === "Gasto").sort((a, b) => b.sale - a.sale)[0] || null };
   }
   const fechaLarga = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -4094,7 +4100,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // "de dónde vino": the category, or the source itself when the category is just "Ingreso"
     for (const r of R.rows) if (r.tipo === "Ingreso") { const gen = !r.cat || /^(ingreso|ingresos|otros)$/i.test(r.cat), k = gen ? (r.desc || "Otros") : r.cat; (incats[k] = incats[k] || { v: 0, n: 0, byDesc: gen && !!r.desc && !r.nota }); incats[k].v += r.entra; incats[k].n++; }
     const inRows = Object.entries(incats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: R.inn ? x.v / R.inn : 0, byDesc: x.byDesc }));
-    const ok = Math.abs(R.open + entra - sale - R.close) < 0.005;
+    const ok = Math.abs(R.open + entra - sale - R.close) < 0.005 && Math.abs(R.close - R.saldo) < 0.005;
     const label = (r) => r.tipo === "Ingreso" ? "Ingreso" : r.tipo === "Gasto" ? "Gasto" : r.entra ? "Transf. recibida" : "Transf. enviada";
     const dk = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, days = [], dmap = {};
     for (const r of R.rows) { const k = dk(r.fecha); let d = dmap[k]; if (!d) { d = dmap[k] = { d: r.fecha, rows: [], inn: 0, out: 0 }; days.push(d); } d.rows.push(r); d.inn += r.entra; d.out += r.sale; }
@@ -4911,7 +4917,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function fotoForget(key) { for (const w of ["thumb", "full"]) { const u = fotoUrls.get(key + "|" + w); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); fotoUrls.delete(key + "|" + w); } }
   // the same key may be shared by two movements (a copy): only delete the photo when nobody uses it
   const fotoUsers = (key) => Object.values({ ...data, [activo]: { movs, notas } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length + (d.notas || []).filter((x) => x.fotos.includes(key)).length, 0);
-  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
+  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0 || aparteUsa(key)) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
   function hydrateFotos(root = document) {
     root.querySelectorAll("img[data-fimg]:not([src])").forEach(async (img) => {
       const k = img.dataset.fimg, u = await fotoUrl(k).catch(() => null);
@@ -7383,12 +7389,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return out;
   }
-  // aplica cambios pendientes sobre una copia de la nube. `viejos`: vienen de una sesión guardada aparte, así que no pisan una edición posterior
-  function conOps(docs, ops, viejos) {
+  // aplica cambios pendientes sobre una copia de la nube
+  function conOps(docs, ops) {
     const next = { ...docs };
     for (const o of ops) {
       if (o.del) delete next[o.id];
-      else if (viejos && o.v && o.v.kind === "mov" && ((next[o.id] || {}).ed || 0) > (o.v.ed || 0)) continue;
       else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v;
     }
     return next;
@@ -7500,14 +7505,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En tu otro equipo:</b> abre CAJA → Menú → Sincronizar y entra con el mismo correo y contraseña. Verás lo mismo en los dos.</p>
         <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
         <p class="sheet-note">Al cerrar sesión la pantalla queda vacía y tus datos se guardan aparte en este equipo, <b>sin cifrar</b>, hasta que vuelvas a entrar. Para entrar necesitas internet.</p>
-        ${sinCuentaHtml()}
+        ${sinCuentaHtml()}${aparteN(leeAparte(ses.uid)) ? `<p class="sheet-note">Hay <b>${plural(aparteN(leeAparte(ses.uid)), "cambio")}</b> de antes sin recuperar, guardados en este equipo. <button type="button" class="linkish" style="min-height:44px" id="sbRev">Revisar</button></p>` : ""}${ilegibles(ses.uid) ? `<p class="sheet-note">Este equipo guarda una copia de cambios anteriores que no se puede leer. No se borró.</p>` : ""}
         <p class="sheet-note" id="codeMsg"></p>`;
-      paintFc();
+      paintFc(); if ($("sbRev")) $("sbRev").onclick = () => recuperaAparte({}, true);
       $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
       sinCuentaOn(ses.email || "");
       // al salir: lo de esta cuenta se guarda aparte (con lo que falta subir) y la pantalla queda vacía
       $("sbOut").onclick = async () => {
-        const sin = syncInfo.pend || 0, fotos = await fcFaltan().catch(() => 0);
+        const sin = (syncInfo.pend || 0) + aparteN(leeAparte(ses.uid)), fotos = await fcFaltan().catch(() => 0);
         if (!confirm("¿Cerrar sesión en este equipo?\n\nLa pantalla queda vacía. Tus datos se guardan aparte y vuelven cuando entres con " + (ses.email || "tu correo") + ". Para entrar necesitas internet."
           + (sin || fotos ? `\n\nTodavía sin subir: ${[sin && plural(sin, "cambio"), fotos && plural(fotos, "foto")].filter(Boolean).join(" y ")}. Están solo en este equipo y suben cuando vuelvas a entrar aquí.` : "")
           + "\n\nLos datos guardados en este equipo no están cifrados: alguien con acceso a él y conocimientos técnicos podría leerlos.")) return;
@@ -7579,7 +7584,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const DUENO = "caja-dueno", apartado = (uid) => "caja-v5-de-" + uid, VACIO = JSON.stringify({ libros: [{ id: "principal", nombre: "Personal" }], data: {}, tc: null });
   const getDueno = () => { try { const d = JSON.parse(localStorage.getItem(DUENO) || "null"); return d && d.uid ? d : null; } catch (e) { return null; } };
   const tapado = (m) => String(m || "").replace(/^(.)[^@]*(@.*)$/, "$1•••$2"), plural = (n, x) => `${n} ${x}${n === 1 ? "" : "s"}`;
-  const leeAparte = (id) => { try { const r = JSON.parse(localStorage.getItem(apartado(id)) || "null"); return r && typeof r === "object" ? r : null; } catch (e) { return null; } };
+  const leeAparte = (id) => { try { const r = JSON.parse(localStorage.getItem(apartado(id)) || "null"); const bien = (p) => !p.sync || (Array.isArray(p.sync.pending) && p.sync.pending.every((o) => o && typeof o.id === "string") && p.sync.docs && typeof p.sync.docs === "object"); return r && typeof r === "object" && bien(r) && (r.previos || []).every(bien) ? r : null; } catch (e) { return null; } };
   const aparteIds = () => Object.keys(localStorage).filter((k) => k.startsWith(apartado(""))).map((k) => k.slice(apartado("").length)), esSin = (id) => id === "desconocido" || id.startsWith("sin-");
   const conDueno = () => aparteIds().filter((id) => !esSin(id)).map(leeAparte).filter(Boolean);
   const sinCuenta = () => aparteIds().filter(esSin).map((id) => { const r = leeAparte(id); return r && { id, docs: sinEjemplo(r.docs || docsDe(r)), cuando: r.cuando }; }).filter(Boolean);
@@ -7590,8 +7595,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const traeSueltos = (id) => { for (const k of SUELTOS) if (k !== "caja-pre-restore" || ["null", null].includes(localStorage.getItem(k))) mueve(k + "-de-" + id, k); };
   function apartaSesion(ses) {                         // lanza, sin cambiar nada, si el equipo no deja guardar
     const sync = syncInfo.foto && syncInfo.foto(); if (!sync || sync.bin !== "sb:" + ses.uid) throw new Error("sin datos de la sesión");
-    const k = apartado(ses.uid), antes = localStorage.getItem(k);
-    localStorage.setItem(k, JSON.stringify({ email: ses.email || "", cuando: Date.now(), sync }));
+    // si ya había algo apartado sin recuperar (pasó por una versión que no lo conoce), se conserva junto a lo de ahora
+    const k = apartado(ses.uid), antes = localStorage.getItem(k), previo = leeAparte(ses.uid); if (!previo) guardaIlegible(ses.uid);
+    const previos = previo ? partesDe(previo).filter((p) => !p.sync || p.sync.pending.length).map((p) => (p.sync ? { sync: reducida(p.sync, p.sync.pending) } : p)) : [];
+    localStorage.setItem(k, JSON.stringify({ email: ses.email || "", cuando: Date.now(), sync, ...(previos.length ? { previos } : {}) }));
     try { guardaSueltos(ses.uid); localStorage.setItem("caja-v5", VACIO); } catch (e) { antes == null ? localStorage.removeItem(k) : localStorage.setItem(k, antes); throw e; }
     setSb(null); for (const x of ["caja-sync-cache", "caja-licencia", DUENO]) localStorage.removeItem(x);
   }
@@ -7600,6 +7607,106 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const r = leeAparte(uid); if (!r || !r.sync || !ops.length) return;
     const nuevos = ops.filter((o) => !r.sync.pending.some((x) => same(x, o))); if (!nuevos.length) return;
     r.sync.pending.push(...nuevos); try { localStorage.setItem(apartado(uid), JSON.stringify(r)); } catch (e) { sinEspacio(); }
+  }
+  // ---------- lo apartado que una versión anterior no supo devolver ----------
+  // Cada parte son cambios sin subir con la copia de la nube que se veía al hacerlos. Se comparan tres versiones (la de entonces, la
+  // de este equipo y la de la cuenta): lo que no choca se aplica; lo que choca no se toca hasta que la persona elige.
+  const partesDe = (r) => { const { previos, ...yo } = r; return [...(previos || []), yo]; };
+  const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)), igual = (a, b) => canon(a) === canon(b);
+  const ILEGIBLE = (uid) => "caja-v5-ilegible-" + uid, ilegibles = (uid) => Object.keys(localStorage).filter((k) => k.startsWith(ILEGIBLE(uid))).length;
+  function guardaIlegible(uid) { const x = localStorage.getItem(apartado(uid)); if (!x || x === "null") return; localStorage.setItem(ILEGIBLE(uid) + "-" + Date.now(), x); localStorage.removeItem(apartado(uid)); }
+  const aparteUsa = (foto) => aparteIds().some((id) => (localStorage.getItem(apartado(id)) || "").includes(JSON.stringify(foto)));
+  const aparteN = (r) => (r ? partesDe(r).reduce((n, p) => n + (p.sync ? new Set(p.sync.pending.map((o) => o.id)).size : 1), 0) : 0);
+  const esReg = (v) => !!v && (v.kind === "mov" || v.kind === "nota"), DIA = 864e5;
+  // solo lo necesario para recuperar `ops` más tarde: sus copias de entonces y qué movimientos cercanos ya existían
+  function reducida(s, ops) {
+    const ids = new Set(ops.map((o) => o.id)), hs = ops.flatMap((o) => [o.v, s.docs[o.id]]).filter((v) => v && v.ts).map((v) => v.ts);
+    return { bin: s.bin, docs: Object.fromEntries(Object.entries(s.docs).filter(([id]) => ids.has(id))), pending: ops, vistos: [...new Set([...(s.vistos || []), ...Object.entries(s.docs).filter(([, v]) => v && v.ts && hs.some((h) => Math.abs(h - v.ts) <= DIA)).map(([id]) => id)])] };
+  }
+  const GRUPO = { tipo: "dinero", monto: "dinero", montoDest: "dinero", orig: "dinero", cuenta: "dinero", desde: "dinero", hacia: "dinero", foto: "foto", fotos: "foto", ed: "" };
+  const cambios = (a, b) => new Set([...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== "ed" && !igual(a[k], b[k])).map((k) => GRUPO[k] || "resto"));
+  // → { docs, dudas, resto }. `elige`: { clave de la duda: "equipo" | "cuenta" | "ambos" }. `resto` es lo que sigue apartado
+  function recupera(docs, r, elige = {}) {
+    let next = { ...docs }; const dudas = [], partes = partesDe(r), quedan = partes.map(() => []);
+    for (const p of partes) next = p.sync ? conOps(next, p.sync.pending.filter((o) => !esReg(o.v || p.sync.docs[o.id]) && !/^[mn]\d/.test(o.id))) : juntar(next, sinEjemplo(docsDe(p)));
+    for (let i = partes.length - 1; i >= 0; i--) {                 // de lo más nuevo a lo más viejo: lo viejo nunca pisa lo nuevo
+      const s = partes[i].sync; if (!s) continue;
+      const suyas = new Map(); for (const o of s.pending) if (esReg(o.v || s.docs[o.id]) || /^[mn]\d/.test(o.id)) suyas.set(o.id, [...(suyas.get(o.id) || []), o]);
+      const nuevos = (f) => Object.entries(next).find(([id, v]) => v && v.kind === "mov" && !(id in s.docs) && !(s.vistos || []).includes(id) && !suyas.has(id) && f(v));
+      for (const [id, ops] of suyas) {
+        const fin = ops[ops.length - 1], mio = fin.del ? undefined : fin.v, base = ("base" in ops[0] ? ops[0].base : s.docs[id]) || undefined, hay = next[id];
+        const pon = (v) => { if (v) next[id] = v; else delete next[id]; };
+        if (igual(hay, mio)) continue;
+        let otro = null, rep = false;
+        if (mio && !hay && mio.kind === "mov") {
+          // la versión anterior, al editar, borraba el movimiento y creaba otro a la misma hora; y quien no vio el suyo pudo anotarlo otra vez
+          if (base) otro = nuevos((v) => Math.abs(v.ts - base.ts) < 1000 && (v.libro || "") === (base.libro || "")); 
+          else rep = !!(otro = nuevos((v) => same(QUE(v), QUE(mio)) && Math.abs(v.ts - mio.ts) < DIA && (v.libro || "") === (mio.libro || "")));
+        }
+        if (!rep && igual(hay, base)) { pon(mio); continue; }
+        if (mio && hay) {
+          const a = base ? cambios(base, mio) : null, b = base ? cambios(base, hay) : null, ed = Math.max(mio.ed || 0, hay.ed || 0);
+          if (base && ![...a].some((g) => b.has(g))) { const v = { ...hay }; for (const k of new Set([...Object.keys(base), ...Object.keys(mio)])) if (k !== "ed" && !igual(base[k], mio[k])) { if (mio[k] === undefined) delete v[k]; else v[k] = mio[k]; } if (ed) v.ed = ed; pon(v); continue; }
+          if (mio.ed && hay.ed) { if (mio.ed > hay.ed) pon(mio); continue; }
+          if (!base && same(QUE(mio), QUE(hay))) { if (mio.foto && !hay.foto) pon({ ...hay, foto: mio.foto }); continue; }
+        }
+        const clave = canon([id, mio || 0, hay || 0, otro || 0]), e = elige[clave];
+        if (!e) { dudas.push({ clave, id, mio, hay: hay || (otro && otro[1]), rep }); quedan[i].push(...ops); continue; }
+        if (e === "ambos" || (e === "equipo" && !rep)) { pon(mio); if (e === "equipo" && otro) delete next[otro[0]]; }
+        else if (otro && mio.foto && !otro[1].foto) next[otro[0]] = { ...otro[1], foto: mio.foto };
+      }
+    }
+    const vivas = partes.map((p, i) => quedan[i].length && { sync: reducida(p.sync, quedan[i]) }).filter(Boolean), ult = vivas.pop();
+    return { docs: next, dudas, resto: ult ? { email: r.email || "", cuando: r.cuando, ...ult, ...(vivas.length ? { previos: vivas } : {}) } : null };
+  }
+  // lo que quedó a la vista al salir en una versión anterior: se quita lo que la cuenta ya conocía, para no revivir lo borrado ni repetirlo
+  function soloNuevo(mine, r, docs) {
+    const s = r && r.sync; if (!s || s.vistos) return { mine, docs };
+    const norma = (id, v) => { const m = v && v.kind === "mov" ? readMov(id, v) : null; return m ? { ...movDoc(m), ed: undefined, libro: v.libro } : v; }, out = {}, nube = { ...docs };
+    for (const [id, v] of Object.entries(mine)) {
+      const b = s.docs[id]; if (b && esReg(v) && igual(norma(id, v), norma(id, b))) continue;
+      out[id] = b && /^ajustes/.test(id) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) && Array.isArray(b[k]) ? x.filter((y) => !(y && b[k].some((z) => z && z.id === y.id))) : x])) : v;
+    }
+    // editado allá sin conexión: en la nube sigue el original, pero en este equipo ya lo reemplazó otro
+    for (const o of s.pending) { const b = s.docs[o.id]; if (b && b.kind === "mov" && !(o.id in mine) && igual(nube[o.id], b) && Object.entries(out).some(([id, v]) => v.kind === "mov" && !(id in s.docs) && Math.abs(v.ts - b.ts) < 1000)) delete nube[o.id]; }
+    return { mine: out, docs: nube };
+  }
+  // con la sesión abierta: recupera lo apartado de esta misma persona y pregunta solo por lo que choca
+  let recupT = false;
+  async function recuperaAparte(elige, avisa) {
+    const ses = getSb(); if (!ses || recupT) return; recupT = true;
+    const k = apartado(ses.uid), dice = (x) => { if (avisa && $("codeMsg")) $("codeMsg").textContent = x; else toast(x); };
+    try {
+      if (localStorage.getItem(k) && !leeAparte(ses.uid)) guardaIlegible(ses.uid);
+      if (ilegibles(ses.uid) && !avisa) toast("Hay una copia de cambios anteriores que no puedo leer. No la borré: sigue en este equipo.");
+      for (let i = 0; i < 5; i++) {
+        const crudo = localStorage.getItem(k), r = leeAparte(ses.uid); if (!r) return;
+        const s = await sbLatest(), R = recupera(s.docs, r, elige), yo = getSb();
+        if (!yo || yo.uid !== ses.uid) return;
+        if (localStorage.getItem(k) !== crudo) continue;
+        if (!same(R.docs, s.docs) && !(await sbPut(s, { app: SB_APP, w: rid(), docs: R.docs }))) continue;
+        if (R.resto) localStorage.setItem(k, JSON.stringify(R.resto)); else localStorage.removeItem(k);      // solo después de quedar en la cuenta
+        const n = aparteN(r) - aparteN(R.resto);
+        if (syncInfo.now) await syncInfo.now(); fcScan().catch(() => {});
+        if (R.dudas.length) { if (avisa || $("sheet").hidden) revisaSheet(R.dudas); else toast("Hay cambios anteriores por revisar: entra a Sincronizar."); }
+        else { if (avisa) closeSheet(); if (n) toast(`Recuperé ${plural(n, "cambio")} que ${n === 1 ? "estaba guardado" : "estaban guardados"} aparte`); }
+        return;
+      }
+      dice("Otro equipo estaba guardando al mismo tiempo. Lo apartado sigue en este equipo.");
+    } catch (e) { dice("No pude recuperar los cambios guardados aparte. Siguen en este equipo; lo intentaré cuando vuelva la conexión."); }
+    finally { recupT = false; }
+  }
+  function revisaSheet(dudas) {
+    clearTimeout(sheetT); $("sheet").dataset.kind = ""; $("sheetTitle").textContent = "Revisa estos cambios";
+    const di = (v) => (!v ? "ya no está" : v.kind === "nota" ? `nota «${esc(String(v.texto || "").slice(0, 60) || "con fotos")}»` : `${esc(v.tipo === "tr" ? `Transferencia de ${accName(v.desde)} a ${accName(v.hacia)}` : v.desc || v.cat || "Movimiento")}, ${v.tipo === "out" ? "−" : ""}${esc(fmt(v.monto, accCur(v.cuenta || v.desde)))}${v.tipo === "tr" ? "" : ` en ${esc(accName(v.cuenta))}`} (${esc(new Date(v.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))})${v.foto ? ", con foto" : ""}`);
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Este equipo guardaba cambios sin subir que no coinciden con tu cuenta. No toqué ${dudas.length === 1 ? "este movimiento" : "estos movimientos"}: elige qué conservar.</p>
+      ${dudas.map((d, i) => `<div data-duda="${i}"><p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En este equipo:</b> ${d.mio ? di(d.mio) : "lo eliminaste"}.<br><b>En tu cuenta:</b> ${di(d.hay)}.${d.rep ? "<br>Parece el mismo movimiento anotado dos veces." : ""}</p>
+        <div class="opts">${d.rep ? `<button class="opt" type="button" data-el="cuenta">Es el mismo: dejar uno</button><button class="opt" type="button" data-el="ambos">Son dos distintos: conservar ambos</button>` : `<button class="opt" type="button" data-el="equipo">${d.mio ? "Conservar lo de este equipo" : "Eliminarlo también de mi cuenta"}</button><button class="opt" type="button" data-el="cuenta">Conservar lo de mi cuenta</button>`}</div></div>`).join("")}
+      <p class="sheet-note" id="codeMsg" aria-live="polite"></p><div class="opts"><button class="opt" type="button" id="dudaNo">Decidir después</button></div>
+      <p class="sheet-note">Si lo decides después, sigue guardado en este equipo. Lo encuentras en Menú → Sincronizar.</p>`;
+    $("sheetBody").querySelectorAll("[data-el]").forEach((x) => { x.onclick = async () => { const bs = [...$("sheetBody").querySelectorAll("[data-el]")]; bs.forEach((y) => { y.disabled = true; }); await recuperaAparte({ [dudas[x.closest("[data-duda]").dataset.duda].clave]: x.dataset.el }, true); bs.forEach((y) => { y.disabled = false; }); }; });
+    $("dudaNo").onclick = closeSheet;
+    $("sheet").hidden = false; $("scrim").hidden = false; requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
   // versiones anteriores dejaban los datos a la vista y solo anotaban su dueño
   function apartaAnterior() {
@@ -7686,11 +7793,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const locales = nuestros(), mine = que === "mios" && locales ? locales : {}, sinId = que === "aparte" && locales ? "sin-" + Date.now().toString(36) : "";
     if (locales && !keepHere("caja-v5-antes-supabase")) throw mal("No pude guardar una copia en este equipo antes de entrar. Libera espacio e inténtalo otra vez.");
     if (sinId) try { localStorage.setItem(apartado(sinId), JSON.stringify({ docs: locales, cuando: Date.now() })); } catch (e) { throw mal("No hay espacio para guardar esos datos aparte. No entraste y nada cambió."); }
-    const mio = leeAparte(uid);
+    const mio = leeAparte(uid); let resto = null;
     sbProv = {}; sbKeep(j);
     const entro = () => {
       const ses = sbProv; sbProv = null; setSb(ses); if (!getSb()) throw mal("Este equipo no dejó guardar la sesión. Libera espacio e inténtalo otra vez.");
-      localStorage.setItem("caja-v5", VACIO); if (mio) localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO);
+      localStorage.setItem("caja-v5", VACIO); if (!mio) try { guardaIlegible(uid); } catch (e) {} else if (resto) try { localStorage.setItem(apartado(uid), JSON.stringify(resto)); } catch (e) {} else localStorage.removeItem(apartado(uid)); localStorage.removeItem(DUENO);
       try {
         if (sinId) guardaSueltos(sinId); traeSueltos(uid);
         const jb0 = localStorage.getItem("caja-jsonbin"); if (jb0 && jb0 !== "null") { localStorage.setItem("caja-jsonbin-antes", jb0); setJb(null); }
@@ -7701,9 +7808,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       say("Trayendo tus datos…");
       for (let i = 0; i < 5; i++) {
         const s = await sbLatest();
-        let next = s.docs;
-        if (mio && mio.sync) next = conOps(next, mio.sync.pending || [], true); else if (mio) next = juntar(next, sinEjemplo(docsDe(mio)));
-        next = juntar(next, mine);
+        const L = soloNuevo(mine, mio, s.docs); let next = juntar(L.docs, L.mine);
+        if (mio) { const R = recupera(next, mio); next = R.docs; resto = R.resto; }      // lo que choca queda apartado y se pregunta al entrar
         if (same(next, s.docs)) return entro();
         let subio = false;
         try { subio = await sbPut(s, { app: SB_APP, w: rid(), docs: next }); }
@@ -7986,6 +8092,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async removeNota(id) { await col.doc(id).delete(); },
     };
     store = conLicencia(store);
+    if (sbs) { const rec = () => { const x = getSb(); if (x && (localStorage.getItem(apartado(x.uid)) || ilegibles(x.uid))) recuperaAparte(); }; setTimeout(rec, 600); addEventListener("online", rec); }
   }
 
   // ---------- wire up ----------
