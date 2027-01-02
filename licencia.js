@@ -64,11 +64,16 @@
       ver() {
         if (modo === "off") return { modo, listo: true, estado: null, total: true };
         const c = modo === "mock" ? { estado: cfg.estado, periodo_fin: Math.floor(Date.now() / 1000) + 20 * 86400 } : vigente();
-        return { modo, listo, error, estado: c ? c.estado : null, dueno: !!(c && c.dueno), plan: c && c.plan, periodo: c && c.periodo, prueba_fin: c && c.prueba_fin, periodo_fin: c && c.periodo_fin, gracia_fin: c && c.gracia_fin, cancela: !!(c && c.cancela_al_cierre), total: this.puedeEscribir() };
+        return { modo, listo, error, estado: c ? c.estado : null, dueno: !!(c && c.dueno), plan: c && c.plan, periodo: c && c.periodo, prueba_fin: c && c.prueba_fin, periodo_fin: c && c.periodo_fin, gracia_fin: c && c.gracia_fin, cancela: !!(c && c.cancela_al_cierre), manual: !!(c && c.manual), total: this.puedeEscribir() };
       },
       planes: () => (modo === "on" ? api("GET", "/planes?producto=" + PRODUCTO) : Promise.resolve({ planes: [] })),
       comprar: (plan) => api("POST", "/checkout", { producto: PRODUCTO, plan }),
       cancelar: () => api("POST", "/cancelar", { producto: PRODUCTO }),
+      // pagos manuales: registrar un pago no da acceso; lo da la aprobación del propietario, que el servidor firma
+      pagos: () => (modo === "on" ? api("GET", "/pagos?producto=" + PRODUCTO) : Promise.resolve({ solicitudes: [], metodos: [] })),
+      pagoManual: (accion, datos) => api("POST", "/" + accion, { ...datos, producto: PRODUCTO }),
+      // panel del propietario: el permiso lo comprueba el servidor en cada llamada
+      admin: (accion, datos) => (accion ? api("POST", "/admin-" + accion, { ...datos, producto: PRODUCTO }) : api("GET", "/admin?producto=" + PRODUCTO)),
     };
   }
   return { crear, verificar, ESTADOS, PRODUCTO };

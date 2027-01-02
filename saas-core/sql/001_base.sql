@@ -21,7 +21,7 @@ create index on saas.app_identities (account_id);
 create table saas.subscriptions (
   id uuid primary key default gen_random_uuid(), account_id uuid not null references saas.accounts, product_key text not null references saas.products, plan_id uuid not null references saas.plans,
   periodo text not null, moneda text not null, importe numeric(12,2) not null, prueba_dias int not null,   -- copia de lo que aceptó el cliente
-  proveedor text not null default 'mercadopago', external_id text, estado_proveedor text not null default 'pending' check (estado_proveedor in ('pending','authorized','paused','cancelled')),
+  proveedor text not null, external_id text, estado_proveedor text not null default 'pending' check (estado_proveedor in ('pending','authorized','paused','cancelled')),
   prueba_fin timestamptz, proxima_fecha timestamptz, creado timestamptz not null default now(), actualizado timestamptz not null default now(), unique (proveedor, external_id));
 create index on saas.subscriptions (account_id, product_key);
 
@@ -40,7 +40,7 @@ do $$ declare t text; begin for t in select tablename from pg_tables where schem
 
 -- El estado se DERIVA de los pagos confirmados; no se acumula. Un aviso repetido o fuera de orden da el mismo resultado.
 create view saas.estado_suscripciones as
-select s.id, s.account_id, s.product_key, s.plan_id, s.periodo, s.external_id, s.creado, s.estado_proveedor, s.prueba_fin, x.hasta as periodo_fin, x.gracia_fin,
+select s.id, s.account_id, s.product_key, s.plan_id, s.periodo, s.proveedor, s.external_id, s.creado, s.estado_proveedor, s.prueba_fin, x.hasta as periodo_fin, x.gracia_fin,
   case when x.devuelto and x.pagado_hasta is null then 'suspended'
        when s.estado_proveedor = 'cancelled' then case when x.hasta > now() then 'canceled' when x.hasta is null then 'incomplete' else 'expired' end
        when x.hasta is null then 'incomplete'
@@ -55,22 +55,22 @@ cross join lateral (select q.pagado_hasta, q.devuelto, greatest(q.pagado_hasta, 
 
 -- permiso efectivo por cuenta y producto
 create view saas.entitlements as
-select g.account_id, g.product_key, 'active'::text as estado, true as total, true as dueno, null::text as periodo, null::timestamptz as prueba_fin, null::timestamptz as periodo_fin, null::timestamptz as gracia_fin, false as cancela, 0 as orden, g.creado
+select g.account_id, g.product_key, 'active'::text as estado, true as total, true as dueno, null::text as periodo, null::timestamptz as prueba_fin, null::timestamptz as periodo_fin, null::timestamptz as gracia_fin, false as cancela, 0 as orden, g.creado, false as manual
 from saas.grants g join saas.accounts a on a.id = g.account_id and a.activa where g.activo
 union all
 select e.account_id, e.product_key, case when a.activa then e.estado else 'suspended' end, a.activa and e.estado in ('active','trialing','past_due','canceled'), false, e.periodo, e.prueba_fin, e.periodo_fin, e.gracia_fin, e.estado_proveedor = 'cancelled',
-  case e.estado when 'active' then 1 when 'trialing' then 2 when 'canceled' then 3 when 'past_due' then 4 when 'suspended' then 5 when 'expired' then 6 else 7 end, e.creado
+  case e.estado when 'active' then 1 when 'trialing' then 2 when 'canceled' then 3 when 'past_due' then 4 when 'suspended' then 5 when 'expired' then 6 else 7 end, e.creado, false
 from saas.estado_suscripciones e join saas.accounts a on a.id = e.account_id;
 
 create function public.saas_licencia(p_iss text, p_sub text, p_producto text) returns jsonb language sql stable security definer set search_path = '' as $$
-  select to_jsonb(r) from (select e.estado, case when e.total then 'total' else 'lectura' end as acceso, e.dueno, e.periodo, e.cancela as cancela_al_cierre,
+  select to_jsonb(r) from (select e.estado, case when e.total then 'total' else 'lectura' end as acceso, e.dueno, e.periodo, e.cancela as cancela_al_cierre, e.manual,
       extract(epoch from e.prueba_fin)::bigint as prueba_fin, extract(epoch from e.periodo_fin)::bigint as periodo_fin, extract(epoch from e.gracia_fin)::bigint as gracia_fin
     from saas.app_identities i join saas.entitlements e on e.account_id = i.account_id where i.issuer = p_iss and i.subject = p_sub and e.product_key = p_producto order by e.orden, e.creado desc limit 1) r $$;
 
 create function public.saas_planes(p_producto text) returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'periodo', periodo, 'moneda', moneda, 'importe', importe, 'prueba_dias', prueba_dias) order by periodo desc), '[]') from saas.plans where product_key = p_producto and activo $$;
 
-create function public.saas_iniciar(p_iss text, p_sub text, p_producto text, p_plan uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+create function public.saas_iniciar(p_iss text, p_sub text, p_producto text, p_plan uuid, p_proveedor text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare c uuid; p saas.plans; s saas.subscriptions; prueba int; begin
   perform pg_advisory_xact_lock(hashtextextended(p_iss || '|' || p_sub, 0));
   select account_id into c from saas.app_identities where issuer = p_iss and subject = p_sub;
@@ -84,12 +84,12 @@ declare c uuid; p saas.plans; s saas.subscriptions; prueba int; begin
   if exists (select 1 from saas.subscriptions where account_id = c and product_key = p_producto and external_id is null and creado > now() - interval '30 seconds') then raise exception 'compra en curso' using errcode = 'P0425'; end if;
   -- una sola prueba gratis por cuenta y producto
   prueba := case when exists (select 1 from saas.subscriptions where account_id = c and product_key = p_producto and prueba_fin is not null) then 0 else p.prueba_dias end;
-  insert into saas.subscriptions (account_id, product_key, plan_id, periodo, moneda, importe, prueba_dias) values (c, p_producto, p.id, p.periodo, p.moneda, p.importe, prueba) returning * into s;
+  insert into saas.subscriptions (account_id, product_key, plan_id, periodo, moneda, importe, prueba_dias, proveedor) values (c, p_producto, p.id, p.periodo, p.moneda, p.importe, prueba, p_proveedor) returning * into s;
   return to_jsonb(s); end $$;
 
 -- suscripciones que la pasarela todavía podría cobrar: se cierran antes de abrir otra y al cancelar
 create function public.saas_abiertas(p_iss text, p_sub text, p_producto text) returns jsonb language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', e.external_id, 'estado', e.estado) order by e.creado desc), '[]') from saas.app_identities i join saas.estado_suscripciones e on e.account_id = i.account_id
+  select coalesce(jsonb_agg(jsonb_build_object('id', e.external_id, 'estado', e.estado, 'proveedor', e.proveedor) order by e.creado desc), '[]') from saas.app_identities i join saas.estado_suscripciones e on e.account_id = i.account_id
   where i.issuer = p_iss and i.subject = p_sub and e.product_key = p_producto and e.external_id is not null and e.estado_proveedor <> 'cancelled' $$;
 
 create function public.saas_evento(p_proveedor text, p_id text, p_tipo text) returns boolean language plpgsql security definer set search_path = '' as $$
